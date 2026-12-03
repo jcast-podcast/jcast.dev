@@ -1,0 +1,39 @@
+@startuml Use Cases Overview
+left to right direction
+
+actor "Listener" as listener
+actor "Crew Member" as crew
+actor "Release Scheduler" as scheduler
+actor "Podcast Host Platform" as transistor
+actor "Comment Service" as giscus
+actor "Analytics Provider" as analytics
+actor "Search Engine" as searchengine
+
+rectangle "JCast" {
+    usecase "UC-001\nBrowse Episodes" as UC001
+    usecase "UC-002\nListen To Episode" as UC002
+    usecase "UC-003\nRead Blog Article" as UC003
+    usecase "UC-004\nExplore Topics" as UC004
+    usecase "UC-005\nMeet The Crew" as UC005
+    usecase "UC-006\nGive Analytics Consent" as UC006
+    usecase "UC-007\nPublish Content" as UC007
+    usecase "UC-008\nRelease Scheduled Episode" as UC008
+}
+
+listener --> UC001
+listener --> UC002
+listener --> UC003
+listener --> UC004
+listener --> UC005
+listener --> UC006
+crew --> UC007
+scheduler --> UC008
+
+UC002 --> transistor
+UC002 --> giscus
+UC006 --> analytics
+UC007 --> searchengine
+
+UC008 ..> UC007 : <<include>>
+
+@enduml
