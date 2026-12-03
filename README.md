@@ -142,7 +142,7 @@ Alles loopt via GitHub Actions. Handmatig deployen is niet meer nodig.
 | `check.yml` | pull request naar `trunk` | front matter check, `hugo --minify` en de image scripts |
 | `deploy.yml` | push naar `trunk` of handmatig | front matter check, `hugo --minify`, image scripts, `aws s3 sync` naar S3, daarna IndexNow voor de gewijzigde content |
 | `terraform.yml` | push naar `trunk` die `terraform/**` raakt | `terraform init`, `plan` en `apply` |
-| `auto-release-episode.yml` | elke eerste maandag van de maand om 08:00 (Europe/Brussels), of handmatig | controleert de front matter van de branch `feat/sXXeXX` (of `feature/sXXeXX`), merget ze in `trunk`, verwijdert die branch en start `deploy.yml` |
+| `auto-release-episode.yml` | elke eerste maandag van de maand om 08:00 (Europe/Brussels), of handmatig | rebaset de branch `feat/sXXeXX` (of `feature/sXXeXX`) op `trunk`, controleert de front matter, zet `trunk` erop (fast-forward, geen merge commit), verwijdert die branch en start `deploy.yml` |
 
 **Een aflevering plannen:** werk de aflevering uit op een branch `feat/s02e08` (formaat `sXXeXX`) en laat die openstaan. Op de eerste maandag van de maand gaat ze automatisch live. Bestaan er twee afleveringsbranches tegelijk, dan weigert de workflow te gokken en faalt ze bewust.
 
