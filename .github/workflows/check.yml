@@ -1,0 +1,56 @@
+name: Check content
+
+# The front matter and the build, before anything reaches trunk. Episode branches
+# are checked on every push as well: auto-release-episode.yml merges them on the
+# first Monday without a pull request, so a push is the only moment they are seen.
+on:
+  pull_request:
+    branches:
+      - trunk
+  push:
+    branches:
+      - "feat/s[0-9][0-9]e[0-9][0-9]"
+      - "feature/s[0-9][0-9]e[0-9][0-9]"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Front matter and build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up JBang
+        uses: jbangdev/setup-jbang@2b1b465a7b75f4222b81426f23a01e013aa7b95c # v0.1.1
+
+      # Keyed on the scripts, whose //DEPS and //JAVA lines name what they download.
+      - name: Cache JBang and its dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.jbang
+            ~/.m2/repository
+          key: jbang-${{ runner.os }}-${{ hashFiles('scripts/validate/*.java') }}
+          restore-keys: jbang-${{ runner.os }}-
+
+      - name: Check the front matter
+        run: jbang scripts/validate/Frontmatter.java
+
+      - name: Set up Hugo
+        uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3.3.0
+        with:
+          hugo-version: "0.170.1"
+          extended: true
+
+      - name: Build site with Hugo
+        run: hugo --minify
+
+      - name: Export legacy image paths
+        run: sh scripts/export-legacy-images.sh
+
+      - name: Verify image output
+        run: sh scripts/verify-image-output.sh
