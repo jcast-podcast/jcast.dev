@@ -13,8 +13,8 @@ social_image: "social.png"
 player: "https://share.transistor.fm/e/5ec11365"
 section: episodes
 hosts:
-  - "oumaima"
-  - "viktor"
+  - "oumaima_zerouali"
+  - "viktor_van_steenweghen"
 guests:
   - id: "risa_somers"
 ---
