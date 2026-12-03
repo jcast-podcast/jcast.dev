@@ -46,6 +46,10 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Set up JBang
+        if: steps.check-time.outputs.run_job == 'true'
+        uses: jbangdev/setup-jbang@2b1b465a7b75f4222b81426f23a01e013aa7b95c # v0.1.1
+
       - name: Find and merge episode branch
         id: merge
         if: steps.check-time.outputs.run_job == 'true'
@@ -79,6 +83,13 @@ jobs:
 
           BRANCH_NAME=${EPISODE_BRANCH#origin/}
           echo "Found episode branch: $BRANCH_NAME"
+          # The branch merges without a pull request, so check its front matter
+          # here: a branch that fails stays open and nothing is released.
+          git checkout -q "$EPISODE_BRANCH"
+          if ! jbang scripts/validate/Frontmatter.java; then
+            echo "::error::$BRANCH_NAME breaks the front matter check; not released"
+            exit 1
+          fi
 
           git checkout trunk
           echo "before_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"

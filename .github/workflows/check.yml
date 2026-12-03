@@ -1,16 +1,12 @@
 name: Check content
 
-# The front matter and the build, before anything reaches trunk. Episode branches
-# are checked on every push as well: auto-release-episode.yml merges them on the
-# first Monday without a pull request, so a push is the only moment they are seen.
+# The front matter and the build of every pull request to trunk. Only on the pull
+# request, not also on the push to its branch, so each push is checked once. An
+# episode branch is checked once more by auto-release-episode.yml before it merges.
 on:
   pull_request:
     branches:
       - trunk
-  push:
-    branches:
-      - "feat/s[0-9][0-9]e[0-9][0-9]"
-      - "feature/s[0-9][0-9]e[0-9][0-9]"
 
 permissions:
   contents: read
@@ -43,7 +39,7 @@ jobs:
       - name: Set up Hugo
         uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3.3.0
         with:
-          hugo-version: "0.170.1"
+          hugo-version: "0.171.0"
           extended: true
 
       - name: Build site with Hugo
