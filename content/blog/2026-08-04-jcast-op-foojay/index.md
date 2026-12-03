@@ -49,7 +49,7 @@ Voor ons voelde het gewoon bijzonder dat een kleine Nederlandstalige podcast eve
 
 ---
 
-**Nieuwsgierig naar de aflevering met Frank?** Luister naar [S02E01]([https://jcast.dev/episodes/](https://jcast.dev/episodes/s02e01-van-commodore-64-tot-java-champion-code-begrijpelijk-maken/)) op jcast.dev.
+**Nieuwsgierig naar de aflevering met Frank?** Luister naar [S02E01](https://jcast.dev/episodes/s02e01-van-commodore-64-tot-java-champion-code-begrijpelijk-maken/) op jcast.dev.
 
 **Feedback of vragen?** Bereik ons via:
 
