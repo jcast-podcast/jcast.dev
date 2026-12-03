@@ -6,7 +6,7 @@ description: "In deze aflevering schuift Kevin Dubois aan tafel, principal softw
 thumbnail: "/images/thumbnails/s02e22-van-cold-fusion-tot-ai-agents-java-lange-weg-naar-de-cloud.webp"
 social_image: "social.png"
 player: "https://share.transistor.fm/e/54974a3e"
-transistor_id: "54974a3e"
+transistor_id: "3243966"
 section: episodes
 special: true
 special_number: 1

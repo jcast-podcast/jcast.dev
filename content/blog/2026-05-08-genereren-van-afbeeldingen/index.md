@@ -1,6 +1,6 @@
 ---
 title: "Avatars en Thumbnails genereren met AI"
-date: 2026-01-23
+date: 2026-05-08
 authors:
     - id: "maarten_casteels"
 image: "/images/blog/logo.png"
