@@ -22,6 +22,8 @@
         <quarkus-roq.version>2.2.1</quarkus-roq.version>
         <webp-imageio.version>0.11.0</webp-imageio.version>
         <assertj.version>3.27.7</assertj.version>
+        <!-- 2.5.0 is built on Quarkus 3.40; 4.0.0 needs Quarkus 4. -->
+        <quarkus-playwright.version>2.5.0</quarkus-playwright.version>
     </properties>
 
     <dependencyManagement>
@@ -73,6 +75,13 @@
             <groupId>org.assertj</groupId>
             <artifactId>assertj-core</artifactId>
             <version>${assertj.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- Runs the JavaScript of the pages (topic paging, analytics consent) in a headless Chromium for the use case tests. -->
+        <dependency>
+            <groupId>io.quarkiverse.playwright</groupId>
+            <artifactId>quarkus-playwright</artifactId>
+            <version>${quarkus-playwright.version}</version>
             <scope>test</scope>
         </dependency>
         <!-- The use case tests read the front matter and data files with these two, as the oracle the site is

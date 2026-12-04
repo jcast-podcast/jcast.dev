@@ -95,6 +95,8 @@ de site in dev mode toch zien zoals ze vandaag live staat, start dan met `SITE_F
 
 `SiteTest` genereert de volledige site (een templatefout laat de build falen) en controleert onder meer dat elke aflevering en blogpost zijn adres behoudt, dat elk onderwerp een pagina heeft en dat bronbestanden (opnames, transcripts) nooit gepubliceerd worden.
 
+De use case tests die JavaScript in de browser nodig hebben (onderwerppagina's, toestemming voor analytics) draaien in een headless Chromium via Playwright (`quarkus-playwright`); die browser wordt bij het eerste gebruik gedownload naar `~/.cache/ms-playwright`.
+
 ### Build voor productie
 
 ```bash
