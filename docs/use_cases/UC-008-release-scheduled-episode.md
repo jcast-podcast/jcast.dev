@@ -7,7 +7,7 @@
 **Primary Actor:** Release Scheduler  
 **Goal:** Put the prepared episode live on the first Monday of the month without manual work  
 **Trigger:** The first Monday of the month, 08:00 Brussels time  
-**Status:** Implemented  
+**Status:** Tested  
 
 ## Preconditions
 

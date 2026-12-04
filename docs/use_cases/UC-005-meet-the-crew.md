@@ -7,7 +7,7 @@
 **Primary Actor:** Listener  
 **Goal:** Learn who makes the podcast and how to reach them  
 **Trigger:** Listener opens the about page  
-**Status:** Implemented  
+**Status:** Tested  
 
 ## Preconditions
 

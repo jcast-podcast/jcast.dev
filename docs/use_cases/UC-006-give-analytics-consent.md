@@ -8,7 +8,7 @@
 **Secondary Actors:** Analytics Provider  
 **Goal:** Decide whether the visit may be measured anonymously  
 **Trigger:** Listener visits the site for the first time on a device  
-**Status:** Implemented  
+**Status:** Tested  
 
 ## Preconditions
 
