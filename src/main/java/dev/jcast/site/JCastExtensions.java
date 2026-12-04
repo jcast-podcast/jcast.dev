@@ -2,6 +2,7 @@ package dev.jcast.site;
 
 import io.quarkiverse.roq.frontmatter.runtime.model.DocumentPage;
 import io.quarkiverse.roq.frontmatter.runtime.model.Page;
+import io.quarkiverse.roq.frontmatter.runtime.model.RoqCollection;
 import io.quarkiverse.roq.frontmatter.runtime.model.Site;
 import io.quarkus.arc.Arc;
 import io.quarkus.qute.RawString;
@@ -9,6 +10,8 @@ import io.quarkus.qute.TemplateExtension;
 
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /** Qute extension methods used by the templates; the rules themselves live in {@link Content}. */
@@ -138,6 +141,12 @@ public final class JCastExtensions {
         return image != null ? image : Images.absolute(page, settings().ogImage());
     }
 
+    /** The sitemap's lastmod: when the page last changed, see {@link LastModified}; empty when unknown. */
+    static String sitemapLastmod(Page page) {
+        ZonedDateTime changed = LastModified.of(page);
+        return changed == null ? "" : isoDateTime(changed.withZoneSameInstant(Content.ZONE));
+    }
+
     static RawString jsonLd(Page page) {
         return new RawString(JsonLd.render(page, settings(), podcast(), people()));
     }
@@ -150,9 +159,9 @@ public final class JCastExtensions {
 
     static List<DocumentPage> feedItems(Site site, String collection) {
         if ("all".equals(collection)) {
-            List<DocumentPage> all = new java.util.ArrayList<>(Content.newestFirst(site, Content.EPISODES));
+            List<DocumentPage> all = new ArrayList<>(Content.newestFirst(site, Content.EPISODES));
             all.addAll(Content.newestFirst(site, Content.BLOG));
-            all.sort(java.util.Comparator.comparing(Page::date).reversed());
+            all.sort(Comparator.comparing(Page::date).reversed());
             return all;
         }
         return Content.newestFirst(site, collection);
@@ -168,6 +177,11 @@ public final class JCastExtensions {
 
     static Content.TopicItems topicItems(Page topicPage) {
         return Content.itemsAbout(topicPage.site(), topicPage.data().getString("id"));
+    }
+
+    /** The collections by name: Roq lists them in a different order on every build. */
+    static List<RoqCollection> collectionsByName(Site site) {
+        return site.collections().list().stream().sorted(Comparator.comparing(RoqCollection::id)).toList();
     }
 
     static int currentYear(Site site) {

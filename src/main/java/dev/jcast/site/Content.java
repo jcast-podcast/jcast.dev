@@ -8,6 +8,7 @@ import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
 
 import java.text.Normalizer;
+import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -28,6 +29,9 @@ public final class Content {
     public static final String EPISODES = "episodes";
     public static final String BLOG = "blog";
     public static final String TOPICS = "topics";
+
+    /** The site's time zone, as config/application.properties sets it. */
+    public static final ZoneId ZONE = ZoneId.of("Europe/Brussels");
 
     /** Cards and related content only look at the first topics of an item. */
     public static final int CARD_TOPICS = 3;

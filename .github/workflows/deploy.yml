@@ -32,9 +32,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          # Full history is needed so the IndexNow step can diff against the
-          # previous commit (github.event.before) to find what content actually
-          # changed. A shallow clone (the default) won't have that commit object.
+          # Full history: the sitemap dates every page from the last commit that
+          # changed it (a shallow clone would date them all at one commit), and
+          # IndexNow diffs against the commit the live site was built from.
           fetch-depth: 0
 
       - name: Set up Java
