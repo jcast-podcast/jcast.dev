@@ -13,7 +13,7 @@ layout: default
 
     {#if page.thumbnail}
     <div class="episode-thumbnail-container">
-        <img src="{=page.thumbnail}" alt="{=page.thumbnailAlt}" class="episode-thumbnail" loading="lazy" decoding="async">
+        {#include partials/picture img=page.thumbnailPicture alt=page.thumbnailAlt class="episode-thumbnail" sizes="(max-width: 768px) 100vw, 400px" /}
     </div>
     {/if}
 
