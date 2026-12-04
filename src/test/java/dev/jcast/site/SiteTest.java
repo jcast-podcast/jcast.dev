@@ -20,8 +20,7 @@ import static io.restassured.RestAssured.given;
 import static io.restassured.RestAssured.when;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 /** Generates the whole site once (any template error fails the build) and checks it as it is served. */
 @QuarkusTest
@@ -60,8 +59,9 @@ class SiteTest {
         for (String folder : bundles("blog")) {
             String index = Files.readString(CONTENT.resolve("blog").resolve(folder).resolve("index.md"));
             Matcher m = slug.matcher(index);
-            assertEquals(folder, m.find() ? m.group(1).trim() : null,
-                    "content/blog/" + folder + "/index.md needs slug: \"" + folder + "\" to keep its address");
+            assertThat(m.find() ? m.group(1).trim() : null)
+                    .as("content/blog/%s/index.md needs slug: \"%s\" to keep its address", folder, folder)
+                    .isEqualTo(folder);
         }
     }
 
@@ -104,15 +104,44 @@ class SiteTest {
 
     @Test
     void episodeStructuredDataIsValid() {
-        String html = when().get("/episodes/s01e01-professional-developer-what/").then().statusCode(200)
-                .extract().asString();
+        JsonObject episode = podcastEpisode("/episodes/s01e01-professional-developer-what/");
+        assertThat(episode.getString("name")).isNotBlank();
+        assertThat(episode.getString("image")).as("legacy image address")
+                .isEqualTo("https://jcast.dev/images/thumbnails/s01e01.webp");
+        assertThat(roles(episode)).extracting(Role::name).containsOnly(JsonLd.HOST);
+    }
+
+    @Test
+    void guestIsTaggedAsGuest() {
+        JsonObject episode = podcastEpisode(
+                "/episodes/s02e01-van-commodore-64-tot-java-champion-code-begrijpelijk-maken/");
+        assertThat(roles(episode)).contains(
+                new Role(JsonLd.GUEST, "Frank Delporte"),
+                new Role(JsonLd.HOST, "Oumaima Zerouali"),
+                new Role(JsonLd.HOST, "Viktor Van Steenweghen"),
+                new Role(JsonLd.HOST, "Maarten Casteels"));
+    }
+
+    /** A person's role on an episode, as the structured data names it. */
+    private record Role(String name, String person) {
+    }
+
+    private static List<Role> roles(JsonObject episode) {
+        return episode.getJsonArray("actor").stream().map(JsonObject.class::cast)
+                .map(r -> new Role(r.getString("roleName"), r.getJsonObject("actor").getString("name")))
+                .toList();
+    }
+
+    /** The PodcastEpisode node of the page's JSON-LD graph. */
+    private static JsonObject podcastEpisode(String path) {
+        String html = when().get(path).then().statusCode(200).extract().asString();
         Matcher m = Pattern.compile("<script type=\"application/ld\\+json\">(.*?)</script>", Pattern.DOTALL)
                 .matcher(html);
-        assertTrue(m.find(), "JSON-LD missing");
+        assertThat(m.find()).as("JSON-LD on %s", path).isTrue();
         JsonObject ld = new JsonObject(m.group(1).replace("<\\/", "</"));
-        String graph = ld.getJsonArray("@graph").encode();
-        assertTrue(graph.contains("\"PodcastEpisode\""), graph);
-        assertTrue(graph.contains("https://jcast.dev/images/thumbnails/s01e01.webp"), "legacy image address");
+        return ld.getJsonArray("@graph").stream().map(JsonObject.class::cast)
+                .filter(node -> "PodcastEpisode".equals(node.getString("@type")))
+                .findFirst().orElseThrow(() -> new AssertionError("no PodcastEpisode on " + path));
     }
 
     @Test
