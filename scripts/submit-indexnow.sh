@@ -107,7 +107,7 @@ print(json.dumps(urls))
 # --- Full-sitemap fallback (manual/bootstrap use only) ---------------------
 if [ "$INDEXNOW_FULL" = "true" ]; then
   log "INDEXNOW_FULL=true - submitting every URL from ${SITEMAP_URL} (bypasses change detection and debounce)."
-  URLS=$("$CURL_BIN" -fsSL "$SITEMAP_URL" | grep -oP '(?<=<loc>)[^<]+' || true)
+  URLS=$("$CURL_BIN" -fsSL "$SITEMAP_URL" | grep -o '<loc>[^<]*' | sed 's/^<loc>//' || true)
   if [ -z "$URLS" ]; then
     log "No URLs found in sitemap, aborting."
     exit 1
