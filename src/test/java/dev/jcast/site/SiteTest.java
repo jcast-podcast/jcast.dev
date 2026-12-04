@@ -8,7 +8,14 @@ import io.vertx.core.json.JsonObject;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
 
+import com.luciad.imageio.webp.WebPImageReaderSpi;
+
+import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -180,6 +187,46 @@ class SiteTest {
     void socialImageUsesBundleFile() {
         when().get("/episodes/s01e01-professional-developer-what/").then().statusCode(200).body(containsString(
                 "og:image\" content=\"https://jcast.dev/episodes/s01e01-professional-developer-what/social.png\""));
+    }
+
+    /** Like Hugo before: every thumbnail and portrait comes in three widths, as WebP and as JPEG. */
+    @Test
+    void imagesComeInSeveralWidths() {
+        String episode = "/episodes/s01e01-professional-developer-what/";
+        when().get(episode).then().statusCode(200)
+                .body(containsString("<source type=\"image/webp\" srcset=\"" + episode + "thumbnail-320w.webp 320w, "
+                        + episode + "thumbnail-640w.webp 640w, " + episode + "thumbnail-1024w.webp 1024w\""))
+                .body(containsString("src=\"" + episode + "thumbnail-640w.jpg\""));
+        when().get("/blog/2026-05-08-genereren-van-afbeeldingen/").then().statusCode(200)
+                .body(containsString("srcset=\"/images/avatars/maarten-avatar-96w.webp 96w"));
+
+        assertThat(variant(episode + "thumbnail-320w.webp", "image/webp")).isEqualTo(new Pictures.Size(320, 320));
+        assertThat(variant(episode + "thumbnail-1024w.jpg", "image/jpeg")).isEqualTo(new Pictures.Size(1024, 1024));
+        assertThat(variant("/images/avatars/maarten-avatar-96w.webp", "image/webp")).isEqualTo(new Pictures.Size(96, 96));
+        // The text of an article uses page.picture('name').
+        when().get("/blog/2026-01-25-jcast-merch/").then()
+                .body(containsString("srcset=\"/blog/2026-01-25-jcast-merch/full_color-320w.webp 320w"));
+    }
+
+    /** Only the widths the site offers, of images that exist: anything else is not a page of the site. */
+    @Test
+    void unknownImageVariantsAreNotFound() {
+        String episode = "/episodes/s01e01-professional-developer-what/";
+        when().get(episode + "thumbnail-500w.webp").then().statusCode(404);
+        when().get(episode + "nothing-320w.webp").then().statusCode(404);
+        when().get("/episodes/no-such-episode/thumbnail-320w.webp").then().statusCode(404);
+    }
+
+    private static Pictures.Size variant(String path, String contentType) {
+        byte[] bytes = when().get(path).then().statusCode(200).contentType(contentType).extract().asByteArray();
+        try (ImageInputStream in = ImageIO.createImageInputStream(new ByteArrayInputStream(bytes))) {
+            ImageReader reader = contentType.equals("image/webp") ? new WebPImageReaderSpi().createReaderInstance(null)
+                    : ImageIO.getImageReadersByFormatName("jpeg").next();
+            reader.setInput(in);
+            return new Pictures.Size(reader.getWidth(0), reader.getHeight(0));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     @Test

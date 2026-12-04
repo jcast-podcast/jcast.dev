@@ -2,7 +2,7 @@
 <div class="guest-info">
     <div class="guest-info-desktop">
         {#if person.portrait}
-        <img src="{=person.portrait}" alt="{=altPrefix}{=person.name}" class="guest-thumbnail" loading="lazy" decoding="async" width="144" height="144">
+        {#include partials/picture img=person.portraitPicture alt=str:concat(altPrefix, person.name) class="guest-thumbnail" sizes="80px" width=144 height=144 /}
         {/if}
         <div class="guest-details">
             <strong>{=role}: {=person.name}</strong>
@@ -17,7 +17,7 @@
         <summary>{=role}: {=person.name}</summary>
         <div class="guest-content">
             {#if person.portrait}
-            <img src="{=person.portrait}" alt="{=altPrefix}{=person.name}" class="guest-thumbnail" loading="lazy" decoding="async" width="96" height="96">
+            {#include partials/picture img=person.portraitPicture alt=str:concat(altPrefix, person.name) class="guest-thumbnail" sizes="80px" width=96 height=96 /}
             {/if}
             <div class="guest-details">
                 {#if text}

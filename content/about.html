@@ -58,7 +58,7 @@ topics:
         {#if host}
         <article class="crew-member">
             <div class="crew-photo-container">
-                <img src="{=host.portrait}" alt="Portret van {=host.name}" class="crew-photo" loading="lazy" decoding="async" width="240" height="240">
+                {#include partials/picture img=host.portraitPicture alt=str:concat("Portret van ", host.name) class="crew-photo" sizes="150px" width=240 height=240 /}
             </div>
             <div class="crew-info">
                 <h3>{=host.name}</h3>

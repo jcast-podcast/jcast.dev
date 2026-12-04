@@ -27,7 +27,7 @@ paginate:
             <div class="episode-card-body">
                 {#if post.blogImage}
                 <a class="episode-thumb-link" href="{=post.url}" tabindex="-1" aria-hidden="true">
-                    <img src="{=post.blogImage}" alt="{=post.blogImageAlt}" class="episode-thumb" loading="lazy" decoding="async">
+                    {#include partials/picture img=post.blogPicture alt=post.blogImageAlt class="episode-thumb" sizes="120px" /}
                 </a>
                 {/if}
                 <div class="episode-meta">

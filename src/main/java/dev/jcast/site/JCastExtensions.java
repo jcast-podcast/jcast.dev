@@ -135,6 +135,32 @@ public final class JCastExtensions {
         return Images.display(page, "image");
     }
 
+    /** The episode image in the widths of a card or page header, see {@link Pictures}. */
+    static Pictures.Picture thumbnailPicture(Page page) {
+        return pictures().of(Images.display(page, "thumbnail"), Pictures.THUMBNAIL);
+    }
+
+    static Pictures.Picture blogPicture(Page page) {
+        return pictures().of(Images.display(page, "image"), Pictures.THUMBNAIL);
+    }
+
+    static Pictures.Picture portraitPicture(People.Person person) {
+        return pictures().of(person.portrait(), Pictures.PORTRAIT);
+    }
+
+    /**
+     * A file attached to the page, for an image in the text of an article:
+     * {@code {#include partials/picture img=page.picture('photo.png') alt="..." sizes="..." /}}. An image that cannot be
+     * resized, such as an SVG, gives a plain {@code <img>}.
+     */
+    static Pictures.Picture picture(Page page, String name) {
+        return pictures().of(Pictures.attached(page, name), Pictures.THUMBNAIL);
+    }
+
+    private static Pictures pictures() {
+        return Arc.container().select(Pictures.class).get();
+    }
+
     /** Absolute image for Open Graph and Twitter cards, falling back to the site logo. */
     static String socialImage(Page page) {
         String image = Images.social(page, "thumbnail", "image");
