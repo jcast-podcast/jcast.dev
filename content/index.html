@@ -31,7 +31,7 @@ layout: default
             <li class="home-episode-card">
                 <a href="{=episode.url}">
                     {#if episode.thumbnail}
-                    <img src="{=episode.thumbnail}" alt="{=episode.thumbnailAlt}" class="home-episode-thumbnail" loading="lazy" decoding="async">
+                    {#include partials/picture img=episode.thumbnailPicture alt=episode.thumbnailAlt class="home-episode-thumbnail" sizes="(max-width: 768px) 100vw, 220px" /}
                     {/if}
                     <h3 class="home-episode-title">{=episode.title}</h3>
                     <p class="episode-tag{#if episode.special} episode-tag--special{/if}">{=episode.badge}</p>

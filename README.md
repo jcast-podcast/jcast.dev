@@ -12,7 +12,7 @@ Welkom bij de codebase van **[jcast.dev](https://jcast.dev)**: de website van JC
 - "Over ons"-pagina met crew-bios en avatars
 - Eigen styling in JCast-kleuren (pure CSS, geen frameworks) en vanilla JS
 - Nederlandse datums door de hele site
-- WebP-afbeeldingen uit de page bundles
+- Responsieve afbeeldingen: elke thumbnail en elk portret in drie breedtes, als WebP en JPEG (`Pictures.java`)
 - Giscus comments op afleveringen
 - Cookie consent, met analytics pas na expliciete toestemming
 - Structured data (JSON-LD) voor SEO, plus IndexNow na elke deploy
@@ -241,7 +241,15 @@ draft: false
 Schrijf hier je artikel in Markdown...
 ```
 
-3. Zet de afbeeldingen in dezelfde folder als `index.md` en verwijs er relatief naar: `![Alt-tekst](mijn-afbeelding.webp)` of `<img src="mijn-afbeelding.webp" alt="...">`. Lever ze bij voorkeur al als WebP aan, er is geen automatische conversie meer.
+3. Zet de afbeeldingen in dezelfde folder als `index.md`. Wil je ze in de tekst tonen, gebruik dan de picture partial;
+   die maakt er automatisch kleinere versies van (320, 640 en 1024 pixels breed, als WebP en JPEG):
+
+   ```html
+   {#include partials/picture img=page.picture('mijn-afbeelding.png') alt="Wat er op staat" class="" sizes="(max-width: 768px) 100vw, 640px" /}
+   ```
+
+   Een gewone `![Alt-tekst](mijn-afbeelding.webp)` werkt ook, maar dan krijgt elke bezoeker het origineel. SVG's blijven
+   altijd een gewone `<img>`.
 
    Het adres van een artikel is `/blog/<slug>/`; `SiteTest` controleert dat `slug` gelijk is aan de foldernaam.
 

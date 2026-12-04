@@ -20,6 +20,7 @@
         <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
         <quarkus.platform.version>3.40.2</quarkus.platform.version>
         <quarkus-roq.version>2.2.1</quarkus-roq.version>
+        <webp-imageio.version>0.11.0</webp-imageio.version>
         <assertj.version>3.27.7</assertj.version>
     </properties>
 
@@ -45,6 +46,12 @@
             <groupId>io.quarkiverse.roq</groupId>
             <artifactId>quarkus-roq-plugin-sitemap</artifactId>
             <version>${quarkus-roq.version}</version>
+        </dependency>
+        <!-- WebP for the resized images (Pictures.java); bundles libwebp for macOS, Linux and Windows. -->
+        <dependency>
+            <groupId>com.github.usefulness</groupId>
+            <artifactId>webp-imageio</artifactId>
+            <version>${webp-imageio.version}</version>
         </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>

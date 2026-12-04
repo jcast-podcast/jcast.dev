@@ -32,7 +32,7 @@ paginate:
             <div class="episode-card-body">
                 <a class="episode-thumb-link" href="{=episode.url}" tabindex="-1" aria-hidden="true">
                     {#if episode.thumbnail}
-                    <img src="{=episode.thumbnail}" alt="{=episode.thumbnailAlt}" class="episode-thumb" loading="lazy" decoding="async">
+                    {#include partials/picture img=episode.thumbnailPicture alt=episode.thumbnailAlt class="episode-thumb" sizes="120px" /}
                     {/if}
                 </a>
                 <div class="episode-meta">
