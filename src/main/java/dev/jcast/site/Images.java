@@ -9,7 +9,7 @@ import io.quarkiverse.roq.frontmatter.runtime.model.Page;
  * <p>
  * Episodes and articles are page bundles: their images are attached files. Older front matter still names a legacy
  * site path ({@code thumbnail: "/images/thumbnails/s01e01.webp"}, {@code image: "/images/blog/logo.png"}); those
- * paths stay published by {@code scripts/export-legacy-images.sh} (UC-007 BR-002), so the canonical image address of
+ * paths stay published by {@code scripts/export-legacy-images.sh}, so the canonical image address of
  * such a page is the legacy path, while the page itself shows the attached file.
  */
 public final class Images {
