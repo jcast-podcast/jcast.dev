@@ -1,0 +1,62 @@
+package dev.jcast.site;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static dev.jcast.site.SiteSupport.step;
+import static dev.jcast.site.SiteSupport.stepIndex;
+import static dev.jcast.site.SiteSupport.workflow;
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** The publication as wired in .github/workflows/deploy.yml, read as YAML: what starts it, its order and its queue. */
+@Tag("UC-007")
+@DisplayName("UC-007 Publish Content: the deploy workflow")
+class UC007PublishWorkflowTest {
+
+    private static final String SYNC = "Sync to S3";
+
+    private final JsonNode deploy = workflow("deploy.yml");
+
+    @Test
+    @DisplayName("Step 3: a push to trunk starts the publication, and so does a manual start (the release of UC-008)")
+    void startedByPushToTrunkAndByHand() {
+        assertThat(deploy.at("/on/push/branches")).extracting(JsonNode::asText).containsExactly("trunk");
+        assertThat(deploy.at("/on").has("workflow_dispatch")).isTrue();
+    }
+
+    @Test
+    @DisplayName("Step 8, Post-S-1: the build replaces the live site by a sync to the S3 bucket")
+    void syncReplacesTheLiveSite() {
+        String run = step(deploy, SYNC).path("run").asText();
+        assertThat(run).contains("aws s3 sync target/roq/").contains("--delete");
+    }
+
+    @Test
+    @DisplayName("Post-F-1: the front matter check, the build, the image check and the link check all come before the sync")
+    void checksComeBeforeTheSync() {
+        int sync = stepIndex(deploy, SYNC);
+        List<String[]> checks = List.of(
+                new String[] {"Check the front matter", "scripts/validate/Frontmatter.java"},
+                new String[] {"Test and generate site with Roq", "quarkus:run"},
+                new String[] {"Verify image output", "scripts/verify-image-output.sh"},
+                new String[] {"Check the links in the built site", "scripts/validate/BuiltSite.java"});
+        for (String[] check : checks) {
+            JsonNode step = step(deploy, check[0]);
+            assertThat(step.path("run").asText()).as(check[0]).contains(check[1]);
+            assertThat(step.has("continue-on-error")).as(check[0] + " can fail the run").isFalse();
+            assertThat(stepIndex(deploy, check[0])).as(check[0] + " before the sync").isLessThan(sync);
+        }
+    }
+
+    @Test
+    @DisplayName("A7, BR-010: publications queue in one group and a running one is never cancelled")
+    void oneAtATimeAndNeverCancelled() {
+        assertThat(deploy.at("/concurrency/group").asText()).isNotBlank();
+        assertThat(deploy.at("/concurrency/cancel-in-progress").isBoolean()).isTrue();
+        assertThat(deploy.at("/concurrency/cancel-in-progress").asBoolean()).isFalse();
+    }
+}

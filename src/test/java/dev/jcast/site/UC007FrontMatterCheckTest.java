@@ -261,4 +261,138 @@ class UC007FrontMatterCheckTest {
         assertThat(result.exitCode()).isEqualTo(1);
         assertThat(result.out()).contains("error: content/episodes/s01e00-nul/index.md");
     }
+
+    // ------------------------------------------------------------------------------------------- BR-011
+
+    private static final String TOPICS = "data/topics.yaml";
+    private static final String GUEST = "data/people/gast.yml";
+
+    @Test
+    @DisplayName("A5, BR-011: a special number on an episode that is not a special stops the publication")
+    void specialNumberOnlyForASpecial() throws Exception {
+        edit(EP, "episode: 1\n", "episode: 1\nspecial_number: 2\n");
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("error: " + EP).contains("special_number is only for a special");
+    }
+
+    @Test
+    @DisplayName("A5, BR-011: two specials with the same special number stop the publication")
+    void specialNumberIsUnique() throws Exception {
+        episode("special-een", episodeText("2026-02-05", "season: 1\nspecial: true\nspecial_number: 1\n", "  - \"AI\"\n"));
+        episode("special-twee", episodeText("2026-03-05", "season: 1\nspecial: true\nspecial_number: 1\n", "  - \"AI\"\n"));
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("error: content/episodes/special-twee/index.md").contains("special 1 is also");
+    }
+
+    @Test
+    @DisplayName("A5, BR-011: a special without its special number stops the publication")
+    void specialWithoutSpecialNumber() throws Exception {
+        episode("special-een", episodeText("2026-02-05", "season: 1\nspecial: true\n", "  - \"AI\"\n"));
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("error: content/episodes/special-een/index.md").contains("no special_number");
+    }
+
+    @Test
+    @DisplayName("A5, BR-011: an episode bundle without its thumbnail.webp stops the publication")
+    void thumbnailIsRequired() throws Exception {
+        Files.delete(site.resolve("content/episodes/s01e01-eerste/thumbnail.webp"));
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("error: " + EP).contains("no thumbnail.webp");
+    }
+
+    @Test
+    @DisplayName("A5, BR-011: a player that is not an https address stops the publication")
+    void playerIsHttps() throws Exception {
+        edit(EP, "https://share.transistor.fm", "http://share.transistor.fm");
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("error: " + EP).contains("player is not an https address");
+    }
+
+    @Test
+    @DisplayName("BR-011: an episode broadcast without a player is a warning and does not stop the publication")
+    void broadcastWithoutPlayerIsAWarning() throws Exception {
+        edit(EP, "player: \"https://share.transistor.fm/e/abc\"\n", "");
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).as(result.out()).isZero();
+        assertThat(result.out()).contains("warning: " + EP).contains("no player").contains("0 error(s)");
+    }
+
+    @Test
+    @DisplayName("A5, BR-011: a topic without a name stops the publication")
+    void topicWithoutName() throws Exception {
+        edit(TOPICS, "  name: \"Testen\"\n", "");
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("error: " + TOPICS).contains("topic 'testen' has no name");
+    }
+
+    @Test
+    @DisplayName("A5, BR-011: a topic without a description stops the publication")
+    void topicWithoutDescription() throws Exception {
+        edit(TOPICS, "  description: \"Over testen.\"\n", "");
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("error: " + TOPICS).contains("topic 'testen' has no description");
+    }
+
+    @Test
+    @DisplayName("A5, BR-011: a topic id that is not the address of its name stops the publication")
+    void topicIdIsItsAddress() throws Exception {
+        edit(TOPICS, "id: testen", "id: toetsen");
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("error: " + TOPICS).contains("topic 'toetsen' is named 'Testen'");
+    }
+
+    @Test
+    @DisplayName("A5, BR-011: a topic id that is listed twice stops the publication")
+    void topicIdIsListedOnce() throws Exception {
+        edit(TOPICS, "id: testen", "id: java");
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("error: " + TOPICS).contains("topic 'java' is listed twice");
+    }
+
+    @Test
+    @DisplayName("A5, BR-011: a person profile without a name stops the publication")
+    void personWithoutName() throws Exception {
+        edit(GUEST, "name: \"Gast\"\n", "");
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("error: " + GUEST).contains("no name");
+    }
+
+    @Test
+    @DisplayName("A5, BR-011: a person profile without an image stops the publication")
+    void personWithoutImage() throws Exception {
+        edit(GUEST, "image: \"/images/avatars/o.webp\"\n", "");
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("error: " + GUEST).contains("no image");
+    }
+
+    @Test
+    @DisplayName("A5, BR-011: a person profile whose image does not exist stops the publication")
+    void personImageMustExist() throws Exception {
+        edit(GUEST, "/images/avatars/o.webp", "/images/avatars/weg.webp");
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("error: " + GUEST).contains("/images/avatars/weg.webp");
+    }
+
+    @Test
+    @DisplayName("BR-011: a social profile that is not an https address is a warning and does not stop the publication")
+    void socialProfileWithoutHttpsIsAWarning() throws Exception {
+        Files.writeString(site.resolve(GUEST), Files.readString(site.resolve(GUEST))
+                + "socials:\n  linkedin: \"http://linkedin.com/in/gast\"\n");
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).as(result.out()).isZero();
+        assertThat(result.out()).contains("warning: " + GUEST).contains("socials.linkedin is not an https address")
+                .contains("0 error(s)");
+    }
 }

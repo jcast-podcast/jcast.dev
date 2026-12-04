@@ -483,4 +483,44 @@ final class SiteSupport {
     static List<String> pictures(String html) {
         return allMatches(html, "(?s)<picture>.*?</picture>").stream().toList();
     }
+
+    // ------------------------------------------------------------------ workflows
+
+    /**
+     * A workflow of .github/workflows/ as a tree. YAML 1.1 reads the key {@code on} as the boolean true; it is given
+     * back as "on".
+     */
+    static JsonNode workflow(String file) {
+        try {
+            Object loaded = new Yaml(new SafeConstructor(new LoaderOptions())).load(
+                    Files.readString(Path.of(".github/workflows").resolve(file)));
+            Map<Object, Object> renamed = new LinkedHashMap<>();
+            ((Map<?, ?>) loaded).forEach((key, value) -> renamed.put(Boolean.TRUE.equals(key) ? "on" : key, value));
+            return JSON.valueToTree(renamed);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** The steps of the one job of a workflow, in order. */
+    static List<JsonNode> steps(JsonNode workflow) {
+        List<JsonNode> steps = new ArrayList<>();
+        workflow.get("jobs").elements().next().get("steps").forEach(steps::add);
+        return steps;
+    }
+
+    /** The position of a step of the one job, found by its name, never by its index. */
+    static int stepIndex(JsonNode workflow, String name) {
+        List<JsonNode> steps = steps(workflow);
+        for (int i = 0; i < steps.size(); i++) {
+            if (name.equals(steps.get(i).path("name").asText())) {
+                return i;
+            }
+        }
+        throw new AssertionError("no step named '" + name + "'");
+    }
+
+    static JsonNode step(JsonNode workflow, String name) {
+        return steps(workflow).get(stepIndex(workflow, name));
+    }
 }

@@ -61,9 +61,11 @@ class UC007SearchEngineNotificationTest {
         Files.writeString(curl, """
                 #!/bin/bash
                 while [ $# -gt 0 ]; do
-                  case "$1" in -o) out="$2"; shift;; -d) body="$2"; shift;; esac
+                  case "$1" in -o) out="$2"; shift;; -d) body="$2"; shift;; http*) url="$1";; esac
                   shift
                 done
+                # The live sitemap is fetched without -o and -d: answer it from the fixture.
+                case "$url" in */sitemap.xml) cat "$LIVE_SITEMAP"; exit 0;; esac
                 printf '%s\\n' "$body" >> "$REQUESTS"
                 echo '{}' > "$out"
                 printf 200
@@ -159,5 +161,42 @@ class UC007SearchEngineNotificationTest {
         notify(Map.of());
         notify(Map.of());
         assertThat(sent().lines().filter(line -> line.contains("episodes/s01e01-eerste/")).count()).isEqualTo(1);
+    }
+
+    private static String sitemap(String... paths) {
+        StringBuilder xml = new StringBuilder("<?xml version=\"1.0\"?>\n<urlset>\n");
+        for (String path : paths) {
+            xml.append("<url><loc>https://jcast.dev").append(path).append("</loc></url>\n");
+        }
+        return xml.append("</urlset>\n").toString();
+    }
+
+    @Test
+    @DisplayName("Step 9: a page that is in the new sitemap and not in the live sitemap is notified, without any changed content")
+    void pageNewSinceTheLiveSitemap() throws Exception {
+        Path previous = repository.resolveSibling(repository.getFileName() + "-live-sitemap.xml");
+        Files.writeString(previous, sitemap("/", "/episodes/s01e01-eerste/"));
+        write(repository.resolve("out/sitemap.xml"),
+                sitemap("/", "/episodes/s01e01-eerste/", "/blog/2026-01-02-artikel/"));
+        ScriptRunner.Result result = notify(Map.of("PREVIOUS_SITEMAP", previous.toString()));
+        assertThat(result.exitCode()).as(result.out()).isZero();
+        assertThat(sent()).contains("https://jcast.dev/blog/2026-01-02-artikel/")
+                .doesNotContain("https://jcast.dev/episodes/s01e01-eerste/").doesNotContain("\"https://jcast.dev/\"");
+    }
+
+    @Test
+    @DisplayName("A8: notifying every page sends every address of the live sitemap, without change detection or debounce")
+    void notifyEveryPage() throws Exception {
+        Path live = repository.resolveSibling(repository.getFileName() + "-live-sitemap.xml");
+        Files.writeString(live, sitemap("/", "/episodes/s01e01-eerste/", "/blog/2026-01-02-artikel/", "/about/"));
+        // A page changed since BEFORE_SHA and one notified a minute ago: neither detection nor debounce applies.
+        commit(EPISODE, "---\ntitle: a2\n---\n");
+        long now = System.currentTimeMillis() / 1000;
+        Files.writeString(state, "{\"https://jcast.dev/about/\": " + (now - 60) + "}");
+        ScriptRunner.Result result = notify(Map.of("INDEXNOW_FULL", "true", "LIVE_SITEMAP", live.toString(),
+                "BEFORE_SHA", before));
+        assertThat(result.exitCode()).as(result.out()).isZero();
+        assertThat(sent()).contains("https://jcast.dev/", "https://jcast.dev/episodes/s01e01-eerste/",
+                "https://jcast.dev/blog/2026-01-02-artikel/", "https://jcast.dev/about/");
     }
 }
