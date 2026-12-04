@@ -153,9 +153,9 @@ public final class Content {
 
     /** Numbered: "S02E05" or, on cards, "Aflevering 5"; a special: its label or "Special" (UC-001 BR-003). */
     public static String badge(Page page, boolean shortForm) {
-        Integer season = integer(page.data().getValue("season"));
+        int season = seasonOrFirst(page);
         Integer episode = integer(page.data().getValue("episode"));
-        if (season != null && episode != null && season > 0 && episode > 0) {
+        if (episode != null && season > 0 && episode > 0) {
             return shortForm ? "Aflevering " + episode : "S%02dE%02d".formatted(season, episode);
         }
         if (isSpecial(page)) {
@@ -178,9 +178,14 @@ public final class Content {
         if (isSpecial(page)) {
             return new SeasonGroup.Key("special", "Specials", true);
         }
-        Integer season = season(page);
-        int s = season == null ? 1 : season;
+        int s = seasonOrFirst(page);
         return new SeasonGroup.Key("season-" + s, "Seizoen " + s, false);
+    }
+
+    /** The season, or 1 for an episode without one (UC-001 BR-004). */
+    static int seasonOrFirst(Page page) {
+        Integer season = season(page);
+        return season == null ? 1 : season;
     }
 
     /** Consecutive episodes of the same season (or the specials) under one heading. */
