@@ -246,6 +246,7 @@ class UC002ListenToEpisodeTest {
     @DisplayName("A4: when nothing is related, the page shows no related section")
     void nothingRelatedShowsNoSection() {
         List<Item> lonely = episodes.stream().filter(e -> related(e).isEmpty()).toList();
+        assertThat(lonely).as("the content has an episode with nothing related").isNotEmpty();
         for (Item episode : lonely) {
             assertThat(get(episode.path())).as("related section of %s", episode.folder())
                     .doesNotContain("related-content").doesNotContain("Verder lezen of luisteren");
