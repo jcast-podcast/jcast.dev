@@ -75,6 +75,18 @@
             <version>${assertj.version}</version>
             <scope>test</scope>
         </dependency>
+        <!-- The use case tests read the front matter and data files with these two, as the oracle the site is
+             checked against. Roq already needs both at runtime (quarkus-roq-data and quarkus-jackson), so they keep
+             the default scope: a test scope here would take them away from the generator. Versions from the Quarkus
+             BOM. -->
+        <dependency>
+            <groupId>org.yaml</groupId>
+            <artifactId>snakeyaml</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
     </dependencies>
 
     <build>
