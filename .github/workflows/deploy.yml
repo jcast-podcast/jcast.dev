@@ -7,11 +7,21 @@ on:
   workflow_dispatch:
     inputs:
       before_sha:
-        description: Previous trunk SHA, used by IndexNow to find changed content (set by auto-release)
+        description: Previous trunk SHA for IndexNow, used only when no earlier deploy succeeded (set by auto-release)
         required: false
 
 permissions:
   contents: read
+  # gh run list: the commit of the last successful deploy, for IndexNow.
+  actions: read
+
+# One deploy at a time, so two S3 syncs never run against each other. A deploy
+# that starts while one runs waits for it; when a third arrives, GitHub drops
+# the waiting one, which loses nothing: the newest run builds the newest trunk,
+# and IndexNow compares with what is live rather than with its own push.
+concurrency:
+  group: deploy-site
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -66,6 +76,13 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: eu-west-1
 
+      # Before the sync: IndexNow submits the pages this build adds to the live
+      # sitemap. A failed fetch leaves an empty file, which the script ignores.
+      - name: Keep the live sitemap
+        run: |
+          curl -fsS --max-time 30 https://jcast.dev/sitemap.xml -o "$RUNNER_TEMP/live-sitemap.xml" \
+            || : > "$RUNNER_TEMP/live-sitemap.xml"
+
       - name: Sync to S3
         run: aws s3 sync target/roq/ s3://${{ secrets.S3_BUCKET_NAME }}/ --delete
 
@@ -82,9 +99,23 @@ jobs:
           restore-keys: |
             indexnow-state-
 
+      # The live site was built from the last successful deploy, not from the
+      # push before this one: a waiting deploy can have been dropped, and a
+      # scheduled publish has no push at all.
+      - name: Find the commit the live site was built from
+        id: live
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(gh run list --workflow deploy.yml --branch trunk --status success --limit 1 \
+            --json headSha --jq '.[0].headSha // empty' || true)
+          echo "Live site built from: ${sha:-unknown}"
+          echo "sha=${sha}" >> "$GITHUB_OUTPUT"
+
       - name: Submit URLs to IndexNow
         env:
-          BEFORE_SHA: ${{ github.event.before || inputs.before_sha }}
+          BEFORE_SHA: ${{ steps.live.outputs.sha || github.event.before || inputs.before_sha }}
+          PREVIOUS_SITEMAP: ${{ runner.temp }}/live-sitemap.xml
           AFTER_SHA: ${{ github.sha }}
         run: bash scripts/submit-indexnow.sh
 
