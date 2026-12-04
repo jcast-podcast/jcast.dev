@@ -6,14 +6,19 @@
 # with its HTTP response code.
 #
 # How it works:
-#   1. Diffs `content/` between BEFORE_SHA and AFTER_SHA (the previous and
-#      current commit on trunk) to find which content files actually changed.
+#   1. Diffs `content/` between BEFORE_SHA and AFTER_SHA (the commit the live
+#      site was built from and the current one) to find which content files
+#      actually changed.
 #      Changes to layouts/, assets/css/, etc. are intentionally ignored - a
 #      CSS tweak shouldn't trigger a reindex of every page on the site.
 #   2. Maps each changed content file to its real rendered URL by checking
 #      the `target/roq/` directory Roq already generated in this workflow run
 #      (rather than guessing slug conventions by hand). A content file that
 #      didn't produce output (draft, future-dated, etc.) is skipped.
+#   2b. Adds the pages in this build's sitemap that PREVIOUS_SITEMAP (the live
+#      sitemap, fetched before the sync) does not list: a post whose date came
+#      without any file changing, or the content of a push whose own deploy was
+#      skipped while another one ran.
 #   3. Filters out URLs already submitted in the last DEBOUNCE_SECONDS,
 #      tracked in a small state file (.indexnow-state.json) that the CI
 #      workflow caches between runs.
@@ -22,12 +27,16 @@
 #
 # Env vars:
 #   BEFORE_SHA          Previous commit SHA to diff from (CI sets this from
-#                        github.event.before). Required unless INDEXNOW_FULL=true.
+#                        the last successful deploy). Without it only new pages
+#                        from PREVIOUS_SITEMAP are submitted.
 #   AFTER_SHA            Commit SHA to diff to. Defaults to HEAD.
 #   INDEXNOW_FULL         Optional. Set to "true" to fall back to the old
 #                        behavior (submit every URL in sitemap.xml) - useful
 #                        for a one-off bootstrap/recovery submission, run
 #                        manually, not from CI.
+#   PREVIOUS_SITEMAP     Optional. The live sitemap.xml from before this deploy.
+#                        An empty or missing file is ignored, never read as
+#                        "every page is new".
 #   DEBOUNCE_SECONDS     Optional. Minimum time between two submissions of the
 #                        same URL. Defaults to 300 (5 minutes).
 #   STATE_FILE           Optional. Defaults to .indexnow-state.json.
@@ -108,33 +117,23 @@ if [ "$INDEXNOW_FULL" = "true" ]; then
 fi
 
 # --- Change-detection path (default, used by CI) ----------------------------
+CHANGED_FILES=""
 if [ -z "${BEFORE_SHA:-}" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
-  log "No previous commit to diff against (first push on this branch, or history unavailable)."
-  log "Skipping IndexNow submission. Run with INDEXNOW_FULL=true to submit the full sitemap once instead."
-  exit 0
-fi
-
-if ! git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+  log "No previous commit to diff against; only pages new in the sitemap are submitted."
+elif ! git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
   log "BEFORE_SHA (${BEFORE_SHA}) is not available locally - checkout probably used a shallow clone."
-  log "Skipping IndexNow submission rather than guessing what changed."
-  exit 0
+  log "Only pages new in the sitemap are submitted, rather than guessing what changed."
+else
+  CHANGED_FILES=$(git diff --name-only "$BEFORE_SHA" "$AFTER_SHA" -- content/ || true)
+  if [ -z "$CHANGED_FILES" ]; then
+    log "No changes under content/ since ${BEFORE_SHA:0:7}."
+    log "(Layout, CSS, and other non-content changes are intentionally ignored.)"
+  else
+    log "Changed content files (${BEFORE_SHA:0:7}..${AFTER_SHA:0:7}):"
+    printf '%s\n' "$CHANGED_FILES" | sed 's/^/  - /'
+  fi
 fi
 
-CHANGED_FILES=$(git diff --name-only "$BEFORE_SHA" "$AFTER_SHA" -- content/ || true)
-
-if [ -z "$CHANGED_FILES" ]; then
-  log "No changes under content/ in this push - nothing meaningful to submit to IndexNow."
-  log "(Layout, CSS, and other non-content changes are intentionally ignored.)"
-  exit 0
-fi
-
-log "Changed content files (${BEFORE_SHA:0:7}..${AFTER_SHA:0:7}):"
-printf '%s\n' "$CHANGED_FILES" | sed 's/^/  - /'
-
-# Map each changed content file to its rendered URL by checking what Roq
-# actually generated in target/roq/ during this run - avoids hand-rolling the
-# slug/permalink logic and naturally skips files that didn't render (drafts,
-# future-dated posts, deleted content, etc.).
 CANDIDATE_URLS=""
 while IFS= read -r file; do
   [ -n "$file" ] || continue
@@ -181,11 +180,25 @@ while IFS= read -r file; do
   fi
 done <<< "$CHANGED_FILES"
 
+# Pages this build adds to the sitemap. Both sitemaps list absolute addresses.
+sitemap_locs() { grep -o '<loc>[^<]*' | sed 's/^<loc>//' | sort -u; }
+if [ -n "${PREVIOUS_SITEMAP:-}" ] && [ -s "$PREVIOUS_SITEMAP" ] && [ -f "${OUTPUT_DIR}/sitemap.xml" ]; then
+  NEW_PAGES=$(comm -13 <(sitemap_locs < "$PREVIOUS_SITEMAP") <(sitemap_locs < "${OUTPUT_DIR}/sitemap.xml"))
+  if [ -n "$NEW_PAGES" ]; then
+    log "Pages new since the live sitemap:"
+    printf '%s\n' "$NEW_PAGES" | sed 's/^/  - /'
+    CANDIDATE_URLS="${CANDIDATE_URLS}${NEW_PAGES}
+"
+  fi
+else
+  log "No live sitemap to compare with; new pages are only found through changed content."
+fi
+
 # Dedupe (a page bundle can have multiple changed files, e.g. index.md + image)
 CANDIDATE_URLS=$(printf '%s\n' "$CANDIDATE_URLS" | sed '/^$/d' | sort -u)
 
 if [ -z "$CANDIDATE_URLS" ]; then
-  log "Changed content files didn't map to any rendered URL - nothing to submit."
+  log "No changed or new page - nothing to submit."
   exit 0
 fi
 
