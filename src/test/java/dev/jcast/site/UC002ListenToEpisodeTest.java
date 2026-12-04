@@ -282,12 +282,13 @@ class UC002ListenToEpisodeTest {
     }
 
     @Test
-    @DisplayName("Step 8, BR-005: the discussion is the one of the episode, matched on its title")
+    @DisplayName("Step 8, BR-005: the discussion is the one of the episode, matched on its title, in Dutch")
     void discussionIsMatchedOnTheEpisodeTitle() {
         List<String> titles = new ArrayList<>();
         for (Item episode : episodes) {
             String html = get(episode.path());
-            assertThat(html).contains("src=\"https://giscus.app/client.js\"").contains("data-mapping=\"title\"");
+            assertThat(html).contains("src=\"https://giscus.app/client.js\"").contains("data-mapping=\"title\"")
+                    .contains("data-lang=\"nl\"");
             assertThat(text(firstMatch(html, "(?s)<title>(.*?)</title>"))).as("page title of %s", episode.folder())
                     .startsWith(episode.title());
             titles.add(episode.title());

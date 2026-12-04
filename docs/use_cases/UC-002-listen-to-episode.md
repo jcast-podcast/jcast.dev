@@ -98,7 +98,7 @@ A guest portrait is taken from the guest's image, or else from the guest's thumb
 
 ### BR-005: Discussion Per Episode
 
-Each episode has its own discussion, matched on the episode title.
+Each episode has its own discussion, matched on the episode title, and shown in Dutch like the rest of the site.
 
 ### BR-006: Dutch Dates
 
