@@ -7,6 +7,7 @@ import io.quarkiverse.roq.frontmatter.runtime.model.Site;
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
 
+import java.text.Collator;
 import java.text.Normalizer;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -291,7 +292,10 @@ public final class Content {
         }
     }
 
-    /** All topic pages, alphabetically by name, that have at least one item. */
+    /** Topic names in Dutch alphabetical order, ignoring case and accents (UC-004 Step 2). */
+    private static final Collator TOPIC_ORDER = Collator.getInstance(Locale.of("nl", "BE"));
+
+    /** All topic pages, alphabetically by name, that have at least one item (UC-004 Step 2). */
     public static List<TopicEntry> topicDirectory(Site site) {
         RoqCollection topics = site.collections().get(TOPICS);
         if (topics == null) {
@@ -300,7 +304,7 @@ public final class Content {
         return topics.stream()
                 .map(t -> new TopicEntry(t, itemsAbout(site, t.data().getString("id")).size()))
                 .filter(e -> e.count() > 0)
-                .sorted(Comparator.comparing(e -> e.page().data().getString("id")))
+                .sorted(Comparator.comparing(e -> e.page().data().getString("name"), TOPIC_ORDER))
                 .toList();
     }
 
