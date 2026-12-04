@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * feeds, the page for an unknown address, the structured data, the social image and the addresses the site keeps.
  */
 @QuarkusTest
-@RoqAndRoll
+@RoqAndRoll(port = 18200) // its own port, see RoqServerReady
 class SiteTest {
 
     @Test

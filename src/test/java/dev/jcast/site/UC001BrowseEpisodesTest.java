@@ -21,7 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /** UC-001: expectations come from the use case text and from content/ and data/, never from the site's output. */
 @QuarkusTest
-@RoqAndRoll
+@RoqAndRoll(port = 18201) // its own port, see RoqServerReady
 @Tag("UC-001")
 @DisplayName("UC-001 Browse Episodes")
 class UC001BrowseEpisodesTest {

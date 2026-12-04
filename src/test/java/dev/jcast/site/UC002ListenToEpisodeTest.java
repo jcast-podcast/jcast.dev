@@ -23,7 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /** UC-002: the episode page, checked against the content files and the use case, not against the templates. */
 @QuarkusTest
-@RoqAndRoll
+@RoqAndRoll(port = 18202) // its own port, see RoqServerReady
 @Tag("UC-002")
 @DisplayName("UC-002 Listen To Episode")
 class UC002ListenToEpisodeTest {

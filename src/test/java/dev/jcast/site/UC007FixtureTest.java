@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** UC-007 on the fixture site (src/test/fixture-site): the content that is a draft or dated in the future. */
 @QuarkusTest
 @TestProfile(FixtureSiteProfile.class)
-@RoqAndRoll
+@RoqAndRoll(port = 18217) // its own port, see RoqServerReady
 @Tag("UC-007")
 @DisplayName("UC-007 Publish Content (fixture site)")
 class UC007FixtureTest {

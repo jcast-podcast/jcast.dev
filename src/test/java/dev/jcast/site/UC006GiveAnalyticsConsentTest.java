@@ -28,7 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * nothing leaves the machine.
  */
 @QuarkusTest
-@RoqAndRoll
+@RoqAndRoll(port = 18206) // its own port, see RoqServerReady
 @WithPlaywright
 @Tag("UC-006")
 @DisplayName("UC-006 Give Analytics Consent")
