@@ -55,7 +55,7 @@ _None — the use case changes no data._
 
 ### BR-001: Topic Address
 
-A topic is addressed by its name in lowercase with spaces replaced by hyphens ("Developer Life" becomes `developer-life`); its description is looked up by that same key.
+A topic is addressed by its name in lowercase, without accents, with every run of spaces or punctuation replaced by one hyphen and none at the start or end ("Developer Life" becomes `developer-life`, "Café & Code" becomes `cafe-code`); its description is looked up by that same key.
 
 ### BR-002: Page Size
 
@@ -67,4 +67,4 @@ The description of a topic is used as the description shown to search engines.
 
 ### BR-004: Every Topic Has A Description
 
-Every topic in the topic list has a name and a description; a topic without one stops the publication (UC-007 BR-006).
+Every topic in the topic list has a name and a description; a topic without one stops the publication (UC-007 BR-011).

@@ -161,5 +161,6 @@ publications waiting, only the newest is kept, as it builds the newest main line
 Besides BR-004 to BR-006: a special carries a special number, unique among the specials, and only a special does; an
 episode bundle holds its `thumbnail.webp`; the player is an `https` address, and an episode broadcast without a player
 is a warning. The topic list gives every topic an id that is its address (UC-004 BR-001), a name and a description,
-each id once. A person profile has a name and an image that exists; a social profile that is not an `https` address is
-a warning.
+each id once; a topic no page uses is a warning. A person profile is one file (not both a `.yml` and a `.yaml`) with a
+name and an image that exists; a social profile that is not an `https` address is a warning. Values have their form:
+`special` and `draft` are true or false, a date is `yyyy-mm-dd`, and an episode's `section` is `episodes`.

@@ -17,7 +17,7 @@
 ## Main Success Scenario
 
 1. Listener selects an episode.
-2. System shows the episode label, title, publication date in Dutch, up to three topics, and the episode thumbnail.
+2. System shows the episode label (UC-001 BR-003: "S02E05", or the special's own label), title, publication date in Dutch, up to three topics, and the episode thumbnail.
 3. System shows each guest of the episode with portrait, name, description and social profiles.
 4. System shows the episode text, with its show notes when they were written, and links to the listening platforms.
 5. System shows an audio player for the episode provided by the Podcast Host Platform.
