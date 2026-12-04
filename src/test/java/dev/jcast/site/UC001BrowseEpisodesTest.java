@@ -334,7 +334,7 @@ class UC001BrowseEpisodesTest {
         if (item.special()) {
             return item.specialLabel() == null ? "Special" : item.specialLabel();
         }
-        return "S%02dE%02d".formatted(item.season(), item.episode());
+        return "S%02dE%02d".formatted(item.season() == null ? 1 : item.season(), item.episode());
     }
 
     /** "Aflevering N" for a numbered episode, "Special" (or its own label) for a special. */
