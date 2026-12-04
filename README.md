@@ -51,6 +51,7 @@ Welkom bij de codebase van **[jcast.dev](https://jcast.dev)**: de website van JC
 ├── public/                                  # favicons, logo's, avatars, js, verificatiebestanden
 ├── config/application.properties            # Roq-configuratie: collecties, links, genegeerde bestanden
 ├── scripts/                                 # export-legacy-images, verify-image-output, submit-indexnow
+│   ├── publish/DuePages.java                # welke posts hun datum bereikten maar nog niet live staan
 │   └── validate/                            # Frontmatter.java en BuiltSite.java (JBang)
 ├── terraform/                               # S3, CloudFront, certificaat en DNS
 ├── .github/workflows/                       # check, deploy, terraform, auto-release-episode
@@ -143,8 +144,13 @@ Alles loopt via GitHub Actions. Handmatig deployen is niet meer nodig.
 | `deploy.yml` | push naar `trunk` of handmatig | front matter check, `./mvnw verify` + Roq-generatie, image scripts, linkcheck, `aws s3 sync` van `target/roq/` naar S3, daarna IndexNow voor de gewijzigde content |
 | `terraform.yml` | push naar `trunk` die `terraform/**` raakt | `terraform init`, `plan` en `apply` |
 | `auto-release-episode.yml` | elke eerste maandag van de maand om 08:00 (Europe/Brussels), of handmatig | rebaset de branch `feat/sXXeXX` (of `feature/sXXeXX`) op `trunk`, controleert de front matter, zet `trunk` erop (fast-forward, geen merge commit), verwijdert die branch en start `deploy.yml` |
+| `publish-due.yml` | elke ochtend om 05:30 UTC, of handmatig | vergelijkt de afleveringen en artikels op `trunk` waarvan de datum gekomen is met de live sitemap, en start `deploy.yml` als er een ontbreekt |
 
 **Een aflevering plannen:** werk de aflevering uit op een branch `feat/s02e08` (formaat `sXXeXX`) en laat die openstaan. Op de eerste maandag van de maand gaat ze automatisch live. Bestaan er twee afleveringsbranches tegelijk, dan weigert de workflow te gokken en faalt ze bewust.
+
+**Een artikel plannen:** merge het artikel met een `date` in de toekomst naar `trunk`. Tot die dag laat Roq het weg; de
+ochtend van die datum ziet `publish-due.yml` dat het ontbreekt op de live site en deployt. IndexNow krijgt het mee,
+omdat `deploy.yml` de nieuwe sitemap met de live sitemap vergelijkt.
 
 Hosting: S3 + CloudFront (met `www`-redirect) via Terraform, regio `eu-west-1`.
 
