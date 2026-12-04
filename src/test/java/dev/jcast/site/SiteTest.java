@@ -1,6 +1,5 @@
 package dev.jcast.site;
 
-import dev.jcast.site.SiteSupport.Item;
 import io.quarkiverse.roq.testing.RoqAndRoll;
 import io.quarkus.test.junit.QuarkusTest;
 import io.vertx.core.json.JsonObject;
@@ -16,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Generates the whole site once (any template error fails the build) and checks what belongs to no use case: the
- * feeds, the page for an unknown address, the structured data, the social image and the addresses the site keeps.
+ * feeds, the page for an unknown address, the structured data and the social image.
  */
 @QuarkusTest
 @RoqAndRoll(port = 18200) // its own port, see RoqServerReady
@@ -25,26 +24,6 @@ class SiteTest {
     @Test
     void homePageHasItsTitle() {
         assertThat(get("/")).contains("<title>JCast - De Nederlandstalige developer podcast");
-    }
-
-    /** Every episode and article keeps its address; one dated after today waits on its branch and is not published yet. */
-    @Test
-    void everyEpisodeAndArticleKeepsItsAddress() {
-        for (String section : List.of("episodes", "blog")) {
-            for (Item item : all(section)) {
-                when().get(item.path()).then().statusCode(item.released() ? 200 : 404);
-            }
-        }
-    }
-
-    @Test
-    void blogSlugMatchesFolder() {
-        for (Item article : all("blog")) {
-            assertThat(article.text("slug"))
-                    .as("content/blog/%s/index.md needs slug: \"%s\" to keep its address", article.folder(),
-                            article.folder())
-                    .isEqualTo(article.folder());
-        }
     }
 
     @Test

@@ -28,6 +28,15 @@ class UC009DueWorkflowTest {
     }
 
     @Test
+    @DisplayName("Pre-1, Step 2: the check reads the main line, trunk, before it looks for due pages")
+    void readsTheMainLine() {
+        JsonNode checkout = step(publish, "Checkout repository");
+        assertThat(checkout.path("uses").asText()).startsWith("actions/checkout@");
+        assertThat(checkout.at("/with/ref").asText()).isEqualTo("trunk");
+        assertThat(stepIndex(publish, "Checkout repository")).isLessThan(stepIndex(publish, DUE));
+    }
+
+    @Test
     @DisplayName("A3: a Crew Member can start the check by hand")
     void manualStart() {
         assertThat(publish.at("/on").has("workflow_dispatch")).isTrue();

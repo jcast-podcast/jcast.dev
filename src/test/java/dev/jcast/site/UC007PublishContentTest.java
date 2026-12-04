@@ -48,6 +48,27 @@ class UC007PublishContentTest {
     Site site;
 
     @Test
+    @DisplayName("Step 5, A1: every episode and article renders and keeps its address; one dated after today or a draft is left out")
+    void everyEpisodeAndArticleKeepsItsAddress() {
+        for (String section : List.of("episodes", "blog")) {
+            for (Item item : all(section)) {
+                when().get(item.path()).then().statusCode(item.released() ? 200 : 404);
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("Step 5: an article keeps its address because its slug is its folder name")
+    void blogSlugMatchesFolder() {
+        for (Item article : all("blog")) {
+            assertThat(article.text("slug"))
+                    .as("content/blog/%s/index.md needs slug: \"%s\" to keep its address", article.folder(),
+                            article.folder())
+                    .isEqualTo(article.folder());
+        }
+    }
+
+    @Test
     @DisplayName("BR-001: a source file kept in the bundle of any released episode is not published")
     void sourceFilesOfEveryEpisodeAreNotPublished() {
         int checked = 0;
