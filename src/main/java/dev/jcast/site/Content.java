@@ -29,7 +29,7 @@ public final class Content {
     public static final String BLOG = "blog";
     public static final String TOPICS = "topics";
 
-    /** Cards and related content only look at the first topics of an item (UC-001 BR-005). */
+    /** Cards and related content only look at the first topics of an item. */
     public static final int CARD_TOPICS = 3;
     static final int WORDS_PER_MINUTE = 200;
     static final int SUMMARY_WORDS = 70;
@@ -76,7 +76,7 @@ public final class Content {
 
     // ---------------------------------------------------------------- text
 
-    /** "2 november 2026" (UC-002 BR-006). */
+    /** "2 november 2026". */
     public static String dutchDate(ZonedDateTime date) {
         return date == null ? "" : DUTCH_DATE.format(date);
     }
@@ -112,7 +112,7 @@ public final class Content {
         return text.isEmpty() ? 0 : SPACES.split(text).length;
     }
 
-    /** Word count divided by 200, rounded up (UC-003 BR-001). */
+    /** Word count divided by 200, rounded up. */
     public static int readingMinutes(Page page) {
         return (wordCount(page) + WORDS_PER_MINUTE - 1) / WORDS_PER_MINUTE;
     }
@@ -126,7 +126,7 @@ public final class Content {
         return String.join(" ", List.of(words).subList(0, SUMMARY_WORDS));
     }
 
-    /** An article's own summary when it has one, else the automatic summary (UC-003 A1). */
+    /** An article's own summary when it has one, else the automatic summary. */
     public static String summary(Page page) {
         String own = page.data().getString("summary");
         if (isBlogPost(page) && own != null && !own.isBlank()) {
@@ -137,7 +137,7 @@ public final class Content {
 
     // ---------------------------------------------------------------- episodes
 
-    /** Numbered: "S02E05" or, on cards, "Aflevering 5"; a special: its label or "Special" (UC-001 BR-003). */
+    /** Numbered: "S02E05" or, on cards, "Aflevering 5"; a special: its label or "Special". */
     public static String badge(Page page, boolean shortForm) {
         Integer season = integer(page.data().getValue("season"));
         Integer episode = integer(page.data().getValue("episode"));
@@ -159,7 +159,7 @@ public final class Content {
         return integer(page.data().getValue("season"));
     }
 
-    /** An episode without a season belongs to season 1; specials form their own group (UC-001 BR-004). */
+    /** An episode without a season belongs to season 1; specials form their own group. */
     public static SeasonGroup.Key seasonKey(Page page) {
         if (isSpecial(page)) {
             return new SeasonGroup.Key("special", "Specials", true);
@@ -214,12 +214,12 @@ public final class Content {
         return ids;
     }
 
-    /** Guests with a profile; a reference without profile is left out (UC-002 A2). */
+    /** Guests with a profile; a reference without profile is left out. */
     public static List<People.Person> guests(Page page, People people) {
         return guestIds(page).stream().map(people::get).filter(p -> p != null).toList();
     }
 
-    /** Authors by profile id, or for older articles by bare name (UC-003 A2). */
+    /** Authors by profile id, or for older articles by bare name. */
     public static List<Author> authors(Page page, People people) {
         List<Author> authors = new ArrayList<>();
         JsonArray list = page.data().getJsonArray("authors");
@@ -247,7 +247,7 @@ public final class Content {
 
     // ---------------------------------------------------------------- topics
 
-    /** "Developer Life" → "developer-life" (UC-004 BR-001), like Hugo's urlize. */
+    /** "Developer Life" → "developer-life", like Hugo's urlize. */
     public static String topicKey(String name) {
         String n = Normalizer.normalize(name.trim().toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "");
@@ -281,7 +281,7 @@ public final class Content {
             return episodes.size() + posts.size();
         }
 
-        /** Three items per page, episodes and articles counted together (UC-004 BR-002). */
+        /** Three items per page, episodes and articles counted together. */
         public int pages() {
             return Math.max(1, (size() + 2) / 3);
         }
@@ -317,9 +317,9 @@ public final class Content {
     // ---------------------------------------------------------------- related content
 
     /**
-     * Related episodes and articles: first episodes sharing a guest (UC-002 BR-001), then content sharing two of the
-     * first three topics, or for an article any episode sharing one topic (UC-002 BR-002, UC-003 BR-002); at most
-     * three of each, newest first, no duplicates (UC-002 BR-003).
+     * Related episodes and articles: first episodes sharing a guest, then content sharing two of the
+     * first three topics, or for an article any episode sharing one topic; at most
+     * three of each, newest first, no duplicates.
      */
     public static Related related(Page page) {
         Site site = page.site();
