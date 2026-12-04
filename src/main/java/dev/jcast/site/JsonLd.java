@@ -14,6 +14,10 @@ import java.util.Set;
 /** Schema.org structured data for a page (port of the Hugo partial seo/jsonld.html). */
 public final class JsonLd {
 
+    /** Schema.org role names for the people on an episode or series. */
+    static final String HOST = "host";
+    static final String GUEST = "guest";
+
     private final Page page;
     private final Settings settings;
     private final Podcast podcast;
@@ -157,8 +161,7 @@ public final class JsonLd {
                 continue;
             }
             String personId = guestId.startsWith("http") ? guestId : "guest-" + guestId;
-            JsonObject person = person(guest, personId);
-            actors.add(new JsonObject().put("@type", "Role").put("roleName", "guest").put("actor", person));
+            actors.add(role(GUEST, person(guest, personId)));
         }
 
         if (seasonNumber != null) {
@@ -252,10 +255,15 @@ public final class JsonLd {
         for (String key : personKeys) {
             People.Person p = people.get(key);
             if (p != null && present(p.name())) {
-                roles.add(new JsonObject().put("@type", "Role").put("roleName", "host").put("actor", person(p, null)));
+                roles.add(role(HOST, person(p, null)));
             }
         }
         return roles;
+    }
+
+    /** A person in a role on the series or an episode: {@link #HOST} or {@link #GUEST}. */
+    private static JsonObject role(String roleName, JsonObject person) {
+        return new JsonObject().put("@type", "Role").put("roleName", roleName).put("actor", person);
     }
 
     private JsonObject person(People.Person data, String fallbackId) {
