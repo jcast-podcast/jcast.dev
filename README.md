@@ -145,6 +145,7 @@ Alles loopt via GitHub Actions. Handmatig deployen is niet meer nodig.
 | `terraform.yml` | push naar `trunk` die `terraform/**` raakt | `terraform init`, `plan` en `apply` |
 | `auto-release-episode.yml` | elke eerste maandag van de maand om 08:00 (Europe/Brussels), of handmatig | rebaset de branch `feat/sXXeXX` (of `feature/sXXeXX`) op `trunk`, controleert de front matter, zet `trunk` erop (fast-forward, geen merge commit), verwijdert die branch en start `deploy.yml` |
 | `publish-due.yml` | elke ochtend om 05:30 UTC, of handmatig | vergelijkt de afleveringen en artikels op `trunk` waarvan de datum gekomen is met de live sitemap, en start `deploy.yml` als er een ontbreekt |
+| `watch-roq-images.yml` | elke maandag, of handmatig | kijkt of Roq zijn eigen beeldverwerking uitbracht (`quarkus-roq-plugin-image`); zo ja, opent het één issue om `Pictures.java` daardoor te vervangen |
 
 **Een aflevering plannen:** werk de aflevering uit op een branch `feat/s02e08` (formaat `sXXeXX`) en laat die openstaan. Op de eerste maandag van de maand gaat ze automatisch live. Bestaan er twee afleveringsbranches tegelijk, dan weigert de workflow te gokken en faalt ze bewust.
 
