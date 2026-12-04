@@ -1,5 +1,0 @@
-{{- $localPath := printf "%sshownotes.md" $.Page.File.Dir -}}
-{{- if fileExists $localPath -}}
-  {{- $content := readFile $localPath -}}
-  {{- $content | $.Page.RenderString -}}
-{{- end -}}

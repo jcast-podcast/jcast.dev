@@ -1,0 +1,58 @@
+package dev.jcast.site;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+import io.quarkiverse.roq.data.runtime.annotations.DataMapping;
+
+/** Hosts, guests and authors: one file per person in {@code data/people/}, keyed by file name. */
+@DataMapping(value = "people", type = DataMapping.Type.OBJECT_DIR)
+public record People(Map<String, Person> map) {
+
+    public Person get(Object id) {
+        return id == null ? null : map.get(String.valueOf(id));
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Person(
+            String name,
+            /* Stable identifier for structured data, e.g. https://jcast.dev/#person-x */
+            String id,
+            String url,
+            List<String> sameAs,
+            String bio,
+            @JsonProperty("about_blurb") String aboutBlurb,
+            String description,
+            String image,
+            String thumbnail,
+            LinkedHashMap<String, String> socials) {
+
+        /** Portrait: image, else thumbnail. */
+        public String portrait() {
+            return image != null && !image.isBlank() ? image : thumbnail;
+        }
+
+        /** Introduction on the about page: about text, else bio, else description. */
+        public String intro() {
+            return firstNonBlank(aboutBlurb, bio, description);
+        }
+
+        public Map<String, String> socialLinks() {
+            // Alphabetical, as before (Hugo ranged over maps by key).
+            return socials == null ? Map.of() : new java.util.TreeMap<>(socials);
+        }
+
+        private static String firstNonBlank(String... values) {
+            for (String v : values) {
+                if (v != null && !v.isBlank()) {
+                    return v;
+                }
+            }
+            return null;
+        }
+    }
+}

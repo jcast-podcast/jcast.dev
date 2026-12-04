@@ -1,0 +1,30 @@
+{! A guest or author block. Params: person, role ("Gast"/"Auteur"), text, altPrefix !}
+<div class="guest-info">
+    <div class="guest-info-desktop">
+        {#if person.portrait}
+        <img src="{=person.portrait}" alt="{=altPrefix}{=person.name}" class="guest-thumbnail" loading="lazy" decoding="async" width="144" height="144">
+        {/if}
+        <div class="guest-details">
+            <strong>{=role}: {=person.name}</strong>
+            {#if text}
+            <p class="guest-description">{=text}</p>
+            {/if}
+            {#include partials/person-socials person=person /}
+        </div>
+    </div>
+
+    <details class="guest-info-mobile">
+        <summary>{=role}: {=person.name}</summary>
+        <div class="guest-content">
+            {#if person.portrait}
+            <img src="{=person.portrait}" alt="{=altPrefix}{=person.name}" class="guest-thumbnail" loading="lazy" decoding="async" width="96" height="96">
+            {/if}
+            <div class="guest-details">
+                {#if text}
+                <p class="guest-description">{=text}</p>
+                {/if}
+            </div>
+        </div>
+        {#include partials/person-socials person=person /}
+    </details>
+</div>

@@ -1,0 +1,26 @@
+---
+title: "Onderwerpen"
+description: "Verken alle JCast afleveringen en blogposts per onderwerp: Java, AI, clean code, developer life en meer."
+layout: default
+link: /topics/
+---
+<section class="taxonomy-page taxonomy-page--terms">
+    <h1 class="list-page-title">{=page.title}</h1>
+    <p class="blog-intro">Verken afleveringen en blogposts per onderwerp. We houden topics bewust beperkt en concreet.</p>
+
+    <div class="topic-directory">
+        {#for entry in site.topicDirectory}
+        <article class="topic-directory-card">
+            <a class="topic-directory-card-link" href="{=entry.page.url}">
+                <div class="topic-directory-card-header">
+                    <h2>{=entry.page.data.name}</h2>
+                    <span class="topic-directory-count">{=entry.count} {#if entry.count == 1}item{#else}items{/if}</span>
+                </div>
+                {#if entry.page.data.description}
+                <p class="topic-directory-description">{=entry.page.data.description}</p>
+                {/if}
+            </a>
+        </article>
+        {/for}
+    </div>
+</section>

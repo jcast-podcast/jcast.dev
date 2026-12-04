@@ -4,8 +4,10 @@ set -eu
 repo_root="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 cd "$repo_root"
 
-if [ ! -d public ]; then
-  echo "public/ is missing; run hugo --minify first" >&2
+out_dir="${OUTPUT_DIR:-target/roq}"
+
+if [ ! -d "$out_dir" ]; then
+  echo "$out_dir/ is missing; generate the site first (./mvnw package quarkus:run -Dquarkus.roq.generator.batch=true)" >&2
   exit 1
 fi
 
@@ -45,7 +47,7 @@ copy_legacy_image() {
     exit 1
   fi
 
-  destination="public${target_path}"
+  destination="${out_dir}${target_path}"
   mkdir -p "$(dirname "$destination")"
   cp "$source_path" "$destination"
 }
