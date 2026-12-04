@@ -725,6 +725,11 @@ header .container {
     margin: 1.5rem 0;
 }
 
+.episode-player iframe,
+.latest-episode-player iframe {
+    border: 0;
+}
+
 .guest-info {
     margin-bottom: 1.5rem;
 }

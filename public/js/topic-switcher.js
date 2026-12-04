@@ -1,5 +1,5 @@
 (function () {
-    var select = document.getElementById('topic-select');
+    const select = document.getElementById('topic-select');
     if (!select) return;
 
     select.addEventListener('change', function () {

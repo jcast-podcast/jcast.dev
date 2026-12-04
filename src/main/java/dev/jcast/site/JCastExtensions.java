@@ -1,15 +1,15 @@
 package dev.jcast.site;
 
-import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.List;
-
 import io.quarkiverse.roq.frontmatter.runtime.model.DocumentPage;
 import io.quarkiverse.roq.frontmatter.runtime.model.Page;
 import io.quarkiverse.roq.frontmatter.runtime.model.Site;
 import io.quarkus.arc.Arc;
 import io.quarkus.qute.RawString;
 import io.quarkus.qute.TemplateExtension;
+
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 /** Qute extension methods used by the templates; the rules themselves live in {@link Content}. */
 @TemplateExtension
@@ -28,10 +28,6 @@ public final class JCastExtensions {
         return date == null ? "" : date.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
     }
 
-    static String truncateText(String text, int maxChars) {
-        return Content.truncate(text, maxChars);
-    }
-
     static String topicKey(String topicName) {
         return Content.topicKey(topicName);
     }
@@ -40,10 +36,6 @@ public final class JCastExtensions {
 
     static boolean isEpisode(Page page) {
         return Content.isEpisode(page);
-    }
-
-    static boolean isBlogPost(Page page) {
-        return Content.isBlogPost(page);
     }
 
     static boolean isArticlePage(Page page) {
@@ -156,10 +148,6 @@ public final class JCastExtensions {
         return Content.newestFirst(site, Content.EPISODES);
     }
 
-    static List<DocumentPage> postsNewestFirst(Site site) {
-        return Content.newestFirst(site, Content.BLOG);
-    }
-
     static List<DocumentPage> feedItems(Site site, String collection) {
         if ("all".equals(collection)) {
             List<DocumentPage> all = new java.util.ArrayList<>(Content.newestFirst(site, Content.EPISODES));
@@ -187,14 +175,14 @@ public final class JCastExtensions {
     }
 
     private static Settings settings() {
-        return Arc.container().instance(Settings.class).get();
+        return Arc.container().select(Settings.class).get();
     }
 
     private static Podcast podcast() {
-        return Arc.container().instance(Podcast.class).get();
+        return Arc.container().select(Podcast.class).get();
     }
 
     private static People people() {
-        return Arc.container().instance(People.class).get();
+        return Arc.container().select(People.class).get();
     }
 }

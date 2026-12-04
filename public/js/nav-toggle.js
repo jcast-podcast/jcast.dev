@@ -1,6 +1,6 @@
 (function () {
-    var toggle = document.getElementById('nav-toggle');
-    var nav = document.getElementById('site-nav');
+    const toggle = document.getElementById('nav-toggle');
+    const nav = document.getElementById('site-nav');
     if (!toggle || !nav) return;
 
     function close() {
