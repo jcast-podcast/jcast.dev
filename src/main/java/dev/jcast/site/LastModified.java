@@ -20,7 +20,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
 /**
- * When a page last changed, for the sitemap's {@code lastmod}.
+ * When a page last changed, for the sitemap's {@code lastmod} (UC-007 BR-009).
  * <p>
  * Roq takes the page date, or the time of the build for a page without one, and on a fresh checkout every file is as
  * new as the checkout. A sitemap where every page changed at every deploy tells search engines nothing. Here the date

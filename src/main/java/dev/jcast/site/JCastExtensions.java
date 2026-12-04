@@ -140,7 +140,7 @@ public final class JCastExtensions {
         return Images.display(page, "image");
     }
 
-    /** The episode image in the widths of a card or page header, see {@link Pictures}. */
+    /** The episode image in the widths of a card or page header (UC-001 BR-007), see {@link Pictures}. */
     static Pictures.Picture thumbnailPicture(Page page) {
         return pictures().of(Images.display(page, "thumbnail"), Pictures.THUMBNAIL);
     }

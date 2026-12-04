@@ -1,3 +1,4 @@
+// UC-004 A1: choosing another topic opens it.
 (function () {
     const select = document.getElementById('topic-select');
     if (!select) return;
