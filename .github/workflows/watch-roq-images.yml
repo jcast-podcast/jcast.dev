@@ -43,12 +43,14 @@ jobs:
           VERSION: ${{ steps.watch.outputs.version }}
           UPSTREAM: ${{ steps.watch.outputs.upstream }}
           TITLE: "Replace Pictures.java with Roq's own image processing"
+          # Maarten built Pictures.java and does the switch.
+          ASSIGNEE: denmette
         run: |
           if [ -n "$(gh issue list -R "$GITHUB_REPOSITORY" --state all --search "in:title \"$TITLE\"" --json number --jq '.[].number')" ]; then
             echo "The issue exists already." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          gh issue create -R "$GITHUB_REPOSITORY" --label enhancement --title "$TITLE" --body-file - <<EOF
+          gh issue create -R "$GITHUB_REPOSITORY" --label enhancement --assignee "$ASSIGNEE" --title "$TITLE" --body-file - <<EOF
           Roq's image processing has moved: \`quarkus-roq-plugin-image\` on Maven Central: **${VERSION:-not yet}**; quarkiverse/quarkus-roq#1001 is **$UPSTREAM**.
           If quarkiverse/quarkus-roq#1001 was closed without a release, find out where image support went before starting.
 
