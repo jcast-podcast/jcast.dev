@@ -83,6 +83,7 @@ public class Frontmatter {
         checkSeasonHosts();
         checkEpisodes();
         checkBlog();
+        // UC-007 BR-011: a topic no page uses is a warning.
         topics.keySet().stream()
                 .filter(topic -> !topicUse.containsKey(topic))
                 .forEach(topic -> report.warning("data/topics.yaml", "topic '" + topic + "' is used by no page"));
@@ -90,6 +91,7 @@ public class Frontmatter {
 
     // ------------------------------------------------------------------------------------------- data files
 
+    /** UC-007 BR-011 and UC-004 BR-004: every topic has an id that is its address, a name and a description. */
     private Map<String, Object> checkTopicList() throws IOException {
         Path file = root.resolve("data/topics.yaml");
         if (!Files.exists(file)) {
@@ -125,6 +127,7 @@ public class Frontmatter {
         return list;
     }
 
+    /** UC-007 BR-011: one file per person, with a name and an image that exists. */
     private Set<String> checkPeople() throws IOException {
         Set<String> ids = new HashSet<>();
         Path folder = root.resolve("data/people");
@@ -204,6 +207,7 @@ public class Frontmatter {
         }
     }
 
+    /** UC-007 BR-004 (a special has no episode number), BR-006 (folder and unique numbers), BR-011 (special number). */
     private void checkNumbering(String where, String folder, Map<String, Object> fm, Integer season,
             Map<String, String> numbered, Map<String, String> specials) {
         boolean special = Boolean.TRUE.equals(fm.get("special"));
@@ -234,6 +238,7 @@ public class Frontmatter {
         }
     }
 
+    /** UC-007 BR-011: the bundle holds its thumbnail.webp. */
     private void checkEpisodeImages(String where, Path bundle, Map<String, Object> fm) {
         requireText(where, fm, "thumbnail");
         if (!Files.exists(bundle.resolve("thumbnail.webp"))) {
@@ -242,6 +247,7 @@ public class Frontmatter {
         bundleFile(where, bundle, fm, "social_image");
     }
 
+    /** UC-007 BR-011: the player is an https address; a broadcast episode without one is a warning. */
     private void checkPodcastHost(String where, Map<String, Object> fm, LocalDate date) {
         Object player = fm.get("player");
         if (!blank(player) && !player.toString().startsWith("https://")) {
@@ -321,6 +327,7 @@ public class Frontmatter {
 
     // ------------------------------------------------------------------------------------------- shared rules
 
+    /** UC-007 BR-006: one to three topics, each once, each in data/topics.yaml. */
     private void checkTopics(String where, Map<String, Object> fm) {
         if (!(fm.get("topics") instanceof List<?> list) || list.isEmpty()) {
             report.error(where, "topics must list one to " + MAX_TOPICS + " topics of data/topics.yaml");
@@ -355,6 +362,7 @@ public class Frontmatter {
                 .forEach(key -> report.error(where, "unknown key '" + key + "' (a typo, or a key no layout reads)"));
     }
 
+    /** UC-007 BR-005: a guest, author or host has a person profile. */
     private void requirePerson(String where, String role, Object id) {
         if (blank(id)) {
             report.error(where, role + " without an id");

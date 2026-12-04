@@ -1,4 +1,5 @@
 #!/bin/bash
+# UC-007 step 9: tells the Search Engine which pages changed and which are new.
 # Submits only the URLs affected by real content changes to IndexNow, instead
 # of re-submitting the entire sitemap on every push. Follows IndexNow's own
 # automation guidance: detect meaningful changes (not cosmetic/layout-only
@@ -104,7 +105,7 @@ print(json.dumps(urls))
   return 1
 }
 
-# --- Full-sitemap fallback (manual/bootstrap use only) ---------------------
+# --- Full-sitemap fallback (manual/bootstrap use only): UC-007 A8 ------------
 if [ "$INDEXNOW_FULL" = "true" ]; then
   log "INDEXNOW_FULL=true - submitting every URL from ${SITEMAP_URL} (bypasses change detection and debounce)."
   URLS=$("$CURL_BIN" -fsSL "$SITEMAP_URL" | grep -o '<loc>[^<]*' | sed 's/^<loc>//' || true)
@@ -116,7 +117,7 @@ if [ "$INDEXNOW_FULL" = "true" ]; then
   exit $?
 fi
 
-# --- Change-detection path (default, used by CI) ----------------------------
+# --- Change-detection path (default, used by CI): UC-007 step 9, A3 ---------
 CHANGED_FILES=""
 if [ -z "${BEFORE_SHA:-}" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
   log "No previous commit to diff against; only pages new in the sitemap are submitted."
@@ -202,7 +203,7 @@ if [ -z "$CANDIDATE_URLS" ]; then
   exit 0
 fi
 
-# --- Debounce: skip URLs submitted within DEBOUNCE_SECONDS ------------------
+# --- Debounce: skip URLs submitted within DEBOUNCE_SECONDS: UC-007 BR-003, A4
 [ -f "$STATE_FILE" ] || echo '{}' > "$STATE_FILE"
 
 NOW_EPOCH=$(date +%s)

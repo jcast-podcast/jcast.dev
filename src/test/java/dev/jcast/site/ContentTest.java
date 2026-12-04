@@ -21,6 +21,7 @@ class ContentTest {
         assertThat(Content.topicKey("Developer Life")).isEqualTo("developer-life");
         assertThat(Content.topicKey("AI")).isEqualTo("ai");
         assertThat(Content.topicKey(" Clean Code ")).isEqualTo("clean-code");
+        assertThat(Content.topicKey("Café & Code")).as("UC-004 BR-001: accents and punctuation").isEqualTo("cafe-code");
     }
 
     @Test
