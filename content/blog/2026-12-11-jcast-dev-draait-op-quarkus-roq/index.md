@@ -78,13 +78,17 @@ Daarvoor zijn we gaan kijken bij [foojay.io](https://foojay.io/). Hun website is
 
 Bedankt, foojay. Beter goed gejat dan slecht bedacht.
 
+## Afbeeldingen: dan maar zelf
+
+Eén ding miste ik meteen. Hugo maakte van elke afbeelding automatisch kleinere versies, in WebP en in JPEG, zodat je browser kan kiezen wat past. Roq doet dat niet. Zonder die stap downloadt je gsm een thumbnail van 1200 pixels om ze 120 pixels breed te tonen.
+
+Dat wilden we niet live zetten. Dus hebben we het zelf gebouwd, in Java natuurlijk.
+
+Elke thumbnail en elk portret bestaat nu in drie breedtes, als WebP en als JPEG. Een kleine Java-klasse maakt ze bij de eerste vraag aan en bewaart ze. Dezelfde code werkt in dev mode en bij het genereren van de site, dus wat je lokaal ziet, is wat er online komt. Onderweg hebben we ook de `sizes` rechtgezet, zodat de browser weet hoe groot een afbeelding echt getoond wordt. Daar zat Hugo bij ons trouwens ook naast. Op de lijst met afleveringen scheelt dat zo'n twee derde van de kilobytes, en bij de blogposts met veel foto's nog veel meer.
+
 ## Wat we onderweg kwijtspeelden
 
-Eerlijk is eerlijk: niet alles kwam mee.
-
-Hugo verkleinde onze afbeeldingen automatisch en zette ze om naar WebP in verschillende formaten. Roq doet dat niet. Voorlopig krijg je de originele bestanden, wat voor sommige avatars meer kilobytes zijn dan nodig. Dat staat bovenaan het lijstje.
-
-De typografische aanhalingstekens zijn rechte geworden, en de aparte RSS-feed per onderwerp is weg. De feeds voor alles, voor de afleveringen en voor de blog bestaan nog.
+Eerlijk is eerlijk: niet alles kwam mee. De typografische aanhalingstekens zijn rechte geworden, en de aparte RSS-feed per onderwerp is weg. De feeds voor alles, voor de afleveringen en voor de blog bestaan nog.
 
 Daar kunnen we mee leven. Een site waar we zonder schrik aan durven te werken, is meer waard.
 
