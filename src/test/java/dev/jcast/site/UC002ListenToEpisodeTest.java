@@ -255,7 +255,7 @@ class UC002ListenToEpisodeTest {
     }
 
     @Test
-    @DisplayName("A5: a related episode or article can be opened")
+    @DisplayName("A5: a related episode opens as an episode (UC-002), a related article as an article (UC-003)")
     void relatedContentCanBeOpened() {
         Map<String, Item> byPath = byPath();
         List<Item> targets = new ArrayList<>();
@@ -268,7 +268,17 @@ class UC002ListenToEpisodeTest {
         for (Item target : targets.stream().distinct().toList()) {
             String html = get(target.path());
             assertThat(text(firstMatch(html, "(?s)<h1 class=\"episode-title\">(.*?)</h1>"))).isEqualTo(target.title());
+            if (target.section().equals("episodes")) {
+                assertThat(html).as("%s opens as an episode", target.path())
+                        .contains("class=\"episode-player\"").contains("\"@type\":\"PodcastEpisode\"");
+            } else {
+                assertThat(html).as("%s opens as an article", target.path())
+                        .contains("\"@type\":\"BlogPosting\"").doesNotContain("class=\"episode-player\"")
+                        .contains(">Auteur: ");
+            }
         }
+        assertThat(targets).as("related content of both kinds is opened")
+                .anyMatch(t -> t.section().equals("episodes")).anyMatch(t -> t.section().equals("blog"));
     }
 
     @Test

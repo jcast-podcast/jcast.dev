@@ -185,6 +185,29 @@ class UC005MeetTheCrewTest {
         }
     }
 
+    @Test
+    @DisplayName("Step 5: the links to the hosts and the contact channels can be followed: internal ones open, external ones open in a new window")
+    void hostAndContactLinksCanBeFollowed() {
+        String html = get("/about/");
+        String card = firstMatch(html, "(?s)<article class=\"about-card\">.*?</article>");
+        List<String> links = new ArrayList<>(allMatches(card, "<a [^>]*href=\"[^\"]+\"[^>]*>"));
+        for (String member : allMatches(html, "(?s)<div class=\"crew-socials\">.*?</div>")) {
+            links.addAll(allMatches(member, "<a [^>]*href=\"[^\"]+\"[^>]*>"));
+        }
+        assertThat(links).isNotEmpty();
+        for (String link : links) {
+            String href = firstMatch(link, "href=\"([^\"]+)\"");
+            if (href.startsWith("/")) {
+                when().get(href).then().statusCode(200);
+            } else if (!href.startsWith("mailto:")) {
+                // The tests stay offline: an external site is not requested, only checked to be a real address.
+                assertThat(href).as("external link").startsWith("https://");
+                assertThat(link).as("%s opens in a new window", href)
+                        .contains("target=\"_blank\"").contains("rel=\"noopener noreferrer\"");
+            }
+        }
+    }
+
     private String platformUrl(String key) {
         for (JsonNode p : settings.get("platforms")) {
             if (p.get("key").asText().equals(key)) {
