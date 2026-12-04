@@ -15,7 +15,7 @@ permissions:
   # gh run list: the commit of the last successful deploy, for IndexNow.
   actions: read
 
-# One deploy at a time, so two S3 syncs never run against each other. A deploy
+# UC-007 BR-010 and A7. One deploy at a time, so two S3 syncs never run against each other. A deploy
 # that starts while one runs waits for it; when a third arrives, GitHub drops
 # the waiting one, which loses nothing: the newest run builds the newest trunk,
 # and IndexNow compares with what is live rather than with its own push.
