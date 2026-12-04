@@ -1,3 +1,5 @@
+// UC-004 Step 5-7: three items per page (BR-002), episodes and articles counted together; a group without an item
+// on the page is hidden.
 (function () {
     const nav = document.getElementById('content-pagination');
     if (!nav) return;

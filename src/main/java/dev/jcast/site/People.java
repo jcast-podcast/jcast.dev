@@ -31,12 +31,12 @@ public record People(Map<String, Person> map) {
             String thumbnail,
             LinkedHashMap<String, String> socials) {
 
-        /** Portrait: image, else thumbnail. */
+        /** Portrait: image, else thumbnail (UC-002 BR-004). */
         public String portrait() {
             return image != null && !image.isBlank() ? image : thumbnail;
         }
 
-        /** Introduction on the about page: about text, else bio, else description. */
+        /** Introduction on the about page: about text, else bio, else description (UC-005 A1). */
         public String intro() {
             return firstNonBlank(aboutBlurb, bio, description);
         }
