@@ -5,6 +5,7 @@
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.SafeConstructor;
+import org.yaml.snakeyaml.error.YAMLException;
 
 import java.io.IOException;
 import java.net.URI;
@@ -75,11 +76,23 @@ public class DuePages {
             bundles = folders.filter(Files::isDirectory).filter(f -> Files.exists(f.resolve("index.md"))).toList();
         }
         for (Path bundle : bundles) {
-            Map<String, Object> fm = frontMatter(bundle.resolve("index.md"));
-            if (fm == null || Boolean.TRUE.equals(fm.get("draft"))) {
+            Path page = bundle.resolve("index.md");
+            Map<String, Object> fm;
+            try {
+                fm = frontMatter(page);
+            } catch (YAMLException unreadable) {
+                // One broken page must not keep the other due pages offline (UC-009 A4).
+                System.err.println("warning: " + page + ": cannot read the front matter, left out");
                 continue;
             }
-            ZonedDateTime date = date(fm.get("date"));
+            if (fm == null) {
+                System.err.println("warning: " + page + ": no front matter, left out");
+                continue;
+            }
+            if (Boolean.TRUE.equals(fm.get("draft"))) {
+                continue;
+            }
+            ZonedDateTime date = date(page, fm.get("date"));
             if (date == null || date.isAfter(now)) {
                 continue;
             }
@@ -92,7 +105,7 @@ public class DuePages {
     }
 
     /** A front matter date as Roq reads it: a date alone is the start of that day in Brussels. */
-    static ZonedDateTime date(Object value) {
+    static ZonedDateTime date(Path page, Object value) {
         if (value instanceof Date date) {
             // SnakeYAML reads a bare date as midnight UTC: keep the day, take Brussels midnight.
             ZonedDateTime utc = date.toInstant().atZone(ZoneOffset.UTC);
@@ -110,7 +123,7 @@ public class DuePages {
             try {
                 return OffsetDateTime.parse(text).atZoneSameInstant(BRUSSELS);
             } catch (DateTimeParseException unreadable) {
-                System.err.println("warning: cannot read date '" + text + "'");
+                System.err.println("warning: " + page + ": cannot read the date '" + text + "', left out");
                 return null;
             }
         }
