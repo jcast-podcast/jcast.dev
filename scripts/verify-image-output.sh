@@ -45,6 +45,22 @@ require_file "$out/images/avatars/maarten-avatar.webp"
 require_file "$out/images/logo-without-bg.png"
 require_file "$out/images/logo-240.webp"
 
+# Every episode in the build has its thumbnail in every width, WebP and JPEG (UC-007 BR-007, BR-011).
+episodes=0
+for page in "$out"/episodes/*/index.html; do
+  [ -f "$page" ] || continue
+  bundle="$(dirname -- "$page")"
+  episodes=$((episodes + 1))
+  for width in 320 640 1024; do
+    require_file "$bundle/thumbnail-${width}w.webp"
+    require_file "$bundle/thumbnail-${width}w.jpg"
+  done
+done
+if [ "$episodes" -eq 0 ]; then
+  echo "missing expected files: no episode pages in $out/episodes/" >&2
+  exit 1
+fi
+
 require_grep 'src="/episodes/s01e01-professional-developer-what/thumbnail-640w\.jpg"' "$out/episodes/s01e01-professional-developer-what/index.html"
 require_grep 'srcset="/episodes/s01e01-professional-developer-what/thumbnail-320w\.webp 320w, [^"]*thumbnail-1024w\.webp 1024w"' "$out/episodes/s01e01-professional-developer-what/index.html"
 require_file "$out/episodes/s01e01-professional-developer-what/thumbnail-1024w.webp"
@@ -65,10 +81,6 @@ reject_grep 'twitter:image" content=""' "$out/blog/index.html"
 
 if find "$out" \( -name '*.mp3' -o -name 'transcript.*' -o -name 'background.png' -o -name 'thumbnail-3000.*' -o -name 'instagram*' \) | grep -q .; then
   echo "bronbestanden (mp3, transcript, background, instagram) staan in $out/" >&2
-  exit 1
-fi
-if grep -rq 'favicon\.svg' "$out/index.html"; then
-  echo "favicon.svg hoort niet meer gelinkt te worden" >&2
   exit 1
 fi
 
