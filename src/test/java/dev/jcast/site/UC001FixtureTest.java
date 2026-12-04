@@ -10,7 +10,11 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static dev.jcast.site.SiteSupport.*;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -78,5 +82,41 @@ class UC001FixtureTest {
         String block = first("<div class=\"platform-icons\">(.*?)</div>", get("/episodes/"));
         assertThat(allMatches(block, "<a href=\"([^\"]+)\"")).containsExactlyElementsOf(configured);
         assertThat(allMatches(block, "aria-label=\"Beluister op ([^\"]+)\"")).containsExactly("Spotify", "Apple Podcasts");
+    }
+
+    @Test
+    @DisplayName("BR-004: an episode without a season is listed under season 1 and labelled as season 1")
+    void episodeWithoutSeasonIsSeasonOne() {
+        Item seasonless = EPISODES.stream().filter(i -> !i.special() && i.season() == null).findFirst().orElseThrow();
+        Item seasonOne = EPISODES.stream().filter(i -> Integer.valueOf(1).equals(i.season())).findFirst().orElseThrow();
+
+        Map<String, String> headingOf = new HashMap<>();
+        Matcher m = Pattern.compile("(?s)season-divider-label\">(.*?)</span>|episode-title-list\">\\s*<a href=\"([^\"]+)\"")
+                .matcher(get("/episodes/"));
+        String heading = null;
+        while (m.find()) {
+            if (m.group(1) != null) {
+                heading = text(m.group(1));
+            } else {
+                headingOf.put(m.group(2), heading);
+            }
+        }
+        assertThat(headingOf.get(seasonless.path())).as("heading above %s", seasonless.folder()).isEqualTo("Seizoen 1");
+        assertThat(headingOf.get(seasonOne.path())).isEqualTo("Seizoen 1");
+        assertThat(all("season-divider-label\">(.*?)</span>", get("/episodes/")).stream().map(SiteSupport::text))
+                .as("one heading for season 1").containsOnlyOnce("Seizoen 1");
+
+        assertThat(text(first("<p class=\"episode-tag[^\"]*\">(.*?)</p>", get(seasonless.path()))))
+                .isEqualTo("S01E%02d".formatted(seasonless.episode()));
+    }
+
+    @Test
+    @DisplayName("BR-005: a card of an episode with more than three topics shows only the first three, in order")
+    void cardShowsOnlyTheFirstThreeTopics() {
+        Item many = EPISODES.stream().filter(i -> i.topics().size() > 3).findFirst().orElseThrow();
+        String card = all("<article class=\"episode-card\">(.*?)</article>", get("/episodes/")).stream()
+                .filter(c -> c.contains("href=\"" + many.path() + "\"")).findFirst().orElseThrow();
+        assertThat(all("class=\"topic-pill\" href=\"[^\"]+\">(.*?)</a>", card).stream().map(SiteSupport::text).toList())
+                .containsExactlyElementsOf(many.topics().subList(0, 3));
     }
 }
