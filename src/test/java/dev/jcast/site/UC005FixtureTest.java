@@ -36,4 +36,20 @@ class UC005FixtureTest {
                 .map(SiteSupport::text).toList();
         assertThat(intros).containsExactly(withBio.get("bio").asText(), withDescription.get("description").asText());
     }
+
+    @Test
+    @DisplayName("BR-002: a link that is empty or blank is not filled in, so it is not shown")
+    void blankLinksAreNotShown() {
+        JsonNode filled = person(FIXTURE, "host_bio");
+        JsonNode blank = person(FIXTURE, "host_desc");
+        assertThat(blank.get("url").asText()).isEmpty();
+        assertThat(blank.path("socials").get("linkedin").asText()).isEmpty();
+        assertThat(blank.path("socials").get("instagram").asText()).isBlank();
+
+        List<String> members = allMatches(get("/about/"), "(?s)<article class=\"crew-member\">.*?</article>");
+        assertThat(members).hasSize(2);
+        assertThat(allMatches(members.get(0), "<a href=\"([^\"]+)\"[^>]*aria-label"))
+                .containsExactly(filled.get("url").asText(), filled.path("socials").get("linkedin").asText());
+        assertThat(allMatches(members.get(1), "<a href=\"([^\"]*)\"[^>]*aria-label")).isEmpty();
+    }
 }

@@ -41,9 +41,23 @@ public record People(Map<String, Person> map) {
             return firstNonBlank(aboutBlurb, bio, description);
         }
 
+        /** The website, or null when it is not filled in: a blank value is no link (UC-005 BR-002). */
+        @Override
+        public String url() {
+            return url == null || url.isBlank() ? null : url;
+        }
+
+        /** The social profiles that are filled in, alphabetical as before (Hugo ranged over maps by key); UC-005 BR-002. */
         public Map<String, String> socialLinks() {
-            // Alphabetical, as before (Hugo ranged over maps by key).
-            return socials == null ? Map.of() : new java.util.TreeMap<>(socials);
+            Map<String, String> links = new java.util.TreeMap<>();
+            if (socials != null) {
+                socials.forEach((service, link) -> {
+                    if (link != null && !link.isBlank()) {
+                        links.put(service, link);
+                    }
+                });
+            }
+            return links;
         }
 
         private static String firstNonBlank(String... values) {
