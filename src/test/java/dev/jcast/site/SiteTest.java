@@ -1,26 +1,32 @@
 package dev.jcast.site;
 
+import io.quarkiverse.roq.frontmatter.runtime.model.Page;
+import io.quarkiverse.roq.frontmatter.runtime.model.Site;
 import io.quarkiverse.roq.testing.RoqAndRoll;
 import io.quarkus.test.junit.QuarkusTest;
 import io.vertx.core.json.JsonObject;
+import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static io.restassured.RestAssured.given;
 import static io.restassured.RestAssured.when;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
-import static org.assertj.core.api.Assertions.assertThat;
 
 /** Generates the whole site once (any template error fails the build) and checks it as it is served. */
 @QuarkusTest
@@ -28,6 +34,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 class SiteTest {
 
     private static final Path CONTENT = Path.of("content");
+
+    @Inject
+    Site site;
 
     @Test
     void homeShowsLatestEpisodes() {
@@ -120,6 +129,29 @@ class SiteTest {
                 new Role(JsonLd.HOST, "Oumaima Zerouali"),
                 new Role(JsonLd.HOST, "Viktor Van Steenweghen"),
                 new Role(JsonLd.HOST, "Maarten Casteels"));
+    }
+
+    /** Roq dates a page without a date at the build; the sitemap must say when the page really changed. */
+    @Test
+    void sitemapDatesComeFromTheHistoryNotTheBuild() throws IOException, InterruptedException {
+        String sitemap = when().get("/sitemap.xml").then().statusCode(200).extract().asString();
+        List<String> urls = Pattern.compile("<url>.*?</url>", Pattern.DOTALL).matcher(sitemap).results()
+                .map(MatchResult::group).toList();
+        assertThat(urls).isNotEmpty().allSatisfy(url -> assertThat(url).contains("<lastmod>"));
+
+        Process git = new ProcessBuilder("git", "log", "-1", "--format=%aI").start();
+        String head = new String(git.getInputStream().readAllBytes(), StandardCharsets.UTF_8).strip();
+        git.waitFor();
+        ZonedDateTime newestCommit = head.isEmpty() ? ZonedDateTime.now() : ZonedDateTime.parse(head);
+        // A post that came due today is dated after the newest commit; the build time is later than both.
+        ZonedDateTime newestPage = Stream.of(Content.EPISODES, Content.BLOG)
+                .flatMap(c -> Content.newestFirst(site, c).stream()).map(Page::date)
+                .max(ZonedDateTime::compareTo).orElse(newestCommit);
+        ZonedDateTime latest = newestCommit.isAfter(newestPage) ? newestCommit : newestPage;
+        assertThat(Pattern.compile("<lastmod>([^<]+)</lastmod>").matcher(sitemap).results()
+                .map(m -> ZonedDateTime.parse(m.group(1))).toList())
+                .as("no page dated after the newest commit or page, as the build time would be")
+                .allSatisfy(date -> assertThat(date).isBeforeOrEqualTo(latest));
     }
 
     /** A person's role on an episode, as the structured data names it. */
