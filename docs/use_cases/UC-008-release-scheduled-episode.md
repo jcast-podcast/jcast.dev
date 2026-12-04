@@ -19,7 +19,8 @@
 2. System finds the one prepared episode.
 3. System replays the prepared episode on top of the main line.
 4. System checks the front matter (UC-007 BR-006).
-5. System advances the main line to the prepared episode, marks the release and removes the separate preparation.
+5. System advances the main line to the prepared episode, marks the release with the tag `released/<branch>` and
+   removes the separate preparation.
 6. System publishes the site (UC-007).
 
 ## Alternative Flows

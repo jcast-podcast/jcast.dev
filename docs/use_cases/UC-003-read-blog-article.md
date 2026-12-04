@@ -31,7 +31,8 @@
 **Trigger:** The article has no summary of its own (step 2)  
 **Flow:**
 
-1. System shows the start of the article text, cut at 250 characters.
+1. System shows the start of the article text: its first 70 words, cut at 250 characters at a word boundary and
+   marked with "..." when cut.
 2. Use case continues at step 3.
 
 ### A2: Author Known Only By Name

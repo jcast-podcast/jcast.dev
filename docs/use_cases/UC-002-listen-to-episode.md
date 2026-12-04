@@ -19,7 +19,7 @@
 1. Listener selects an episode.
 2. System shows the episode label, title, publication date in Dutch, up to three topics, and the episode thumbnail.
 3. System shows each guest of the episode with portrait, name, description and social profiles.
-4. System shows the episode description, the show notes, and links to the listening platforms.
+4. System shows the episode text, with its show notes when they were written, and links to the listening platforms.
 5. System shows an audio player for the episode provided by the Podcast Host Platform.
 6. Listener plays the episode in the player.
 7. System shows related episodes and related blog articles.
@@ -48,7 +48,7 @@
 **Trigger:** No show notes were written for the episode (step 4)  
 **Flow:**
 
-1. System shows only the description.
+1. System shows only the episode text.
 2. Use case continues at step 5.
 
 ### A4: Nothing Related
@@ -103,3 +103,8 @@ Each episode has its own discussion, matched on the episode title.
 ### BR-006: Dutch Dates
 
 Dates are written in Dutch, as day, full month name and year ("2 november 2026").
+
+### BR-007: Episode Text And Description
+
+The episode text is the body of the episode, its show notes a `## Show notes` section at its end. The short description
+in the episode's front matter is not shown on the page; it is the description shown to search engines and social media.
