@@ -1,0 +1,23 @@
+# UC-001 BR-006: only spotify and apple have a link; amazon has no url at all, deezer an empty one.
+description: "Fixture site"
+author: "Fixture"
+keywords: "fixture"
+ogImage: "/images/logo-without-bg.png"
+instagram: "https://www.instagram.com/jcast_crew/"
+email: "hallo.jcast@gmail.com"
+platforms:
+  - key: spotify
+    label: "Spotify"
+    icon: brand-spotify
+    url: "https://open.spotify.com/show/fixture"
+  - key: apple
+    label: "Apple Podcasts"
+    icon: brand-apple
+    url: "https://podcasts.apple.com/podcast/fixture"
+  - key: amazon
+    label: "Amazon Music"
+    icon: brand-amazon
+  - key: deezer
+    label: "Deezer"
+    icon: brand-deezer
+    url: ""

@@ -1,0 +1,6 @@
+---
+link: /blog/index.xml
+sitemap: false
+feed: blog
+---
+{#include partials/feed items=site.feedItems(page.data.feed) title="Blog on JCast" link="https://jcast.dev/blog/" /}

@@ -1,0 +1,14 @@
+# Copy of data/podcast.yml, with the two fixture hosts: JSON-LD and the about page read it.
+name: "JCast"
+description: "Fixture site"
+url: "https://jcast.dev"
+inLanguage: "nl-BE"
+image: "/images/logo-without-bg.png"
+webFeed: "https://feeds.transistor.fm/jcast"
+sameAs:
+  - "https://open.spotify.com/show/3wfdG6IjCoJjfEx33MsM2W"
+seasons:
+  - number: 1
+    hosts:
+      - "host_bio"
+      - "host_desc"

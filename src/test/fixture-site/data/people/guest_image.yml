@@ -1,0 +1,5 @@
+# UC-002 BR-004: portrait from the image.
+name: "Guest Image"
+id: "https://jcast.dev/#person-guest_image"
+description: "Guest with an image."
+image: "/images/avatars/jan-avatar.webp"

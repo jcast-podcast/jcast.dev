@@ -1,0 +1,39 @@
+package dev.jcast.site;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import io.quarkiverse.roq.testing.RoqAndRoll;
+import io.quarkus.test.junit.QuarkusTest;
+import io.quarkus.test.junit.TestProfile;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static dev.jcast.site.SiteSupport.*;
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** UC-005 on the fixture site (src/test/fixture-site): the edge cases the released content has no example of. */
+@QuarkusTest
+@TestProfile(FixtureSiteProfile.class)
+@RoqAndRoll
+@Tag("UC-005")
+@DisplayName("UC-005 Meet The Crew (fixture site)")
+class UC005FixtureTest {
+
+    @Test
+    @DisplayName("A1: a host without about text is introduced by the bio, or else by the description")
+    void hostWithoutAboutText() {
+        JsonNode withBio = person(FIXTURE, "host_bio");
+        JsonNode withDescription = person(FIXTURE, "host_desc");
+        assertThat(withBio.has("about_blurb")).isFalse();
+        assertThat(withDescription.has("about_blurb")).isFalse();
+        assertThat(withBio.has("bio")).as("first host has a bio and a description").isTrue();
+        assertThat(withBio.has("description")).isTrue();
+        assertThat(withDescription.has("bio")).as("second host has a description only").isFalse();
+
+        List<String> intros = allMatches(get("/about/"), "(?s)<div class=\"crew-info\">.*?<p>(.*?)</p>").stream()
+                .map(SiteSupport::text).toList();
+        assertThat(intros).containsExactly(withBio.get("bio").asText(), withDescription.get("description").asText());
+    }
+}

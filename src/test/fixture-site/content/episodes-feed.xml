@@ -1,0 +1,6 @@
+---
+link: /episodes/index.xml
+sitemap: false
+feed: episodes
+---
+{#include partials/feed items=site.feedItems(page.data.feed) title="Afleveringen on JCast" link="https://jcast.dev/episodes/" /}

@@ -40,8 +40,14 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 final class SiteSupport {
 
-    static final Path CONTENT = Path.of("content");
-    static final Path DATA = Path.of("data");
+    /** Where a site keeps its content and its data: the released site, or the fixture site of the edge cases. */
+    record Root(Path content, Path data) {
+    }
+
+    static final Root REAL = new Root(Path.of("content"), Path.of("data"));
+    /** The small second site of src/test/fixture-site/, see {@link FixtureSiteProfile}. */
+    static final Root FIXTURE = new Root(Path.of("src/test/fixture-site/content"),
+            Path.of("src/test/fixture-site/data"));
     static final ZoneId BRUSSELS = ZoneId.of("Europe/Brussels");
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final String[] DUTCH_MONTHS = {"januari", "februari", "maart", "april", "mei", "juni", "juli",
@@ -63,7 +69,7 @@ final class SiteSupport {
     // ------------------------------------------------------------------ content files
 
     /** An episode or article as written in content/: front matter and body. */
-    record Item(String section, String folder, JsonNode data, String body) {
+    record Item(Root root, String section, String folder, JsonNode data, String body) {
 
         boolean isEpisode() {
             return "episodes".equals(section);
@@ -146,8 +152,13 @@ final class SiteSupport {
 
     /** Every bundle of a section, also those not yet published. */
     static List<Item> all(String section) {
-        try (Stream<Path> dirs = Files.list(CONTENT.resolve(section))) {
-            return dirs.filter(d -> Files.exists(d.resolve("index.md"))).sorted().map(d -> read(section, d)).toList();
+        return all(REAL, section);
+    }
+
+    static List<Item> all(Root root, String section) {
+        try (Stream<Path> dirs = Files.list(root.content().resolve(section))) {
+            return dirs.filter(d -> Files.exists(d.resolve("index.md"))).sorted().map(d -> read(root, section, d))
+                    .toList();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -155,24 +166,36 @@ final class SiteSupport {
 
     /** The bundles that are built: dated today or earlier, not a draft; newest first. */
     static List<Item> released(String section) {
-        return all(section).stream().filter(Item::released)
+        return released(REAL, section);
+    }
+
+    static List<Item> released(Root root, String section) {
+        return all(root, section).stream().filter(Item::released)
                 .sorted(Comparator.comparing(Item::date).reversed().thenComparing(Item::folder, Comparator.reverseOrder()))
                 .toList();
     }
 
     /** Bundles that are not published yet: dated after today, or draft. */
     static List<Item> unreleased(String section) {
-        return all(section).stream().filter(i -> !i.released()).toList();
+        return unreleased(REAL, section);
+    }
+
+    static List<Item> unreleased(Root root, String section) {
+        return all(root, section).stream().filter(i -> !i.released()).toList();
     }
 
     static Item item(String section, String folder) {
-        return all(section).stream().filter(i -> i.folder().equals(folder)).findFirst().orElseThrow();
+        return item(REAL, section, folder);
     }
 
-    private static Item read(String section, Path dir) {
+    static Item item(Root root, String section, String folder) {
+        return all(root, section).stream().filter(i -> i.folder().equals(folder)).findFirst().orElseThrow();
+    }
+
+    private static Item read(Root root, String section, Path dir) {
         try {
             String[] parts = Files.readString(dir.resolve("index.md")).split("(?m)^---\\s*$", 3);
-            return new Item(section, dir.getFileName().toString(), yaml(parts[1]), parts[2]);
+            return new Item(root, section, dir.getFileName().toString(), yaml(parts[1]), parts[2]);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -180,18 +203,35 @@ final class SiteSupport {
 
     /** The profile of a person, data/people/{id}.yml or .yaml. */
     static JsonNode person(String id) {
+        return person(REAL, id);
+    }
+
+    static JsonNode person(Root root, String id) {
         try {
-            Path file = Stream.of(".yml", ".yaml").map(ext -> DATA.resolve("people").resolve(id + ext))
-                    .filter(Files::exists).findFirst().orElseThrow(() -> new AssertionError("no profile " + id));
+            Path file = profileFile(root, id).orElseThrow(() -> new AssertionError("no profile " + id));
             return yaml(Files.readString(file));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
     }
 
+    /** Whether a person profile exists for the identifier (UC-002 A2: a guest without one is left out). */
+    static boolean hasProfile(Root root, String id) {
+        return profileFile(root, id).isPresent();
+    }
+
+    private static java.util.Optional<Path> profileFile(Root root, String id) {
+        return Stream.of(".yml", ".yaml").map(ext -> root.data().resolve("people").resolve(id + ext))
+                .filter(Files::exists).findFirst();
+    }
+
     static JsonNode dataFile(String name) {
+        return dataFile(REAL, name);
+    }
+
+    static JsonNode dataFile(Root root, String name) {
         try {
-            return yaml(Files.readString(DATA.resolve(name)));
+            return yaml(Files.readString(root.data().resolve(name)));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -200,7 +240,7 @@ final class SiteSupport {
     /** The front matter of a page that is not a bundle, e.g. content/about.html. */
     static JsonNode frontMatter(String file) {
         try {
-            return yaml(Files.readString(CONTENT.resolve(file)).split("(?m)^---\\s*$", 3)[1]);
+            return yaml(Files.readString(REAL.content().resolve(file)).split("(?m)^---\\s*$", 3)[1]);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -235,6 +275,27 @@ final class SiteSupport {
                 .filter(i -> i.topics().stream().anyMatch(t -> topicKey(t).equals(key))).toList();
     }
 
+    /** What a topic page shows on each page: three items at a time, episodes counted before articles (UC-004 BR-002). */
+    static List<List<Item>> topicPages(String topicName) {
+        List<Item> items = itemsAbout(topicName);
+        List<List<Item>> pages = new ArrayList<>();
+        for (int from = 0; from < items.size(); from += 3) {
+            pages.add(items.subList(from, Math.min(from + 3, items.size())));
+        }
+        return pages;
+    }
+
+    /** The topics with more than three items, so that the page navigation shows. */
+    static List<Topic> pagedTopics() {
+        return topics().stream().filter(t -> itemsAbout(t.name()).size() > 3).toList();
+    }
+
+    /** True when one of the pages of the topic has episodes only or articles only, so that a group is hidden there. */
+    static boolean hidesAGroupOnSomePage(Topic topic) {
+        return topicPages(topic.name()).stream().anyMatch(page ->
+                page.stream().allMatch(Item::isEpisode) || page.stream().noneMatch(Item::isEpisode));
+    }
+
     // ------------------------------------------------------------------ related content, computed from the rules
 
     record Related(List<Item> episodes, List<Item> posts) {
@@ -249,8 +310,8 @@ final class SiteSupport {
      * three of each kind, no duplicates.
      */
     static Related related(Item page) {
-        List<Item> everything = new ArrayList<>(released("episodes"));
-        everything.addAll(released("blog"));
+        List<Item> everything = new ArrayList<>(released(page.root(), "episodes"));
+        everything.addAll(released(page.root(), "blog"));
         everything.sort(Comparator.comparing(Item::date).reversed());
         everything.removeIf(i -> i.path().equals(page.path()));
 
@@ -292,8 +353,13 @@ final class SiteSupport {
     }
 
     static Map<String, Item> byPath() {
+        return byPath(REAL);
+    }
+
+    static Map<String, Item> byPath(Root root) {
         Map<String, Item> map = new LinkedHashMap<>();
-        Stream.concat(released("episodes").stream(), released("blog").stream()).forEach(i -> map.put(i.path(), i));
+        Stream.concat(released(root, "episodes").stream(), released(root, "blog").stream())
+                .forEach(i -> map.put(i.path(), i));
         return map;
     }
 

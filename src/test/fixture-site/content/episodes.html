@@ -1,0 +1,59 @@
+---
+title: "Afleveringen"
+description: "Ontdek alle JCast podcast afleveringen. Luister naar gesprekken over software development, clean code, agile, soft skills en alles wat developers bezighoudt."
+layout: default
+link: /episodes/
+paginate:
+  collection: episodes
+  size: 3
+  link: /episodes/page/:page/
+---
+{! UC-001 Step 4-5: episodes newest first (BR-001), three per page (BR-002), grouped per season (BR-004). !}
+<section class="episode-list-page">
+    <h1 class="list-page-title">Alle Afleveringen</h1>
+    <p class="blog-intro">Hier vind je alle afleveringen van JCast, over development, soft skills en het leven als developer.</p>
+
+    <div class="episode-list">
+        {#for group in site.collections.episodes.paginated(page.paginator).bySeason}
+        <div class="season-divider{#if group.special} season-divider--special{/if}">
+            <span class="season-divider-label">{=group.label}</span>
+            <span class="season-divider-line"></span>
+        </div>
+        {#for episode in group.episodes}
+        <article class="episode-card">
+            <a class="episode-card-overlay" href="{=episode.url}" aria-hidden="true" tabindex="-1"></a>
+            <div class="episode-card-header">
+                <div class="episode-number{#if episode.special} episode-number--special{/if}">{=episode.shortBadge}</div>
+                <div class="spacer"></div>
+            </div>
+            <h3 class="episode-title-list">
+                <a href="{=episode.url}">{=episode.title}</a>
+            </h3>
+
+            <div class="episode-card-body">
+                <a class="episode-thumb-link" href="{=episode.url}" tabindex="-1" aria-hidden="true">
+                    {#if episode.thumbnail}
+                    {#include partials/picture img=episode.thumbnailPicture alt=episode.thumbnailAlt class="episode-thumb" sizes="120px" /}
+                    {/if}
+                </a>
+                <div class="episode-meta">
+                    <div class="episode-summary">
+                        {=episode.summary(250)}
+                    </div>
+                    <div class="episode-card-meta-footer">
+                        <span class="card-date">{=episode.date.nlDate}</span>
+                        {#include partials/topic-links topics=episode.cardTopics /}
+                    </div>
+                    <div class="episode-listen">
+                        <span class="listen-label">Beluister via:</span>
+                        {#include partials/platform-icons /}
+                    </div>
+                </div>
+            </div>
+        </article>
+        {/for}
+        {/for}
+    </div>
+
+    {#include partials/pagination paginator=page.paginator /}
+</section>
