@@ -8,6 +8,7 @@ actor "Podcast Host Platform" as transistor
 actor "Comment Service" as giscus
 actor "Analytics Provider" as analytics
 actor "Search Engine" as searchengine
+actor "Listening Platform" as listening
 
 rectangle "JCast" {
     usecase "UC-001\nBrowse Episodes" as UC001
@@ -19,6 +20,7 @@ rectangle "JCast" {
     usecase "UC-007\nPublish Content" as UC007
     usecase "UC-008\nRelease Scheduled Episode" as UC008
     usecase "UC-009\nPublish Due Content" as UC009
+    usecase "UC-010\nReview Analytics" as UC010
 }
 
 listener --> UC001
@@ -28,6 +30,7 @@ listener --> UC004
 listener --> UC005
 listener --> UC006
 crew --> UC007
+crew --> UC010
 scheduler --> UC008
 scheduler --> UC009
 
@@ -36,6 +39,9 @@ UC002 --> transistor
 UC002 --> giscus
 UC006 --> analytics
 UC007 --> searchengine
+UC010 --> transistor
+UC010 --> analytics
+UC010 --> listening
 
 UC008 ..> UC007 : <<include>>
 UC009 ..> UC007 : <<include>>
