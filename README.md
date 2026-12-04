@@ -53,6 +53,7 @@ Welkom bij de codebase van **[jcast.dev](https://jcast.dev)**: de website van JC
 ├── docs/                                    # use cases en entity model (AI Unified Process)
 ├── scripts/                                 # export-legacy-images, verify-image-output, submit-indexnow
 │   ├── publish/DuePages.java                # welke posts hun datum bereikten maar nog niet live staan
+│   ├── release/release-episode.sh           # de release van de voorbereide aflevering (bash, getest met wegwerp-gitrepo's)
 │   └── validate/                            # Frontmatter.java en BuiltSite.java (JBang)
 ├── terraform/                               # S3, CloudFront, certificaat en DNS
 ├── .github/workflows/                       # check, deploy, terraform, auto-release-episode
@@ -146,7 +147,7 @@ Alles loopt via GitHub Actions. Handmatig deployen is niet meer nodig.
 | `check.yml` | pull request naar `trunk` | front matter check, `./mvnw verify` + Roq-generatie, de image scripts en de linkcheck |
 | `deploy.yml` | push naar `trunk` of handmatig | front matter check, `./mvnw verify` + Roq-generatie, image scripts, linkcheck, `aws s3 sync` van `target/roq/` naar S3, daarna IndexNow voor de gewijzigde content |
 | `terraform.yml` | push naar `trunk` die `terraform/**` raakt | `terraform init`, `plan` en `apply` |
-| `auto-release-episode.yml` | elke eerste maandag van de maand om 08:00 (Europe/Brussels), of handmatig | rebaset de branch `feat/sXXeXX` (of `feature/sXXeXX`) op `trunk`, controleert de front matter, zet `trunk` erop (fast-forward, geen merge commit), verwijdert die branch en start `deploy.yml` |
+| `auto-release-episode.yml` | elke eerste maandag van de maand om 08:00 (Europe/Brussels), of handmatig | draait `scripts/release/release-episode.sh`: bewaakt de eerste maandag vanaf 08:00 (handmatig slaat dat over), rebaset de branch `feat/sXXeXX` (of `feature/sXXeXX`) op `trunk`, controleert de front matter, zet `trunk` erop (fast-forward, geen merge commit), verwijdert die branch en start `deploy.yml` |
 | `publish-due.yml` | elke ochtend om 05:30 UTC, of handmatig | vergelijkt de afleveringen en artikels op `trunk` waarvan de datum gekomen is met de live sitemap, en start `deploy.yml` als er een ontbreekt |
 | `watch-roq-images.yml` | elke maandag, of handmatig | kijkt of Roq zijn eigen beeldverwerking uitbracht (`quarkus-roq-plugin-image`); zo ja, opent het één issue om `Pictures.java` daardoor te vervangen |
 
