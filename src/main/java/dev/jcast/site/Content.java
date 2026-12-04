@@ -99,15 +99,20 @@ public final class Content {
         return SPACES.matcher(text).replaceAll(" ").trim();
     }
 
-    /** Cut at a word boundary and add "..." only when something was cut, like Hugo's truncate. */
+    /**
+     * Cut at a word boundary and add "..." only when something was cut (UC-003 A1). A text that already ends in "..."
+     * keeps that one mark. Only a first word longer than the limit is cut inside the word.
+     */
     public static String truncate(String text, int maxChars) {
         if (text == null || text.length() <= maxChars) {
             return text == null ? "" : text;
         }
         String cut = text.substring(0, maxChars);
-        int lastSpace = cut.lastIndexOf(' ');
-        if (lastSpace > maxChars / 2) {
-            cut = cut.substring(0, lastSpace);
+        if (!Character.isWhitespace(text.charAt(maxChars))) {
+            int lastSpace = cut.lastIndexOf(' ');
+            if (lastSpace > 0) {
+                cut = cut.substring(0, lastSpace);
+            }
         }
         return cut.strip() + "...";
     }
@@ -122,13 +127,17 @@ public final class Content {
         return (wordCount(page) + WORDS_PER_MINUTE - 1) / WORDS_PER_MINUTE;
     }
 
-    /** The automatic summary: the first words of the text, as Hugo's .Summary did. */
+    /** The automatic summary: the first 70 words of the text, with "..." when there are more (UC-003 A1). */
     public static String autoSummary(Page page) {
-        String[] words = SPACES.split(plain(page.content()));
-        if (words.length <= SUMMARY_WORDS) {
+        return firstWords(plain(page.content()), SUMMARY_WORDS);
+    }
+
+    static String firstWords(String text, int count) {
+        String[] words = text.isEmpty() ? new String[0] : SPACES.split(text);
+        if (words.length <= count) {
             return String.join(" ", words);
         }
-        return String.join(" ", List.of(words).subList(0, SUMMARY_WORDS));
+        return String.join(" ", List.of(words).subList(0, count)) + "...";
     }
 
     /** An article's own summary when it has one, else the automatic summary (UC-003 A1). */
