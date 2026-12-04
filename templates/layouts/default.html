@@ -1,0 +1,113 @@
+{@io.quarkiverse.roq.frontmatter.runtime.model.Page page}
+{@io.quarkiverse.roq.frontmatter.runtime.model.Site site}
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {#let settings=cdi:settings description=page.metaDescription isHome=page.isHome}
+    <title>{#if isHome}{=site.title} - {=settings.description}{#else}{=page.displayTitle} | {=site.title}{/if}</title>
+
+    <meta name="description" content="{=description}">
+    <meta name="author" content="{=settings.author}">
+    <meta name="keywords" content="{=page.data.keywords ?: settings.keywords}">
+
+    <link rel="canonical" href="{=page.url.absolute}">
+
+    <!-- OpenGraph Meta Tags -->
+    <meta property="og:type" content="{#if page.isArticlePage}article{#else}website{/if}">
+    <meta property="og:title" content="{#if isHome}{=site.title} - {=settings.description}{#else}{=page.displayTitle}{/if}">
+    <meta property="og:description" content="{=description}">
+    <meta property="og:url" content="{=page.url.absolute}">
+    <meta property="og:site_name" content="{=site.title}">
+    <meta property="og:image" content="{=page.socialImage}">
+    {#if page.isArticlePage}
+    <meta property="article:published_time" content="{=page.date.isoDateTime}">
+    <meta property="article:modified_time" content="{=page.date.isoDateTime}">
+    <meta property="article:author" content="{=settings.author}">
+    {/if}
+
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{#if isHome}{=site.title} - {=settings.description}{#else}{=page.displayTitle}{/if}">
+    <meta name="twitter:description" content="{=description}">
+    <meta name="twitter:image" content="{=page.socialImage}">
+    <link rel="alternate" type="application/rss+xml" title="{=site.title} RSS" href="{=site.url.absolute}index.xml">
+    {#if cdi:podcast.webFeed}
+    <link rel="alternate" type="application/rss+xml" title="{=site.title} podcast feed" href="{=cdi:podcast.webFeed}">
+    {/if}
+    {/let}
+
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=20260504">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=20260504">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=20260504" />
+    <link rel="shortcut icon" href="/favicon.ico?v=20260504" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20260504" />
+    <meta name="apple-mobile-web-app-title" content="JCast" />
+    <link rel="manifest" href="/site.webmanifest?v=20260504" />
+
+    {#bundle tag="style" /}
+    <script type="application/ld+json">{=page.jsonLd}</script>
+</head>
+<body>
+<a href="#main-content" class="skip-to-content">Direct naar de inhoud</a>
+
+<header role="banner">
+    <div class="container">
+        <a href="/" class="logo-link">
+            <img src="/images/logo-240.webp" width="240" height="240" alt="JCast logo" class="logo" loading="eager" decoding="async">
+        </a>
+        <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Menu openen">
+            <span class="nav-toggle-bar"></span>
+            <span class="nav-toggle-bar"></span>
+            <span class="nav-toggle-bar"></span>
+        </button>
+        <nav class="nav" id="site-nav" role="navigation" aria-label="Hoofdmenu">
+            <a href="/episodes/">Afleveringen</a>
+            <a href="/blog/">Blog</a>
+            <a href="/topics/">Onderwerpen</a>
+            <a href="/about/">Over ons</a>
+        </nav>
+    </div>
+</header>
+
+<main id="main-content" tabindex="-1">
+    {#insert /}
+</main>
+
+<footer role="contentinfo">
+    <div class="site-footer">
+        <span class="footer-copyright">© {=site.currentYear} JCast</span>
+        <span class="footer-separator">&middot;</span>
+        <a class="footer-instagram" href="{=cdi:settings.instagram}" target="_blank" rel="noopener noreferrer"
+           aria-label="Volg JCast op Instagram">
+            {#include partials/icon name="brand-instagram" /}
+            <span>Volg ons! @jcast_crew</span>
+        </a>
+    </div>
+</footer>
+
+<button type="button" id="back-to-top" class="back-to-top" aria-label="Terug naar boven">
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="19" x2="12" y2="5"></line>
+        <polyline points="5 12 12 5 19 12"></polyline>
+    </svg>
+</button>
+
+<dialog id="cookie-consent-banner" class="cookie-banner hidden" aria-live="polite" aria-label="Cookie toestemming">
+    <form method="dialog">
+        <p>
+            🍪 Deze website gebruikt cookies voor analytics (anoniem). Wil je dat we je bezoek meten?
+        </p>
+        <div class="cookie-buttons">
+            <button id="accept-cookies">Ja, is goed</button>
+            <button id="decline-cookies">Nee, liever niet</button>
+        </div>
+    </form>
+</dialog>
+
+<script src="/js/cookie-consent.js" defer></script>
+<script src="/js/nav-toggle.js" defer></script>
+<script src="/js/back-to-top.js" defer></script>
+</body>
+</html>

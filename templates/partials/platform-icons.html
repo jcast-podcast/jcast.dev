@@ -1,0 +1,10 @@
+{! Links to every listening platform (UC-001 BR-006) !}
+<div class="platform-icons">
+    {#for platform in cdi:settings.platforms}
+    {#if platform.url}
+    <a href="{=platform.url}" target="_blank" rel="noopener noreferrer" aria-label="Beluister op {=platform.label}">
+        {#include partials/icon name=platform.icon /}
+    </a>
+    {/if}
+    {/for}
+</div>

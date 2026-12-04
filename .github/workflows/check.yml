@@ -20,6 +20,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      # Java 25 for the build; JBang runs on it too. The Maven cache also keeps
+      # the dependencies the validation script declares in //DEPS.
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
       - name: Set up JBang
         uses: jbangdev/setup-jbang@2b1b465a7b75f4222b81426f23a01e013aa7b95c # v0.1.1
 
@@ -27,23 +36,15 @@ jobs:
       - name: Cache JBang and its dependencies
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: |
-            ~/.jbang
-            ~/.m2/repository
+          path: ~/.jbang
           key: jbang-${{ runner.os }}-${{ hashFiles('scripts/validate/*.java') }}
           restore-keys: jbang-${{ runner.os }}-
 
       - name: Check the front matter
         run: jbang scripts/validate/Frontmatter.java
 
-      - name: Set up Hugo
-        uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3.3.0
-        with:
-          hugo-version: "0.171.0"
-          extended: true
-
-      - name: Build site with Hugo
-        run: hugo --minify
+      - name: Test and generate site with Roq
+        run: ./mvnw -B verify quarkus:run -Dquarkus.roq.generator.batch=true
 
       - name: Export legacy image paths
         run: sh scripts/export-legacy-images.sh

@@ -1,0 +1,44 @@
+---
+title: "JCast"
+heading: "Welkom bij JCast"
+description: "JCast is de Nederlandstalige developer podcast van Oumaima, Viktor en Maarten over Java, software engineering, AI, tooling, soft skills en alles wat developers bezighoudt."
+layout: default
+---
+{#let episodes=site.episodesNewestFirst}
+<section class="home-page">
+    <h1 class="intro-title">{=page.data.heading}</h1>
+
+    <div class="intro">
+        <p>Welkom op de officiële site van JCast, de podcast over development, soft skills en nerd life. Bekijk de <a href="/episodes/">afleveringen</a> of luister direct op <a href="{=cdi:settings.platform('spotify').url}" target="_blank" rel="noopener noreferrer">Spotify</a>.</p>
+    </div>
+
+    <section class="recent-episodes latest-episode" aria-labelledby="laatste-aflevering">
+        <h2 id="laatste-aflevering">Laatste Aflevering</h2>
+        {#if episodes}
+        <div class="latest-episode-player">
+            <iframe width="100%" height="180" frameborder="no" scrolling="no" seamless
+                    src="{=episodes.get(0).data.player}"
+                    title="Audiospeler voor {=episodes.get(0).title}">
+            </iframe>
+        </div>
+        {/if}
+    </section>
+
+    <section class="recent-episodes other-episodes" aria-labelledby="recente-afleveringen">
+        <h2 id="recente-afleveringen">Recente Afleveringen</h2>
+        <ul class="home-episode-list">
+            {#for episode in episodes.take(3)}
+            <li class="home-episode-card">
+                <a href="{=episode.url}">
+                    {#if episode.thumbnail}
+                    <img src="{=episode.thumbnail}" alt="{=episode.thumbnailAlt}" class="home-episode-thumbnail" loading="lazy" decoding="async">
+                    {/if}
+                    <h3 class="home-episode-title">{=episode.title}</h3>
+                    <p class="episode-tag{#if episode.special} episode-tag--special{/if}">{=episode.badge}</p>
+                </a>
+            </li>
+            {/for}
+        </ul>
+    </section>
+</section>
+{/let}

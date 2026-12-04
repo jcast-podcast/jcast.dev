@@ -4,8 +4,10 @@ set -eu
 repo_root="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 cd "$repo_root"
 
-if [ ! -f public/index.html ]; then
-  echo "public/ is missing; run hugo --minify first" >&2
+out="${OUTPUT_DIR:-target/roq}"
+
+if [ ! -f "$out/index.html" ]; then
+  echo "$out/ is missing; generate the site first (./mvnw package quarkus:run -Dquarkus.roq.generator.batch=true)" >&2
   exit 1
 fi
 
@@ -36,30 +38,31 @@ reject_grep() {
   fi
 }
 
-require_file "public/images/thumbnails/s01e01.webp"
-require_file "public/images/blog/logo.png"
-require_file "public/images/avatars/maarten-avatar.webp"
-require_file "public/images/logo-without-bg.png"
+require_file "$out/images/thumbnails/s01e01.webp"
+require_file "$out/images/blog/logo.png"
+require_file "$out/images/avatars/maarten-avatar.webp"
+require_file "$out/images/logo-without-bg.png"
+require_file "$out/images/logo-240.webp"
 
-require_grep 's01e01[^"]+\.webp 320w' "public/episodes/s01e01-professional-developer-what/index.html"
-require_grep 'thumbnail[^"]+\.webp 320w' "public/blog/2026-05-08-genereren-van-afbeeldingen/index.html"
-require_grep 'maarten-avatar[^"]+\.webp 96w' "public/blog/2026-05-08-genereren-van-afbeeldingen/index.html"
-require_grep 'src="?/images/logo-without-bg[^" >]*\.webp' "public/index.html"
-require_grep 'width="[0-9]+"' "public/about/index.html"
-require_grep 'height="[0-9]+"' "public/about/index.html"
-require_grep 'og:image" content="https://jcast.dev/episodes/s01e01-professional-developer-what/social.png"' "public/episodes/s01e01-professional-developer-what/index.html"
-require_grep 'og:image" content="https://jcast.dev/images/blog/logo.png"' "public/blog/2026-05-08-genereren-van-afbeeldingen/index.html"
-reject_grep 'og:image" content="https://jcast.dev/images/thumbnails/social.png"' "public/episodes/s01e01-professional-developer-what/index.html"
-require_grep '"image":"https://jcast.dev/images/thumbnails/s01e01.webp"' "public/episodes/s01e01-professional-developer-what/index.html"
+require_grep 'src="/episodes/s01e01-professional-developer-what/thumbnail\.webp"' "$out/episodes/s01e01-professional-developer-what/index.html"
+require_grep 'src="/blog/2026-05-08-genereren-van-afbeeldingen/thumbnail\.png"' "$out/blog/2026-05-08-genereren-van-afbeeldingen/index.html"
+require_grep 'src="/images/avatars/maarten-avatar\.webp"' "$out/blog/2026-05-08-genereren-van-afbeeldingen/index.html"
+require_grep 'src="/images/logo-240\.webp"' "$out/index.html"
+require_grep 'width="[0-9]+"' "$out/about/index.html"
+require_grep 'height="[0-9]+"' "$out/about/index.html"
+require_grep 'og:image" content="https://jcast.dev/episodes/s01e01-professional-developer-what/social.png"' "$out/episodes/s01e01-professional-developer-what/index.html"
+require_grep 'og:image" content="https://jcast.dev/images/blog/logo.png"' "$out/blog/2026-05-08-genereren-van-afbeeldingen/index.html"
+reject_grep 'og:image" content="https://jcast.dev/images/thumbnails/social.png"' "$out/episodes/s01e01-professional-developer-what/index.html"
+require_grep '"image":"https://jcast.dev/images/thumbnails/s01e01.webp"' "$out/episodes/s01e01-professional-developer-what/index.html"
 
-reject_grep 'og:image" content=""' "public/blog/index.html"
-reject_grep 'twitter:image content=""' "public/blog/index.html"
+reject_grep 'og:image" content=""' "$out/blog/index.html"
+reject_grep 'twitter:image" content=""' "$out/blog/index.html"
 
-if find public \( -name '*.mp3' -o -name 'transcript.*' -o -name 'background.png' \) | grep -q .; then
-  echo "bronbestanden (mp3, transcript, background) staan in public/" >&2
+if find "$out" \( -name '*.mp3' -o -name 'transcript.*' -o -name 'background.png' -o -name 'thumbnail-3000.*' -o -name 'instagram*' \) | grep -q .; then
+  echo "bronbestanden (mp3, transcript, background, instagram) staan in $out/" >&2
   exit 1
 fi
-if grep -rq 'favicon\.svg' public/index.html; then
+if grep -rq 'favicon\.svg' "$out/index.html"; then
   echo "favicon.svg hoort niet meer gelinkt te worden" >&2
   exit 1
 fi

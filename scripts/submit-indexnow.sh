@@ -11,7 +11,7 @@
 #      Changes to layouts/, assets/css/, etc. are intentionally ignored - a
 #      CSS tweak shouldn't trigger a reindex of every page on the site.
 #   2. Maps each changed content file to its real rendered URL by checking
-#      the `public/` directory Hugo already built in this workflow run
+#      the `target/roq/` directory Roq already generated in this workflow run
 #      (rather than guessing slug conventions by hand). A content file that
 #      didn't produce output (draft, future-dated, etc.) is skipped.
 #   3. Filters out URLs already submitted in the last DEBOUNCE_SECONDS,
@@ -38,6 +38,7 @@ KEY="e84f00293ef64def8fe98ebc539f3ae7"
 HOST="jcast.dev"
 BASE_URL="https://${HOST}"
 SITEMAP_URL="${BASE_URL}/sitemap.xml"
+OUTPUT_DIR="${OUTPUT_DIR:-target/roq}"
 
 AFTER_SHA="${AFTER_SHA:-HEAD}"
 INDEXNOW_FULL="${INDEXNOW_FULL:-false}"
@@ -130,8 +131,8 @@ fi
 log "Changed content files (${BEFORE_SHA:0:7}..${AFTER_SHA:0:7}):"
 printf '%s\n' "$CHANGED_FILES" | sed 's/^/  - /'
 
-# Map each changed content file to its rendered URL by checking what Hugo
-# actually produced in public/ during this run - avoids hand-rolling Hugo's
+# Map each changed content file to its rendered URL by checking what Roq
+# actually generated in target/roq/ during this run - avoids hand-rolling the
 # slug/permalink logic and naturally skips files that didn't render (drafts,
 # future-dated posts, deleted content, etc.).
 CANDIDATE_URLS=""
@@ -147,8 +148,11 @@ while IFS= read -r file; do
       [ "$url_path" = "content" ] && url_path=""
       url_path="${url_path#content/}"
       ;;
-    *.md)
-      slug="${base%.md}"
+    index.html)
+      url_path=""
+      ;;
+    *.md|*.html)
+      slug="${base%.*}"
       url_path="${dir#content/}"
       [ "$url_path" = "content" ] && url_path=""
       if [ -n "$url_path" ]; then
@@ -164,8 +168,10 @@ while IFS= read -r file; do
       ;;
   esac
 
-  public_index="public/${url_path}/index.html"
-  [ -z "$url_path" ] && public_index="public/index.html"
+  # Roq lowercases episode addresses (s02e02-...-Frankrijk -> ...-frankrijk).
+  url_path="$(printf '%s' "$url_path" | tr '[:upper:]' '[:lower:]')"
+  public_index="${OUTPUT_DIR}/${url_path}/index.html"
+  [ -z "$url_path" ] && public_index="${OUTPUT_DIR}/index.html"
 
   if [ -f "$public_index" ]; then
     CANDIDATE_URLS="${CANDIDATE_URLS}${BASE_URL}/${url_path:+${url_path}/}

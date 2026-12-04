@@ -1,4 +1,5 @@
 ---
+slug: "2026-01-11-ontstaan-van-jcast-dev"
 title: "Hoe we jcast.dev bouwden met Hugo, Terraform en AWS"
 date: 2026-01-11
 authors:

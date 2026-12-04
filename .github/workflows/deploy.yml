@@ -1,4 +1,4 @@
-name: Deploy Hugo Site to S3
+name: Deploy Roq Site to S3
 
 on:
   push:
@@ -15,15 +15,10 @@ permissions:
 
 jobs:
   deploy:
-    name: Build and Deploy Hugo Site
+    name: Build and Deploy Roq Site
     runs-on: ubuntu-latest
 
     steps:
-      - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: "26"
-
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -32,22 +27,26 @@ jobs:
           # changed. A shallow clone (the default) won't have that commit object.
           fetch-depth: 0
 
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
       # The same front matter check as check.yml, so a page that breaks it never
       # replaces the live site, also when it reached trunk without a pull request.
+      # JBang runs on the Java 25 set up above.
       - name: Set up JBang
         uses: jbangdev/setup-jbang@2b1b465a7b75f4222b81426f23a01e013aa7b95c # v0.1.1
 
       - name: Check the front matter
         run: jbang scripts/validate/Frontmatter.java
 
-      - name: Set up Hugo
-        uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3.3.0
-        with:
-          hugo-version: "0.171.0"
-          extended: true
-
-      - name: Build site with Hugo
-        run: hugo --minify
+      - name: Test and generate site with Roq
+        # The tests generate the whole site once (any template error fails here);
+        # the run step then writes the static site to target/roq/.
+        run: ./mvnw -B verify quarkus:run -Dquarkus.roq.generator.batch=true
 
       - name: Export legacy image paths
         run: sh scripts/export-legacy-images.sh
@@ -63,7 +62,7 @@ jobs:
           aws-region: eu-west-1
 
       - name: Sync to S3
-        run: aws s3 sync public/ s3://${{ secrets.S3_BUCKET_NAME }}/ --delete
+        run: aws s3 sync target/roq/ s3://${{ secrets.S3_BUCKET_NAME }}/ --delete
 
       - name: Wait for deploy to propagate
         run: sleep 30

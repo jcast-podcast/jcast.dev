@@ -28,9 +28,9 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * Checks the front matter of every episode and blog article, and the data files they point at, before Hugo builds the
- * site. Hugo silently renders a page with a typo in a key, a guest id without a profile or a topic without a
- * description, so these mistakes only show on the live site; this script turns them into a failed check.
+ * Checks the front matter of every episode and blog article, and the data files they point at, before Roq builds the
+ * site. The site renders a page with a typo in a key, a guest id without a profile or a topic without a description
+ * without complaint, so these mistakes only show on the live site; this script turns them into a failed check.
  *
  * <p>The rules are the site's own, and the episode rules follow what JCast Studio writes (UC-004 of the studio). The
  * reference lists are read from the repository, never kept here: the topics from {@code data/topics.yaml}, the people
@@ -56,7 +56,7 @@ public class Frontmatter {
             "section", "guests", "hosts", "topics");
 
     /** Every key a blog article may carry. */
-    static final Set<String> BLOG_KEYS = Set.of("title", "date", "description", "summary", "authors", "image",
+    static final Set<String> BLOG_KEYS = Set.of("slug", "title", "date", "description", "summary", "authors", "image",
             "image_alt", "social_image", "topics", "draft");
 
     private final Path root;
@@ -94,15 +94,32 @@ public class Frontmatter {
             report.error("data/topics.yaml", "the topic list is missing");
             return Map.of();
         }
-        Map<String, Object> list = yamlMap(file);
-        list.forEach((key, description) -> {
+        // A list of '- id, name, description': the id is the page address, the name what the front matter lists.
+        Map<String, Object> list = new LinkedHashMap<>();
+        for (Map<String, Object> topic : yamlList(file)) {
+            Object id = topic.get("id");
+            Object name = topic.get("name");
+            if (blank(id)) {
+                report.error("data/topics.yaml", "topic " + topic + " has no id");
+                continue;
+            }
+            String key = id.toString();
             if (!CLEAN_SLUG.matcher(key).matches()) {
                 report.error("data/topics.yaml", "topic '" + key + "' is not a slug (lower case, digits, hyphens)");
             }
-            if (description == null || description.toString().isBlank()) {
+            if (list.put(key, topic.get("description")) != null) {
+                report.error("data/topics.yaml", "topic '" + key + "' is listed twice");
+            }
+            if (blank(name)) {
+                report.error("data/topics.yaml", "topic '" + key + "' has no name");
+            } else if (!slug(name.toString()).equals(key)) {
+                report.error("data/topics.yaml", "topic '" + key + "' is named '" + name + "', whose address is '"
+                        + slug(name.toString()) + "'");
+            }
+            if (blank(topic.get("description"))) {
                 report.error("data/topics.yaml", "topic '" + key + "' has no description for its page");
             }
-        });
+        }
         return list;
     }
 
@@ -123,7 +140,7 @@ public class Frontmatter {
             if (blank(image)) {
                 report.error(where, "no image");
             } else if (!siteFileExists(image.toString())) {
-                report.error(where, "image " + image + " is in neither assets/ nor static/");
+                report.error(where, "image " + image + " is not in public/");
             }
             if (person.get("socials") instanceof Map<?, ?> socials) {
                 socials.forEach((network, url) -> {
@@ -275,6 +292,13 @@ public class Frontmatter {
                 report.error(where, "folder date " + dated.group(1) + " is not the date " + date);
             }
             checkFolderName(where, folder);
+            // The article's address is /blog/<slug>/: a slug other than the folder name moves the page.
+            Object slug = fm.get("slug");
+            if (blank(slug)) {
+                report.error(where, "no slug; it must be the folder name, " + folder);
+            } else if (!folder.equals(slug.toString())) {
+                report.error(where, "slug " + slug + " is not the folder name " + folder);
+            }
             checkTopics(where, fm);
             if (fm.get("authors") instanceof List<?> authors && !authors.isEmpty()) {
                 for (Object author : authors) {
@@ -396,10 +420,10 @@ public class Frontmatter {
 
     private boolean siteFileExists(String path) {
         String relative = path.replaceFirst("^/", "");
-        return Files.exists(root.resolve("assets").resolve(relative)) || Files.exists(root.resolve("static").resolve(relative));
+        return Files.exists(root.resolve("public").resolve(relative));
     }
 
-    /** The topic slug as Hugo makes it for the URL: lower case, accents dropped, other characters as hyphens. */
+    /** The topic slug as the site makes it for the URL: lower case, accents dropped, other characters as hyphens. */
     static String slug(String text) {
         String plain = Normalizer.normalize(text, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
         return plain.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("^-|-$", "");
@@ -441,6 +465,28 @@ public class Frontmatter {
             report.error(relative(file), "is not valid YAML: " + e.getMessage().lines().findFirst().orElse(""));
             return Map.of();
         }
+    }
+
+    private List<Map<String, Object>> yamlList(Path file) throws IOException {
+        List<Map<String, Object>> entries = new ArrayList<>();
+        try {
+            if (!(yaml().load(Files.readString(file)) instanceof List<?> parsed)) {
+                report.error(relative(file), "is not a list");
+                return entries;
+            }
+            for (Object item : parsed) {
+                if (item instanceof Map<?, ?> raw) {
+                    Map<String, Object> map = new LinkedHashMap<>();
+                    raw.forEach((key, value) -> map.put(String.valueOf(key), value));
+                    entries.add(map);
+                } else {
+                    report.error(relative(file), "entry " + item + " is not a set of keys");
+                }
+            }
+        } catch (RuntimeException e) {
+            report.error(relative(file), "is not valid YAML: " + e.getMessage().lines().findFirst().orElse(""));
+        }
+        return entries;
     }
 
     private static Yaml yaml() {

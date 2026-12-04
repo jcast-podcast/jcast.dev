@@ -1,12 +1,39 @@
-agile: "Sprints, retro's en de eeuwige vraag: werkt Scrum nu echt, of doen we gewoon alsof?"
-ai: "Van copiloten tot chatbots: hoe AI ons werk als developer verandert (en soms in de weg zit)."
-architectuur: "Clean, hexagonaal of gewoon 'het werkt': hoe we software bouwen die overeind blijft."
-clean-code: "Leesbare code, minder spaghetti, en de eeuwige discussies die daarbij horen."
-community: "Het reilen en zeilen rond JCast: events, meetups en de mensen die het mogelijk maken."
-design: "Van UI tot merch: hoe wij, vaak voor het eerst, iets proberen te ontwerpen."
-developer-life: "Het leven als developer buiten de code: routines, koffie en alles ertussen."
-java: "Onze eerste liefde: taalfeatures, ecosystemen en waarom Java nog steeds leeft."
-podcasting: "Achter de schermen van JCast: opnames, montage en lessen die we onderweg leren."
-soft-skills: "Communicatie, feedback en samenwerken: de skills die geen enkele taal je leert."
-software-engineering: "Praktijken, patronen en meningen over hoe we software écht bouwen."
-tooling: "De tools, IDE's en workflows die ons net dat beetje sneller maken."
+# Eén entry per onderwerp. `id` is de URL (/topics/<id>/), `name` is de naam zoals
+# hij in de front matter van afleveringen en blogposts staat (`topics:`).
+
+- id: agile
+  name: "Agile"
+  description: "Sprints, retro's en de eeuwige vraag: werkt Scrum nu echt, of doen we gewoon alsof?"
+- id: ai
+  name: "AI"
+  description: "Van copiloten tot chatbots: hoe AI ons werk als developer verandert (en soms in de weg zit)."
+- id: architectuur
+  name: "Architectuur"
+  description: "Clean, hexagonaal of gewoon 'het werkt': hoe we software bouwen die overeind blijft."
+- id: clean-code
+  name: "Clean Code"
+  description: "Leesbare code, minder spaghetti, en de eeuwige discussies die daarbij horen."
+- id: community
+  name: "Community"
+  description: "Het reilen en zeilen rond JCast: events, meetups en de mensen die het mogelijk maken."
+- id: design
+  name: "Design"
+  description: "Van UI tot merch: hoe wij, vaak voor het eerst, iets proberen te ontwerpen."
+- id: developer-life
+  name: "Developer Life"
+  description: "Het leven als developer buiten de code: routines, koffie en alles ertussen."
+- id: java
+  name: "Java"
+  description: "Onze eerste liefde: taalfeatures, ecosystemen en waarom Java nog steeds leeft."
+- id: podcasting
+  name: "Podcasting"
+  description: "Achter de schermen van JCast: opnames, montage en lessen die we onderweg leren."
+- id: soft-skills
+  name: "Soft Skills"
+  description: "Communicatie, feedback en samenwerken: de skills die geen enkele taal je leert."
+- id: software-engineering
+  name: "Software Engineering"
+  description: "Praktijken, patronen en meningen over hoe we software écht bouwen."
+- id: tooling
+  name: "Tooling"
+  description: "De tools, IDE's en workflows die ons net dat beetje sneller maken."

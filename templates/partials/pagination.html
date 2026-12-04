@@ -1,0 +1,16 @@
+{! Previous/next navigation for a paginated list. Param: paginator !}
+{#if paginator.total > 1}
+<nav class="pagination" aria-label="Paginering">
+    {#if paginator.previous}
+    <a class="pagination-btn" href="{=paginator.previous}" aria-label="Vorige pagina">← Vorige</a>
+    {#else}
+    <span class="pagination-btn pagination-btn--disabled">← Vorige</span>
+    {/if}
+    <span class="pagination-info">{=paginator.currentIndex} / {=paginator.total}</span>
+    {#if paginator.next}
+    <a class="pagination-btn" href="{=paginator.next}" aria-label="Volgende pagina">Volgende →</a>
+    {#else}
+    <span class="pagination-btn pagination-btn--disabled">Volgende →</span>
+    {/if}
+</nav>
+{/if}

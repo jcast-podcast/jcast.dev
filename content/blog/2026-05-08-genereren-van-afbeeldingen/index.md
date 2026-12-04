@@ -1,4 +1,5 @@
 ---
+slug: "2026-05-08-genereren-van-afbeeldingen"
 title: "Avatars en Thumbnails genereren met AI"
 date: 2026-05-08
 authors:
