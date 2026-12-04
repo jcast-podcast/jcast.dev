@@ -12,7 +12,7 @@
 #   3. Rebases the branch onto trunk and runs the front matter check. Any
 #      failure leaves trunk and the branch on the remote as they were.
 #   4. Pushes the result to trunk (a fast-forward, never a merge commit), tags
-#      the release released/<branch> and deletes the branch.
+#      the release released/<branch> and deletes the branch, in one atomic push.
 #
 # Run it from the root of a clone with the full history, with a remote that
 # holds trunk and the episode branch.
@@ -111,11 +111,16 @@ if ! $FRONTMATTER_CHECK; then
   exit 1
 fi
 
-git push "$REMOTE" HEAD:trunk || exit 1
-# Annotated: its date is the release, which the guard above reads.
+# Annotated: its date is the release, which the 12-hour check above reads.
 git tag -a -m "Released $BRANCH_NAME" "released/$BRANCH_NAME" || exit 1
-git push "$REMOTE" "released/$BRANCH_NAME" || exit 1
-git push "$REMOTE" --delete "$BRANCH_NAME" || exit 1
+# One atomic push: trunk moves, the tag appears and the branch goes, or none of
+# them happens. A half release (trunk moved, branch still there) would make
+# the next run release the same episode again or report it missing.
+if ! git push --atomic "$REMOTE" HEAD:trunk "refs/tags/released/$BRANCH_NAME" ":refs/heads/$BRANCH_NAME"; then
+  git tag -d "released/$BRANCH_NAME" >/dev/null
+  echo "::error::$BRANCH_NAME could not be pushed; trunk and the branch are unchanged"
+  exit 1
+fi
 
 echo "released=true" >> "$OUTPUT"
 echo "Released $BRANCH_NAME onto trunk and deleted the branch"

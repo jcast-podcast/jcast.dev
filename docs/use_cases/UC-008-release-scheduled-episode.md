@@ -20,7 +20,7 @@
 3. System replays the prepared episode on top of the main line.
 4. System checks the front matter (UC-007 BR-006).
 5. System advances the main line to the prepared episode, marks the release with the tag `released/<branch>` and
-   removes the separate preparation.
+   removes the separate preparation, all three at once: if one of them fails, none of them happens.
 6. System publishes the site (UC-007).
 
 ## Alternative Flows
@@ -84,7 +84,7 @@ Episodes are released on the first Monday of the month, from 08:00 Brussels time
 
 ### BR-002: Prepared Episode Name
 
-A prepared episode is recognised by its season and episode code (`sXXeXX`).
+A prepared episode is recognised by its season and episode code (`sXXeXX`): it is prepared on a branch named `feat/sXXeXX` or `feature/sXXeXX`, nothing more.
 
 ### BR-003: One Release At A Time
 
