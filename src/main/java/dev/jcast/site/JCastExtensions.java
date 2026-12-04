@@ -18,6 +18,9 @@ import java.util.List;
 @TemplateExtension
 public final class JCastExtensions {
 
+    /** How long the summary on an article or episode card is, in characters. */
+    static final int CARD_SUMMARY_CHARS = 250;
+
     private JCastExtensions() {
     }
 
@@ -98,7 +101,10 @@ public final class JCastExtensions {
         return heading != null && !heading.isBlank() ? heading : page.title();
     }
 
-    /** Meta description: topic description, else page description, else an article summary, else the site's. */
+    /**
+     * Meta description: topic description, else page description, else for an article the summary its card shows
+     * (UC-003 BR-004), else the site's.
+     */
     static String metaDescription(Page page) {
         if (Content.isTopic(page)) {
             String d = page.data().getString("description");
@@ -110,9 +116,8 @@ public final class JCastExtensions {
         if (description != null && !description.isBlank() && !Content.isTopic(page)) {
             return description;
         }
-        String summary = page.data().getString("summary");
-        if (Content.isBlogPost(page) && summary != null && !summary.isBlank()) {
-            return Content.plain(summary);
+        if (Content.isBlogPost(page)) {
+            return summary(page, CARD_SUMMARY_CHARS);
         }
         return settings().description();
     }
