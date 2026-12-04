@@ -16,7 +16,7 @@
 ## Main Success Scenario
 
 1. Listener opens the blog.
-2. System lists the articles newest first, three per page, each with its publication date, title, image, summary, reading time and up to three topics.
+2. System lists the articles newest first, three per page, each with its publication date, title, image, summary, reading time and up to three topics. A summary longer than 250 characters is cut at a word boundary and marked with "...".
 3. Listener selects an article.
 4. System shows the title, publication date, up to three topics and the article image.
 5. System shows each author with portrait, name, short bio and social profiles.
@@ -31,8 +31,8 @@
 **Trigger:** The article has no summary of its own (step 2)  
 **Flow:**
 
-1. System shows the start of the article text: its first 70 words, cut at 250 characters at a word boundary and
-   marked with "..." when cut.
+1. System shows the start of the article text: its first 70 words, cut at 250 characters at a word boundary, and
+   marked with "..." when either limit cuts it.
 2. Use case continues at step 3.
 
 ### A2: Author Known Only By Name
