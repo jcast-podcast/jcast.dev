@@ -5,6 +5,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 
+import java.util.Collections;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class ContentTest {
@@ -25,9 +29,28 @@ class ContentTest {
     }
 
     @Test
+    @Tag("UC-003")
+    @DisplayName("UC-003 A1: a text longer than the limit is cut at a word boundary and marked with \"...\"")
     void truncateCutsAtAWordAndMarksIt() {
         assertThat(Content.truncate("kort", 10)).isEqualTo("kort");
         assertThat(Content.truncate("een twee drie vier", 12)).isEqualTo("een twee...");
+        assertThat(Content.truncate("een twee drie", 8)).as("cut right after a word").isEqualTo("een twee...");
+        assertThat(Content.truncate("kort enzovoortsenzovoorts", 12)).as("the word boundary is early in the text")
+                .isEqualTo("kort...");
+        assertThat(Content.truncate("eenheelerglangwoord", 8)).as("only one word").isEqualTo("eenheele...");
+    }
+
+    @Test
+    @Tag("UC-003")
+    @DisplayName("UC-003 A1: the automatic summary is the first 70 words, marked with \"...\" when there are more")
+    void firstWordsMarksTheCut() {
+        String seventy = String.join(" ", Collections.nCopies(70, "w"));
+        assertThat(Content.firstWords(seventy, 70)).isEqualTo(seventy);
+        assertThat(Content.firstWords(seventy + " x", 70)).as("71 short words fit in 250 characters")
+                .isEqualTo(seventy + "...").hasSizeLessThan(250);
+        assertThat(Content.firstWords("", 70)).isEmpty();
+        assertThat(Content.truncate(Content.firstWords(seventy + " x", 70), 250)).as("one mark, not two")
+                .isEqualTo(seventy + "...");
     }
 
     @Test
