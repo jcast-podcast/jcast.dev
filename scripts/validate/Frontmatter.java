@@ -1,0 +1,503 @@
+///usr/bin/env jbang "$0" "$@" ; exit $?
+//DEPS org.yaml:snakeyaml:2.5
+//JAVA 25+
+
+import org.yaml.snakeyaml.LoaderOptions;
+import org.yaml.snakeyaml.Yaml;
+import org.yaml.snakeyaml.constructor.SafeConstructor;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.text.Normalizer;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+/**
+ * Checks the front matter of every episode and blog article, and the data files they point at, before Hugo builds the
+ * site. Hugo silently renders a page with a typo in a key, a guest id without a profile or a topic without a
+ * description, so these mistakes only show on the live site; this script turns them into a failed check.
+ *
+ * <p>The rules are the site's own, and the episode rules follow what JCast Studio writes (UC-004 of the studio). The
+ * reference lists are read from the repository, never kept here: the topics from {@code data/topics.yaml}, the people
+ * from {@code data/people/}, the season hosts from {@code data/podcast.yml}.
+ *
+ * <p>Errors break a page or a link and fail the run. Warnings are legacy differences that are fixed when the page is
+ * touched; they never fail the run, so an old page cannot block a new episode.
+ *
+ * <p>Usage, from the root of the repository: {@code jbang scripts/validate/Frontmatter.java}
+ */
+public class Frontmatter {
+
+    static final ZoneId BRUSSELS = ZoneId.of("Europe/Brussels");
+    static final Pattern CLEAN_SLUG = Pattern.compile("[a-z0-9]+(?:-[a-z0-9]+)*");
+    static final Pattern EPISODE_FOLDER = Pattern.compile("s(\\d{2})e(\\d{2})-.+");
+    static final Pattern BLOG_FOLDER = Pattern.compile("(\\d{4}-\\d{2}-\\d{2})-.+");
+    static final Pattern FRONT_MATTER = Pattern.compile("\\A---\\R(.*?)\\R---\\R", Pattern.DOTALL);
+    static final int MAX_TOPICS = 3;
+
+    /** Every key an episode page may carry: the keys the layouts read and the ones the studio writes. */
+    static final Set<String> EPISODE_KEYS = Set.of("title", "date", "description", "season", "episode", "special",
+            "special_number", "special_label", "thumbnail", "thumbnail_alt", "social_image", "player", "transistor_id",
+            "section", "guests", "hosts", "topics");
+
+    /** Every key a blog article may carry. */
+    static final Set<String> BLOG_KEYS = Set.of("title", "date", "description", "summary", "authors", "image",
+            "image_alt", "social_image", "topics", "draft");
+
+    private final Path root;
+    private final Report report = new Report();
+    private Map<String, Object> topics = Map.of();
+    private Set<String> people = Set.of();
+    private final Map<String, Integer> topicUse = new TreeMap<>();
+
+    Frontmatter(Path root) {
+        this.root = root;
+    }
+
+    public static void main(String[] args) throws IOException {
+        Frontmatter check = new Frontmatter(Path.of(args.length > 0 ? args[0] : "."));
+        check.run();
+        System.exit(check.report.print());
+    }
+
+    void run() throws IOException {
+        topics = checkTopicList();
+        people = checkPeople();
+        checkSeasonHosts();
+        checkEpisodes();
+        checkBlog();
+        topics.keySet().stream()
+                .filter(topic -> !topicUse.containsKey(topic))
+                .forEach(topic -> report.warning("data/topics.yaml", "topic '" + topic + "' is used by no page"));
+    }
+
+    // ------------------------------------------------------------------------------------------- data files
+
+    private Map<String, Object> checkTopicList() throws IOException {
+        Path file = root.resolve("data/topics.yaml");
+        if (!Files.exists(file)) {
+            report.error("data/topics.yaml", "the topic list is missing");
+            return Map.of();
+        }
+        Map<String, Object> list = yamlMap(file);
+        list.forEach((key, description) -> {
+            if (!CLEAN_SLUG.matcher(key).matches()) {
+                report.error("data/topics.yaml", "topic '" + key + "' is not a slug (lower case, digits, hyphens)");
+            }
+            if (description == null || description.toString().isBlank()) {
+                report.error("data/topics.yaml", "topic '" + key + "' has no description for its page");
+            }
+        });
+        return list;
+    }
+
+    private Set<String> checkPeople() throws IOException {
+        Set<String> ids = new HashSet<>();
+        Path folder = root.resolve("data/people");
+        for (Path file : list(folder, path -> path.toString().matches(".*\\.ya?ml"))) {
+            String id = file.getFileName().toString().replaceFirst("\\.ya?ml$", "");
+            String where = relative(file);
+            if (!ids.add(id)) {
+                report.error(where, "person '" + id + "' has both a .yml and a .yaml file");
+            }
+            Map<String, Object> person = yamlMap(file);
+            if (blank(person.get("name"))) {
+                report.error(where, "no name");
+            }
+            Object image = person.get("image");
+            if (blank(image)) {
+                report.error(where, "no image");
+            } else if (!siteFileExists(image.toString())) {
+                report.error(where, "image " + image + " is in neither assets/ nor static/");
+            }
+            if (person.get("socials") instanceof Map<?, ?> socials) {
+                socials.forEach((network, url) -> {
+                    if (url != null && !url.toString().startsWith("https://")) {
+                        report.warning(where, "socials." + network + " is not an https address: " + url);
+                    }
+                });
+            }
+        }
+        return ids;
+    }
+
+    private void checkSeasonHosts() throws IOException {
+        Path file = root.resolve("data/podcast.yml");
+        if (!Files.exists(file)) {
+            return;
+        }
+        if (yamlMap(file).get("seasons") instanceof List<?> seasons) {
+            for (Object season : seasons) {
+                if (season instanceof Map<?, ?> map && map.get("hosts") instanceof List<?> hosts) {
+                    hosts.forEach(host -> requirePerson("data/podcast.yml",
+                            "season " + map.get("number") + " host", host));
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------- episodes
+
+    private void checkEpisodes() throws IOException {
+        Map<String, String> numbered = new HashMap<>();
+        Map<String, String> specials = new HashMap<>();
+        for (Path page : bundles(root.resolve("content/episodes"))) {
+            String folder = page.getParent().getFileName().toString();
+            String where = relative(page);
+            Map<String, Object> fm = frontMatter(page, where);
+            if (fm == null) {
+                continue;
+            }
+            closedKeys(where, fm, EPISODE_KEYS);
+            requireText(where, fm, "title");
+            requireText(where, fm, "description");
+            LocalDate date = requireDate(where, fm);
+            if (!"episodes".equals(String.valueOf(fm.get("section")))) {
+                report.error(where, "section must be 'episodes', is " + fm.get("section"));
+            }
+            Integer season = positive(where, fm, "season", true);
+            checkNumbering(where, folder, fm, season, numbered, specials);
+            checkFolderName(where, folder);
+            checkTopics(where, fm);
+            checkGuests(where, fm);
+            if (fm.get("hosts") instanceof List<?> hosts) {
+                hosts.forEach(host -> requirePerson(where, "host", host));
+            } else if (fm.containsKey("hosts")) {
+                report.error(where, "hosts must be a list of people ids");
+            }
+            checkEpisodeImages(where, page.getParent(), fm);
+            checkPodcastHost(where, fm, date);
+        }
+    }
+
+    private void checkNumbering(String where, String folder, Map<String, Object> fm, Integer season,
+            Map<String, String> numbered, Map<String, String> specials) {
+        boolean special = Boolean.TRUE.equals(fm.get("special"));
+        if (fm.containsKey("special") && !(fm.get("special") instanceof Boolean)) {
+            report.error(where, "special must be true or false, is " + fm.get("special"));
+        }
+        if (special) {
+            if (fm.containsKey("episode")) {
+                report.error(where, "a special has no episode number");
+            }
+            Integer number = positive(where, fm, "special_number", true);
+            if (number != null) {
+                unique(specials, "special " + number, where);
+            }
+            return;
+        }
+        Integer episode = positive(where, fm, "episode", true);
+        if (fm.containsKey("special_number")) {
+            report.error(where, "special_number is only for a special");
+        }
+        if (season == null || episode == null) {
+            return;
+        }
+        unique(numbered, "season " + season + " episode " + episode, where);
+        String prefix = "s%02de%02d-".formatted(season, episode);
+        if (!folder.startsWith(prefix)) {
+            report.error(where, "folder must start with " + prefix + " for season " + season + " episode " + episode);
+        }
+    }
+
+    private void checkEpisodeImages(String where, Path bundle, Map<String, Object> fm) {
+        requireText(where, fm, "thumbnail");
+        if (!Files.exists(bundle.resolve("thumbnail.webp"))) {
+            report.error(where, "the bundle has no thumbnail.webp");
+        }
+        bundleFile(where, bundle, fm, "social_image");
+    }
+
+    private void checkPodcastHost(String where, Map<String, Object> fm, LocalDate date) {
+        Object player = fm.get("player");
+        if (!blank(player) && !player.toString().startsWith("https://")) {
+            report.error(where, "player is not an https address: " + player);
+        }
+        if (blank(player) && date != null && !date.isAfter(LocalDate.now(BRUSSELS))) {
+            report.warning(where, "broadcast on " + date + " but no player");
+        }
+        Object reference = fm.get("transistor_id");
+        if (!blank(reference) && !reference.toString().matches("\\d+")) {
+            report.warning(where, "transistor_id is not a podcast host episode id: " + reference);
+        }
+    }
+
+    private void checkGuests(String where, Map<String, Object> fm) {
+        Object guests = fm.get("guests");
+        if (guests == null) {
+            return;
+        }
+        if (!(guests instanceof List<?> list)) {
+            report.error(where, "guests must be a list of '- id: <person>'");
+            return;
+        }
+        for (Object guest : list) {
+            if (guest instanceof Map<?, ?> map && map.get("id") != null) {
+                requirePerson(where, "guest", map.get("id"));
+            } else {
+                report.error(where, "guest " + guest + " is not '- id: <person>'");
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------- blog
+
+    private void checkBlog() throws IOException {
+        for (Path page : bundles(root.resolve("content/blog"))) {
+            String folder = page.getParent().getFileName().toString();
+            String where = relative(page);
+            Map<String, Object> fm = frontMatter(page, where);
+            if (fm == null) {
+                continue;
+            }
+            closedKeys(where, fm, BLOG_KEYS);
+            requireText(where, fm, "title");
+            LocalDate date = requireDate(where, fm);
+            Matcher dated = BLOG_FOLDER.matcher(folder);
+            if (!dated.matches()) {
+                report.error(where, "folder must start with the date, yyyy-mm-dd-");
+            } else if (date != null && !dated.group(1).equals(date.toString())) {
+                report.error(where, "folder date " + dated.group(1) + " is not the date " + date);
+            }
+            checkFolderName(where, folder);
+            checkTopics(where, fm);
+            if (fm.get("authors") instanceof List<?> authors && !authors.isEmpty()) {
+                for (Object author : authors) {
+                    Object id = author instanceof Map<?, ?> map ? map.get("id") : author;
+                    requirePerson(where, "author", id);
+                }
+            } else {
+                report.error(where, "authors must list at least one '- id: <person>'");
+            }
+            requireText(where, fm, "image");
+            bundleFile(where, page.getParent(), fm, "image");
+            bundleFile(where, page.getParent(), fm, "social_image");
+            if (fm.containsKey("draft") && !(fm.get("draft") instanceof Boolean)) {
+                report.error(where, "draft must be true or false, is " + fm.get("draft"));
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------- shared rules
+
+    private void checkTopics(String where, Map<String, Object> fm) {
+        if (!(fm.get("topics") instanceof List<?> list) || list.isEmpty()) {
+            report.error(where, "topics must list one to " + MAX_TOPICS + " topics of data/topics.yaml");
+            return;
+        }
+        if (list.size() > MAX_TOPICS) {
+            report.error(where, list.size() + " topics, at most " + MAX_TOPICS);
+        }
+        Set<String> seen = new HashSet<>();
+        for (Object topic : list) {
+            String slug = slug(String.valueOf(topic));
+            if (!seen.add(slug)) {
+                report.error(where, "topic '" + topic + "' is listed twice");
+            }
+            if (!topics.containsKey(slug)) {
+                report.error(where, "topic '" + topic + "' is not in data/topics.yaml (as '" + slug + "')");
+            }
+            topicUse.merge(slug, 1, Integer::sum);
+        }
+    }
+
+    private void checkFolderName(String where, String folder) {
+        if (!CLEAN_SLUG.matcher(folder).matches()) {
+            report.warning(where, "folder name '" + folder + "' is not lower case letters, digits and hyphens");
+        }
+    }
+
+    private void closedKeys(String where, Map<String, Object> fm, Set<String> allowed) {
+        fm.keySet().stream()
+                .filter(key -> !allowed.contains(key))
+                .sorted()
+                .forEach(key -> report.error(where, "unknown key '" + key + "' (a typo, or a key no layout reads)"));
+    }
+
+    private void requirePerson(String where, String role, Object id) {
+        if (blank(id)) {
+            report.error(where, role + " without an id");
+        } else if (!people.contains(id.toString())) {
+            report.error(where, role + " '" + id + "' has no data/people/" + id + ".yml");
+        }
+    }
+
+    private void requireText(String where, Map<String, Object> fm, String key) {
+        if (blank(fm.get(key))) {
+            report.error(where, "no " + key);
+        }
+    }
+
+    private LocalDate requireDate(String where, Map<String, Object> fm) {
+        Object value = fm.get("date");
+        if (value instanceof Date date) {
+            return date.toInstant().atZone(java.time.ZoneOffset.UTC).toLocalDate();
+        }
+        if (blank(value)) {
+            report.error(where, "no date");
+            return null;
+        }
+        try {
+            return LocalDate.parse(value.toString());
+        } catch (DateTimeParseException e) {
+            report.error(where, "date is not yyyy-mm-dd: " + value);
+            return null;
+        }
+    }
+
+    private Integer positive(String where, Map<String, Object> fm, String key, boolean required) {
+        Object value = fm.get(key);
+        if (value == null) {
+            if (required) {
+                report.error(where, "no " + key);
+            }
+            return null;
+        }
+        try {
+            int number = Integer.parseInt(value.toString());
+            if (number > 0) {
+                return number;
+            }
+        } catch (NumberFormatException e) {
+            // reported below
+        }
+        report.error(where, key + " must be a whole number above zero, is " + value);
+        return null;
+    }
+
+    private void bundleFile(String where, Path bundle, Map<String, Object> fm, String key) {
+        Object name = fm.get(key);
+        if (!blank(name) && !name.toString().startsWith("/") && !Files.exists(bundle.resolve(name.toString()))) {
+            report.error(where, key + " " + name + " is not in the bundle");
+        }
+    }
+
+    private void unique(Map<String, String> seen, String what, String where) {
+        String earlier = seen.putIfAbsent(what, where);
+        if (earlier != null) {
+            report.error(where, what + " is also " + earlier);
+        }
+    }
+
+    private boolean siteFileExists(String path) {
+        String relative = path.replaceFirst("^/", "");
+        return Files.exists(root.resolve("assets").resolve(relative)) || Files.exists(root.resolve("static").resolve(relative));
+    }
+
+    /** The topic slug as Hugo makes it for the URL: lower case, accents dropped, other characters as hyphens. */
+    static String slug(String text) {
+        String plain = Normalizer.normalize(text, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+        return plain.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("^-|-$", "");
+    }
+
+    // ------------------------------------------------------------------------------------------- files
+
+    private Map<String, Object> frontMatter(Path page, String where) throws IOException {
+        Matcher matcher = FRONT_MATTER.matcher(Files.readString(page));
+        if (!matcher.find()) {
+            report.error(where, "no front matter between --- lines");
+            return null;
+        }
+        try {
+            Object parsed = yaml().load(matcher.group(1));
+            if (parsed instanceof Map<?, ?> map) {
+                Map<String, Object> fm = new LinkedHashMap<>();
+                map.forEach((key, value) -> fm.put(String.valueOf(key), value));
+                return fm;
+            }
+            report.error(where, "front matter is not a set of keys");
+        } catch (RuntimeException e) {
+            report.error(where, "front matter is not valid YAML: " + e.getMessage().lines().findFirst().orElse(""));
+        }
+        return null;
+    }
+
+    private Map<String, Object> yamlMap(Path file) throws IOException {
+        try {
+            Object parsed = yaml().load(Files.readString(file));
+            Map<String, Object> map = new LinkedHashMap<>();
+            if (parsed instanceof Map<?, ?> raw) {
+                raw.forEach((key, value) -> map.put(String.valueOf(key), value));
+            } else {
+                report.error(relative(file), "is not a set of keys");
+            }
+            return map;
+        } catch (RuntimeException e) {
+            report.error(relative(file), "is not valid YAML: " + e.getMessage().lines().findFirst().orElse(""));
+            return Map.of();
+        }
+    }
+
+    private static Yaml yaml() {
+        return new Yaml(new SafeConstructor(new LoaderOptions()));
+    }
+
+    private static List<Path> bundles(Path section) throws IOException {
+        if (!Files.isDirectory(section)) {
+            return List.of();
+        }
+        try (Stream<Path> folders = Files.list(section)) {
+            return folders.filter(Files::isDirectory).map(folder -> folder.resolve("index.md"))
+                    .filter(Files::exists).sorted().toList();
+        }
+    }
+
+    private static List<Path> list(Path folder, java.util.function.Predicate<Path> filter) throws IOException {
+        if (!Files.isDirectory(folder)) {
+            return List.of();
+        }
+        try (Stream<Path> files = Files.list(folder)) {
+            return files.filter(filter).sorted().toList();
+        }
+    }
+
+    private String relative(Path path) {
+        return root.relativize(path).toString();
+    }
+
+    private static boolean blank(Object value) {
+        return value == null || value.toString().isBlank();
+    }
+
+    // ------------------------------------------------------------------------------------------- report
+
+    /** The problems found, printed per file; in GitHub Actions also as annotations on the file. */
+    static final class Report {
+
+        private final List<String[]> errors = new ArrayList<>();
+        private final List<String[]> warnings = new ArrayList<>();
+
+        void error(String file, String message) {
+            errors.add(new String[] {file, message});
+        }
+
+        void warning(String file, String message) {
+            warnings.add(new String[] {file, message});
+        }
+
+        int print() {
+            boolean actions = System.getenv("GITHUB_ACTIONS") != null;
+            warnings.forEach(w -> System.out.println(actions
+                    ? "::warning file=" + w[0] + "::" + w[1] : "warning: " + w[0] + ": " + w[1]));
+            errors.forEach(e -> System.out.println(actions
+                    ? "::error file=" + e[0] + "::" + e[1] : "error: " + e[0] + ": " + e[1]));
+            System.out.println(errors.size() + " error(s), " + warnings.size() + " warning(s)");
+            return errors.isEmpty() ? 0 : 1;
+        }
+    }
+}

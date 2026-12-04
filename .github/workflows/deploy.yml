@@ -32,6 +32,14 @@ jobs:
           # changed. A shallow clone (the default) won't have that commit object.
           fetch-depth: 0
 
+      # The same front matter check as check.yml, so a page that breaks it never
+      # replaces the live site, also when it reached trunk without a pull request.
+      - name: Set up JBang
+        uses: jbangdev/setup-jbang@2b1b465a7b75f4222b81426f23a01e013aa7b95c # v0.1.1
+
+      - name: Check the front matter
+        run: jbang scripts/validate/Frontmatter.java
+
       - name: Set up Hugo
         uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3.3.0
         with:

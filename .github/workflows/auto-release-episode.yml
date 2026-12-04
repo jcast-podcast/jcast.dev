@@ -46,14 +46,18 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Find and merge episode branch
+      - name: Set up JBang
+        if: steps.check-time.outputs.run_job == 'true'
+        uses: jbangdev/setup-jbang@2b1b465a7b75f4222b81426f23a01e013aa7b95c # v0.1.1
+
+      - name: Find, check and release episode branch
         id: merge
         if: steps.check-time.outputs.run_job == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-          git fetch --all
+          git fetch --all --tags
 
           # Accept feature/sXXeXX and feat/sXXeXX. S02E07 lived on feat/s02e07,
           # was never matched and the job stayed green without releasing.
@@ -63,7 +67,9 @@ jobs:
           if [ "$COUNT" -eq 0 ]; then
             # Two cron runs can pass the guard (summer: 06 and 07 UTC) or a late
             # run can follow an earlier one; the second must not fail.
-            if git log origin/trunk --since="12 hours ago" --grep='^Auto-release: Merge' --format=%h | grep -q .; then
+            # Each release leaves a tag released/<branch>; trunk has no merge commit to look for.
+            SINCE=$(( $(date +%s) - 43200 ))
+            if git for-each-ref --format='%(creatordate:unix)' 'refs/tags/released/' | awk -v since="$SINCE" '$1 >= since { found = 1 } END { exit !found }'; then
               echo "Already released in the last 12 hours - nothing to do"
               exit 0
             fi
@@ -79,16 +85,33 @@ jobs:
 
           BRANCH_NAME=${EPISODE_BRANCH#origin/}
           echo "Found episode branch: $BRANCH_NAME"
+          echo "before_sha=$(git rev-parse origin/trunk)" >> "$GITHUB_OUTPUT"
 
-          git checkout trunk
-          echo "before_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          git merge "$EPISODE_BRANCH" --no-ff -m "Auto-release: Merge $BRANCH_NAME"
-          git push origin trunk
+          # trunk requires a linear history: the branch is rebased onto trunk and
+          # trunk fast-forwards to it, never a merge commit. A branch that does not
+          # rebase cleanly stays open and nothing is released.
+          git checkout -q -B release "$EPISODE_BRANCH"
+          if ! git rebase origin/trunk; then
+            git rebase --abort
+            echo "::error::$BRANCH_NAME does not rebase cleanly onto trunk; not released"
+            exit 1
+          fi
 
+          # The branch reaches trunk without a pull request, so check what will
+          # land: a branch that fails stays open and nothing is released.
+          if ! jbang scripts/validate/Frontmatter.java; then
+            echo "::error::$BRANCH_NAME breaks the front matter check; not released"
+            exit 1
+          fi
+
+          git push origin HEAD:trunk
+          # Annotated: its date is the release, which the guard above reads.
+          git tag -a -m "Released $BRANCH_NAME" "released/$BRANCH_NAME"
+          git push origin "released/$BRANCH_NAME"
           git push origin --delete "$BRANCH_NAME"
 
           echo "released=true" >> "$GITHUB_OUTPUT"
-          echo "Successfully merged and deleted $BRANCH_NAME"
+          echo "Released $BRANCH_NAME onto trunk and deleted the branch"
 
       # Pushes made with GITHUB_TOKEN do not trigger other workflows, so the
       # trunk push above never started deploy.yml. Start it explicitly.

@@ -65,8 +65,9 @@ Welkom bij de codebase van **[jcast.dev](https://jcast.dev)**: de website van JC
 ├── static/                                  # favicons, logo's, js, verificatiebestanden
 │   └── js/                                  # cookie-consent, nav-toggle, back-to-top, topic-switcher, ...
 ├── scripts/                                 # export-legacy-images, verify-image-output, submit-indexnow
+│   └── validate/Frontmatter.java            # front matter check (JBang)
 ├── terraform/                               # S3, CloudFront, certificaat en DNS
-├── .github/workflows/                       # deploy, terraform, auto-release-episode
+├── .github/workflows/                       # check, deploy, terraform, auto-release-episode
 ├── archetypes/default.md
 ├── AGENTS.md                                # context voor AI-agents
 ├── hugo.toml
@@ -116,6 +117,20 @@ sh scripts/export-legacy-images.sh   # kopieert images naar hun oude paden
 sh scripts/verify-image-output.sh    # controleert dat de image output compleet is
 ```
 
+### Front matter controleren
+
+```bash
+jbang scripts/validate/Frontmatter.java
+```
+
+Controleert de front matter van elke aflevering en elk blogartikel, en de databestanden waarnaar ze verwijzen. Een
+**fout** breekt een pagina of een link en laat de check falen: een onbekende sleutel (een tikfout), een verplicht veld
+dat ontbreekt, een gast, host of auteur zonder bestand in `data/people/`, een onderwerp dat niet in
+`data/topics.yaml` staat of meer dan drie onderwerpen, een aflevering zonder `thumbnail.webp` in de bundle, twee
+afleveringen met hetzelfde nummer, een folder die niet bij het seizoen en nummer past, of een blogfolder waarvan de
+datum niet de `date` is. Een **waarschuwing** is een oud verschil dat je rechtzet wanneer je de pagina toch aanpast; die
+laat de check nooit falen.
+
 ---
 
 ## Deployment
@@ -124,9 +139,10 @@ Alles loopt via GitHub Actions. Handmatig deployen is niet meer nodig.
 
 | Workflow | Wanneer | Wat |
 |---|---|---|
-| `deploy.yml` | push naar `trunk` of handmatig | `hugo --minify`, image scripts, `aws s3 sync` naar S3, daarna IndexNow voor de gewijzigde content |
+| `check.yml` | pull request naar `trunk` | front matter check, `hugo --minify` en de image scripts |
+| `deploy.yml` | push naar `trunk` of handmatig | front matter check, `hugo --minify`, image scripts, `aws s3 sync` naar S3, daarna IndexNow voor de gewijzigde content |
 | `terraform.yml` | push naar `trunk` die `terraform/**` raakt | `terraform init`, `plan` en `apply` |
-| `auto-release-episode.yml` | elke eerste maandag van de maand om 08:00 (Europe/Brussels), of handmatig | merget de branch `feat/sXXeXX` (of `feature/sXXeXX`) in `trunk`, verwijdert die branch en start `deploy.yml` |
+| `auto-release-episode.yml` | elke eerste maandag van de maand om 08:00 (Europe/Brussels), of handmatig | rebaset de branch `feat/sXXeXX` (of `feature/sXXeXX`) op `trunk`, controleert de front matter, zet `trunk` erop (fast-forward, geen merge commit), verwijdert die branch en start `deploy.yml` |
 
 **Een aflevering plannen:** werk de aflevering uit op een branch `feat/s02e08` (formaat `sXXeXX`) en laat die openstaan. Op de eerste maandag van de maand gaat ze automatisch live. Bestaan er twee afleveringsbranches tegelijk, dan weigert de workflow te gokken en faalt ze bewust.
 
