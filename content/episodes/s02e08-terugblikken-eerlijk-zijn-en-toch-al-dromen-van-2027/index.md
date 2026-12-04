@@ -27,3 +27,19 @@ Het gesprek gaat ook over verantwoordelijkheid en kwaliteit. Code die door een A
 Oumaima deed dit jaar ook mee aan [Coderdojo for Girls](https://coderdojobelgium.be/nl/events/4girlz), waar 65 meisjes uit heel België kennismaakten met Arduino en Scratch. Ze vertelt hoe ze in het begin gefrustreerd was als iets niet begrepen werd, maar al snel besefte dat het aan haar uitleg lag en niet aan de kinderen. Die oefening in geduld en toegankelijk communiceren bleek ook waardevol voor Viktor, die dit jaar voor het eerst trainingen gaf over AI aan mensen die er nog nooit van gehoord hadden. Het aanpassen aan je publiek is een van zijn belangrijkste lessen van het jaar.
 
 Voor 2027 hebben de drie plannen voor meer coole gasten, waarvan er al een paar in de pipeline zitten, en hopen ze rustig maar gestaag verder te groeien. Er liggen ook open source releases in het verschiet, waaronder de huidige versie van Agent World, het creatieve project van Oumaima dat voorlopig enkel met lokale LLM werkt. Zin gekregen om zelf een jaar te reflecteren of gewoon mee te luisteren naar wat er volgend jaar allemaal komen gaat? Abonneer je en blijf op de hoogte.
+
+## Show notes
+
+- [Why Documentation Won't Write Itself, and AI Won't Save You door Christian Heitzmann](https://www.youtube.com/watch?v=A8TBUalnfdc)
+- [S02E01 met Frank Delporte](/episodes/s02e01-van-commodore-64-tot-java-champion-code-begrijpelijk-maken/)
+- [S02E20 met Kevin Dubois](/episodes/s02e20-quarkus-ai-en-waarom-java-nog-lang-niet-klaar-is/)
+- [CoderDojo Belgium](https://coderdojobelgium.be/nl/)
+- [CoderDojo 4Girlz](https://coderdojobelgium.be/nl/events/4girlz)
+- [JCast merch](/blog/2026-01-25-jcast-merch/)
+- [Mijn GitOps homelab op casteels.dev](https://casteels.dev/posts/202609-mijn-gitops-homelab/)
+- [BeJUG](https://bejug.github.io/)
+- [AI Unified Process door Simon Martinelli](https://unifiedprocess.ai/)
+- [Hugo](https://gohugo.io/)
+- [Quarkus](https://quarkus.io/)
+- [Archon](https://archon.diy)
+- [Model Context Protocol](https://modelcontextprotocol.io/)
