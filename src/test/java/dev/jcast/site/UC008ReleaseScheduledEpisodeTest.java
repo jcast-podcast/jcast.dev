@@ -393,4 +393,22 @@ class UC008ReleaseScheduledEpisodeTest {
         assertThat(result.exitCode()).as(result.out() + result.err()).isZero();
         assertThat(remote("tag", "-l", "released/*")).isNotEmpty();
     }
+
+    @Test
+    @DisplayName("Step 5, Post-F-1: trunk, the tag and the branch removal go together; when the remote refuses one, nothing changes")
+    void releaseIsAllOrNothing() throws Exception {
+        episodeBranch("feat/s01e02");
+        // The remote refuses release tags, as it would refuse a push it is not allowed to take.
+        Path hook = origin.resolve("hooks/pre-receive");
+        write(hook, "#!/bin/sh\nwhile read old new ref; do\n  case \"$ref\" in refs/tags/released/*) exit 1 ;; esac\ndone\n");
+        hook.toFile().setExecutable(true);
+        String before = refs();
+
+        ScriptRunner.Result result = release(WINTER_0800, "schedule", "true");
+
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("could not be pushed");
+        assertThat(githubOutput()).doesNotContain("released=true");
+        assertThat(refs()).as("trunk not moved, branch not removed, no tag").isEqualTo(before);
+    }
 }
