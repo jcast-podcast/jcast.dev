@@ -1,5 +1,12 @@
 package dev.jcast.site;
 
+import io.quarkiverse.roq.frontmatter.runtime.model.DocumentPage;
+import io.quarkiverse.roq.frontmatter.runtime.model.Page;
+import io.quarkiverse.roq.frontmatter.runtime.model.RoqCollection;
+import io.quarkiverse.roq.frontmatter.runtime.model.Site;
+import io.vertx.core.json.JsonArray;
+import io.vertx.core.json.JsonObject;
+
 import java.text.Normalizer;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -8,16 +15,9 @@ import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
-
-import io.quarkiverse.roq.frontmatter.runtime.model.DocumentPage;
-import io.quarkiverse.roq.frontmatter.runtime.model.Page;
-import io.quarkiverse.roq.frontmatter.runtime.model.RoqCollection;
-import io.quarkiverse.roq.frontmatter.runtime.model.Site;
-import io.vertx.core.json.JsonArray;
-import io.vertx.core.json.JsonObject;
 
 /**
  * Domain view on the Roq pages: what an episode, an article and a topic are, independent of any template. The
@@ -216,7 +216,7 @@ public final class Content {
 
     /** Guests with a profile; a reference without profile is left out. */
     public static List<People.Person> guests(Page page, People people) {
-        return guestIds(page).stream().map(people::get).filter(p -> p != null).toList();
+        return guestIds(page).stream().map(people::get).filter(Objects::nonNull).toList();
     }
 
     /** Authors by profile id, or for older articles by bare name. */
@@ -259,7 +259,7 @@ public final class Content {
         if (topics == null) {
             return List.of();
         }
-        return topics.stream().filter(t -> t != null).map(String::valueOf).toList();
+        return topics.stream().filter(Objects::nonNull).map(String::valueOf).toList();
     }
 
     public static List<String> cardTopics(Page page) {
@@ -301,17 +301,6 @@ public final class Content {
     }
 
     public record TopicEntry(DocumentPage page, int count) {
-    }
-
-    /** The description of the topic with this name, or null. */
-    public static String topicDescription(Site site, String topicId) {
-        RoqCollection topics = site.collections().get(TOPICS);
-        if (topics == null) {
-            return null;
-        }
-        return topics.stream().filter(t -> topicId.equals(t.data().getString("id")))
-                .map(t -> t.data().getString("description")).filter(d -> d != null && !d.isBlank())
-                .findFirst().orElse(null);
     }
 
     // ---------------------------------------------------------------- related content
@@ -382,10 +371,5 @@ public final class Content {
             }
         }
         return null;
-    }
-
-    static String string(Map<String, ?> map, String key) {
-        Object v = map.get(key);
-        return v == null ? null : String.valueOf(v);
     }
 }
