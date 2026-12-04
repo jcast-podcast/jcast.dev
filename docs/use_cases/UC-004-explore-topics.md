@@ -41,14 +41,6 @@
 1. System shows all items without page navigation.
 2. Use case ends.
 
-### A3: Topic Without Description
-
-**Trigger:** No description is defined for a topic (step 2)  
-**Flow:**
-
-1. System shows the topic without description.
-2. Use case continues at step 3.
-
 ## Postconditions
 
 ### Success Postconditions
@@ -72,3 +64,7 @@ A topic page shows three items per page, counting episodes and articles together
 ### BR-003: Topic Description For Search Engines
 
 The description of a topic is used as the description shown to search engines.
+
+### BR-004: Every Topic Has A Description
+
+Every topic in the topic list has a name and a description; a topic without one stops the publication (UC-007 BR-006).

@@ -21,10 +21,12 @@
 3. Crew Member delivers the change.
 4. System checks the front matter of every episode and article, and the topics and person profiles it refers to.
 5. System builds the whole site and checks that every page renders and keeps its address.
-6. System checks that every expected image was produced, in every width.
-7. System checks that every link, image, script and player on the built pages points at a file of the build.
+6. System checks that every expected image was produced, in every width, at its legacy address too (BR-002), and that
+   sample pages point at the right social media image.
+7. System checks that every link, image, script and player on the built pages, and every address in the sitemap and
+   the feeds, points at a file of the build.
 8. System replaces the live site with the new build.
-9. System tells the Search Engine which pages changed.
+9. System tells the Search Engine which pages changed, and which pages are new since the live sitemap.
 
 ## Alternative Flows
 
@@ -82,7 +84,17 @@
 **Flow:**
 
 1. System waits until the running publication has finished.
-2. Use case continues at step 4.
+2. When an even newer publication arrives while this one waits, System drops this one; the newer one builds the
+   newest main line, which holds this change too.
+3. Use case continues at step 4 for the publication that waited last.
+
+### A8: Notify Every Page
+
+**Trigger:** A Crew Member asks to notify every page, for example after moving the site (step 9)  
+**Flow:**
+
+1. System tells the Search Engine every address of the live sitemap, without looking at changes or at BR-003.
+2. Use case ends.
 
 ## Postconditions
 
@@ -141,4 +153,13 @@ date; an overview or topic page is dated at the newest item it shows.
 
 ### BR-010: One Publication At A Time
 
-Publications run one after the other, never at the same time, and none is cancelled by a later one.
+Publications run one after the other, never at the same time. A running publication is never cancelled; of the
+publications waiting, only the newest is kept, as it builds the newest main line.
+
+### BR-011: Further Front Matter Rules
+
+Besides BR-004 to BR-006: a special may carry a special number, unique among the specials, and only a special may; an
+episode bundle holds its `thumbnail.webp`; the player is an `https` address, and an episode broadcast without a player
+is a warning. The topic list gives every topic an id that is its address (UC-004 BR-001), a name and a description,
+each id once. A person profile has a name and an image that exists; a social profile that is not an `https` address is
+a warning.
