@@ -54,6 +54,11 @@ jobs:
       - name: Verify image output
         run: sh scripts/verify-image-output.sh
 
+      # Every link, image, script and player the templates emit must point at a
+      # file in target/roq/. A link typed in an article is only a warning.
+      - name: Check the links in the built site
+        run: jbang scripts/validate/BuiltSite.java
+
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6
         with:

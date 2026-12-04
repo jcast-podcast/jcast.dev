@@ -51,7 +51,7 @@ Welkom bij de codebase van **[jcast.dev](https://jcast.dev)**: de website van JC
 ├── public/                                  # favicons, logo's, avatars, js, verificatiebestanden
 ├── config/application.properties            # Roq-configuratie: collecties, links, genegeerde bestanden
 ├── scripts/                                 # export-legacy-images, verify-image-output, submit-indexnow
-│   └── validate/Frontmatter.java            # front matter check (JBang)
+│   └── validate/                            # Frontmatter.java en BuiltSite.java (JBang)
 ├── terraform/                               # S3, CloudFront, certificaat en DNS
 ├── .github/workflows/                       # check, deploy, terraform, auto-release-episode
 └── pom.xml                                  # Maven (gebruik ./mvnw)
@@ -106,6 +106,17 @@ sh scripts/export-legacy-images.sh   # kopieert images naar hun oude paden
 sh scripts/verify-image-output.sh    # controleert dat de image output compleet is
 ```
 
+### Links controleren
+
+```bash
+jbang scripts/validate/BuiltSite.java
+```
+
+Controleert na de build of elke interne link, afbeelding, script en speler in `target/roq/` naar een bestand verwijst
+dat bestaat, ook in de sitemap en de RSS-feeds. Een kapotte link uit een template (navigatie, kaarten, paginering,
+thumbnails) is een **fout** en houdt de deploy tegen. Een link die je zelf in de tekst van een aflevering of artikel
+typte, is een **waarschuwing**. Externe links worden niet gecontroleerd.
+
 ### Front matter controleren
 
 ```bash
@@ -128,8 +139,8 @@ Alles loopt via GitHub Actions. Handmatig deployen is niet meer nodig.
 
 | Workflow | Wanneer | Wat |
 |---|---|---|
-| `check.yml` | pull request naar `trunk` | front matter check, `./mvnw verify` + Roq-generatie en de image scripts |
-| `deploy.yml` | push naar `trunk` of handmatig | front matter check, `./mvnw verify` + Roq-generatie, image scripts, `aws s3 sync` van `target/roq/` naar S3, daarna IndexNow voor de gewijzigde content |
+| `check.yml` | pull request naar `trunk` | front matter check, `./mvnw verify` + Roq-generatie, de image scripts en de linkcheck |
+| `deploy.yml` | push naar `trunk` of handmatig | front matter check, `./mvnw verify` + Roq-generatie, image scripts, linkcheck, `aws s3 sync` van `target/roq/` naar S3, daarna IndexNow voor de gewijzigde content |
 | `terraform.yml` | push naar `trunk` die `terraform/**` raakt | `terraform init`, `plan` en `apply` |
 | `auto-release-episode.yml` | elke eerste maandag van de maand om 08:00 (Europe/Brussels), of handmatig | rebaset de branch `feat/sXXeXX` (of `feature/sXXeXX`) op `trunk`, controleert de front matter, zet `trunk` erop (fast-forward, geen merge commit), verwijdert die branch en start `deploy.yml` |
 

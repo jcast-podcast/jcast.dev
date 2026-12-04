@@ -1,0 +1,193 @@
+///usr/bin/env jbang "$0" "$@" ; exit $?
+//DEPS org.jsoup:jsoup:1.24.1
+//JAVA 25+
+
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
+import org.jsoup.parser.Parser;
+
+import java.io.IOException;
+import java.net.URI;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.stream.Stream;
+
+/**
+ * Checks the site Roq generated, after the build and before the deploy: every internal link, image, script,
+ * stylesheet and player must point at a file that exists in the output, so a broken site never replaces the live one.
+ * The sitemap and the RSS feeds are checked the same way.
+ *
+ * <p>Two kinds of dead link, and only one stops a deploy. A link the templates emit (navigation, pagination, cards,
+ * thumbnails, feeds) is broken on every page that uses the template: that is a bug in this repository and an error.
+ * A link a crew member typed in the text of an episode or article ({@code .episode-body}, without the platform links
+ * in {@code .episode-meta}) is reported as a warning: it is fixed in that one page and should not block the release
+ * of the next episode.
+ *
+ * <p>It reads files instead of making requests, so it needs no server. External links are not checked: another site
+ * being down is no reason to stop a deploy of this one.
+ *
+ * <p>Usage, from the root of the repository: {@code jbang scripts/validate/BuiltSite.java [output-dir]}; the output
+ * directory defaults to {@code target/roq}.
+ */
+public class BuiltSite {
+
+    static final String SITE = "https://jcast.dev";
+
+    /** Every attribute that loads or links another file of the site. */
+    static final String LINKS = "a[href], link[href], img[src], script[src], iframe[src], source[src], source[srcset],"
+            + " img[srcset], video[src], video[poster], audio[src]";
+
+    /** Where the text a crew member wrote is rendered; everything else comes from a template. */
+    static final String AUTHORED = ".episode-body";
+    static final String TEMPLATE_INSIDE_AUTHORED = ".episode-meta";
+
+    private final Path output;
+    private final Map<String, Set<String>> errors = new TreeMap<>();
+    private final Map<String, Set<String>> warnings = new TreeMap<>();
+    private int checked;
+
+    BuiltSite(Path output) {
+        this.output = output;
+    }
+
+    public static void main(String[] args) throws IOException {
+        Path output = Path.of(args.length > 0 ? args[0] : "target/roq");
+        if (!Files.isDirectory(output)) {
+            System.out.println("error: " + output + " is missing; generate the site first");
+            System.exit(1);
+        }
+        BuiltSite check = new BuiltSite(output);
+        check.run();
+        System.exit(check.print());
+    }
+
+    void run() throws IOException {
+        try (Stream<Path> files = Files.walk(output)) {
+            for (Path file : files.filter(Files::isRegularFile).sorted().toList()) {
+                String name = file.getFileName().toString();
+                if (name.endsWith(".html")) {
+                    checkPage(file);
+                } else if (name.endsWith(".xml")) {
+                    checkFeed(file);
+                }
+            }
+        }
+    }
+
+    private void checkPage(Path file) throws IOException {
+        Document page = Jsoup.parse(file.toFile(), StandardCharsets.UTF_8.name(), SITE + "/" + output.relativize(file));
+        for (Element element : page.select(LINKS)) {
+            boolean authored = element.closest(AUTHORED) != null && element.closest(TEMPLATE_INSIDE_AUTHORED) == null;
+            for (String link : links(element)) {
+                check(file, link, authored);
+            }
+        }
+    }
+
+    /** The sitemap and the feeds name absolute addresses of the site's own pages. */
+    private void checkFeed(Path file) throws IOException {
+        Document feed = Jsoup.parse(Files.readString(file), SITE, Parser.xmlParser());
+        for (Element element : feed.select("loc, link, guid, enclosure[url]")) {
+            String link = element.hasAttr("url") ? element.attr("url") : element.text();
+            if (link.startsWith(SITE)) {
+                check(file, link, false);
+            }
+        }
+    }
+
+    private static List<String> links(Element element) {
+        List<String> links = new ArrayList<>();
+        for (String attribute : List.of("href", "src", "poster")) {
+            if (element.hasAttr(attribute)) {
+                links.add(element.attr(attribute));
+            }
+        }
+        if (element.hasAttr("srcset")) {
+            for (String candidate : element.attr("srcset").split(",")) {
+                links.add(candidate.trim().split("\\s+")[0]);
+            }
+        }
+        return links;
+    }
+
+    private void check(Path from, String link, boolean authored) {
+        String path = sitePath(link);
+        if (path == null) {
+            return;
+        }
+        checked++;
+        if (!exists(path)) {
+            String page = "/" + output.relativize(from);
+            (authored ? warnings : errors).computeIfAbsent(page, p -> new TreeSet<>()).add(link);
+        }
+    }
+
+    /** The path of a link to this site, or null for an external link, an anchor, mail and the like. */
+    private static String sitePath(String link) {
+        String value = link.trim();
+        if (value.isEmpty() || value.startsWith("#")) {
+            return null;
+        }
+        if (value.startsWith(SITE + "/") || value.equals(SITE)) {
+            value = value.substring(SITE.length());
+        } else if (value.startsWith("//") || value.matches("^[a-zA-Z][a-zA-Z0-9+.-]*:.*")) {
+            return null;
+        }
+        if (!value.startsWith("/")) {
+            // Relative links do not occur in the templates; resolving them needs the page, so leave them to the
+            // browser test rather than guess.
+            return null;
+        }
+        String path = URI.create("x:" + value.replace(" ", "%20")).getSchemeSpecificPart();
+        int cut = indexOfAny(path, '?', '#');
+        return URLDecoder.decode(cut < 0 ? path : path.substring(0, cut), StandardCharsets.UTF_8);
+    }
+
+    /** A path is served when it names a file, or a folder with an index.html (the address of a page). */
+    private boolean exists(String path) {
+        Path target = output.resolve(path.substring(1)).normalize();
+        if (!target.startsWith(output.normalize())) {
+            return false;
+        }
+        if (path.endsWith("/")) {
+            return Files.isRegularFile(target.resolve("index.html"));
+        }
+        return Files.isRegularFile(target) || Files.isRegularFile(target.resolve("index.html"));
+    }
+
+    private static int indexOfAny(String text, char... chars) {
+        int first = -1;
+        for (char c : chars) {
+            int i = text.indexOf(c);
+            if (i >= 0 && (first < 0 || i < first)) {
+                first = i;
+            }
+        }
+        return first;
+    }
+
+    int print() {
+        boolean actions = System.getenv("GITHUB_ACTIONS") != null;
+        print(warnings, "warning", actions);
+        print(errors, "error", actions);
+        int errorCount = errors.values().stream().mapToInt(Set::size).sum();
+        int warningCount = warnings.values().stream().mapToInt(Set::size).sum();
+        System.out.println(checked + " link(s) checked: " + errorCount + " error(s), " + warningCount + " warning(s)");
+        return errorCount == 0 ? 0 : 1;
+    }
+
+    private static void print(Map<String, Set<String>> problems, String kind, boolean actions) {
+        problems.forEach((page, links) -> links.forEach(link -> System.out.println(actions
+                ? "::" + kind + "::" + page + " links to " + link + ", which is not in the site"
+                : kind + ": " + page + ": " + link + " is not in the site")));
+    }
+}
