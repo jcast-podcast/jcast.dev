@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "findings": [
+    {
+      "fingerprint": "66e8b1de04eaee3e56433f57031d97934f01e037",
+      "code": "SPEC_CHANGED_AFTER_STATUS",
+      "path": "use_cases/UC-002-listen-to-episode.md",
+      "element": "UC-002",
+      "message": "UC-002 is Tested, but the specification changed after that status was set in b23e966; run the coverage audit again (state fbfc1938)"
+    }
+  ]
+}
