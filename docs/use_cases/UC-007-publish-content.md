@@ -158,7 +158,7 @@ publications waiting, only the newest is kept, as it builds the newest main line
 
 ### BR-011: Further Front Matter Rules
 
-Besides BR-004 to BR-006: a special may carry a special number, unique among the specials, and only a special may; an
+Besides BR-004 to BR-006: a special carries a special number, unique among the specials, and only a special does; an
 episode bundle holds its `thumbnail.webp`; the player is an `https` address, and an episode broadcast without a player
 is a warning. The topic list gives every topic an id that is its address (UC-004 BR-001), a name and a description,
 each id once. A person profile has a name and an image that exists; a social profile that is not an `https` address is
