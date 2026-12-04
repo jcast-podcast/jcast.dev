@@ -1,3 +1,5 @@
+// UC-006 Give Analytics Consent: analytics only after an explicit yes (BR-001), the answer remembered on the device
+// (BR-002); closing the question measures nothing and asks again on the next page (A2).
 (function () {
     const banner = document.getElementById("cookie-consent-banner");
     const acceptBtn = document.getElementById("accept-cookies");

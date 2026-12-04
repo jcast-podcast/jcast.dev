@@ -33,7 +33,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Lists the episodes and articles on trunk whose date has come but that the live site does not show yet.
+ * Lists the episodes and articles on trunk whose date has come but that the live site does not show yet (UC-009).
  *
  * <p>Roq leaves a page dated in the future out of the build, and the site is only built when trunk moves. A post
  * merged ahead of its date would stay offline until some later, unrelated push. publish-due.yml runs this every

@@ -45,7 +45,8 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 
 /**
- * Responsive images: every thumbnail and portrait is offered in a few widths, as WebP and as JPEG, so a phone does
+ * Responsive images (UC-001 BR-007, UC-007 BR-007): every thumbnail and portrait is offered in a few widths, as WebP
+ * and as JPEG, so a phone does
  * not download the 1200 pixel original to show it 320 pixels wide.
  * <p>
  * Roq has no image processing. A variant has an address next to its original, {@code thumbnail.webp} giving

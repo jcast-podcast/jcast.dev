@@ -1,4 +1,5 @@
 #!/bin/sh
+# UC-007 BR-002: episode thumbnails and blog images stay reachable at their earlier addresses.
 set -eu
 
 repo_root="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"

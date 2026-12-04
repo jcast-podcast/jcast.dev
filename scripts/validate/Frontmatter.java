@@ -32,9 +32,11 @@ import java.util.stream.Stream;
  * site. The site renders a page with a typo in a key, a guest id without a profile or a topic without a description
  * without complaint, so these mistakes only show on the live site; this script turns them into a failed check.
  *
- * <p>The rules are the site's own, and the episode rules follow what JCast Studio writes (UC-004 of the studio). The
- * reference lists are read from the repository, never kept here: the topics from {@code data/topics.yaml}, the people
- * from {@code data/people/}, the season hosts from {@code data/podcast.yml}.
+ * <p>This is step 4 of UC-007 Publish Content: its rules are UC-007 BR-004, BR-005, BR-006 and BR-011, with UC-004
+ * BR-004 for the topic list, and an error stops the publication (UC-007 A5). The episode rules also follow what JCast
+ * Studio writes (the studio's own UC-004, another project). The reference lists are read from the repository, never
+ * kept here: the topics from {@code data/topics.yaml}, the people from {@code data/people/}, the season hosts from
+ * {@code data/podcast.yml}.
  *
  * <p>Errors break a page or a link and fail the run. Warnings are legacy differences that are fixed when the page is
  * touched; they never fail the run, so an old page cannot block a new episode.

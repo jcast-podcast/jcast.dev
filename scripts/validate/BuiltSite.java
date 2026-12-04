@@ -22,7 +22,7 @@ import java.util.TreeSet;
 import java.util.stream.Stream;
 
 /**
- * Checks the site Roq generated, after the build and before the deploy: every internal link, image, script,
+ * Checks the site Roq generated, after the build and before the deploy (UC-007 step 7, A6, BR-008): every internal link, image, script,
  * stylesheet and player must point at a file that exists in the output, so a broken site never replaces the live one.
  * The sitemap and the RSS feeds are checked the same way.
  *
