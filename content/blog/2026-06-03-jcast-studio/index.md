@@ -1,4 +1,5 @@
 ---
+slug: "2026-06-03-jcast-studio"
 title: "JCast Studio: hoe wij onze podcast-pipeline automatiseerden"
 date: 2026-06-03
 authors:

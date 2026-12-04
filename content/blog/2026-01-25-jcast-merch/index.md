@@ -1,4 +1,5 @@
 ---
+slug: "2026-01-25-jcast-merch"
 title: "JCast-merch ontwerpen (zonder enige designervaring)"
 date: 2026-01-25
 authors:
@@ -72,15 +73,15 @@ Ik vond het geweldig.
 
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 2fr)); gap: 2rem; margin: 2rem 0; padding: 2rem; background: #eae6df; border-radius: 8px;">
   <div>
-    {{< image src="merch_draft_1.png" alt="Eerste T-shirt ontwerp variant" style="max-width: 100%; height: auto; border-radius: 8px;" >}}
+    <img src="merch_draft_1.png" alt="Eerste T-shirt ontwerp variant" style="max-width: 100%; height: auto; border-radius: 8px;" loading="lazy" decoding="async">
     <p style="text-align: center; font-size: 0.9rem; color: #666; margin-top: 0.5rem;">Variant 1: Minimalistisch logo design</p>
   </div>
   <div>
-    {{< image src="full_color.png" alt="De uiteindelijke gedrukte T-shirt met JCast logo" style="max-width: 100%; height: auto; border-radius: 8px;" >}}
+    <img src="full_color.png" alt="De uiteindelijke gedrukte T-shirt met JCast logo" style="max-width: 100%; height: auto; border-radius: 8px;" loading="lazy" decoding="async">
     <p style="text-align: center; font-size: 0.9rem; color: #666; margin-top: 0.5rem;">Variant 2: Kleurencombo's testen</p>
   </div>
   <div>
-    {{< image src="merch_draft_2.png" alt="Tweede T-shirt ontwerp variant" style="max-width: 100%; height: auto; border-radius: 8px;" >}}
+    <img src="merch_draft_2.png" alt="Tweede T-shirt ontwerp variant" style="max-width: 100%; height: auto; border-radius: 8px;" loading="lazy" decoding="async">
     <p style="text-align: center; font-size: 0.9rem; color: #666; margin-top: 0.5rem;">Variant 3: Typography focus</p>
   </div>
 
@@ -105,10 +106,10 @@ Uiteindelijk had ik iets waar ik echt blij mee was.
 
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin: 2rem 0; padding: 2rem; background: #eae6df; border-radius: 8px;">
   <div style="text-align: center;">
-    {{< image src="first_variant.svg" alt="Eerste definitieve T-shirt print design" style="max-width: 100%; height: auto;" >}}
+    <img src="first_variant.svg" alt="Eerste definitieve T-shirt print design" style="max-width: 100%; height: auto;" loading="lazy" decoding="async">
   </div>
   <div style="text-align: center;">
-    {{< image src="second_variant.svg" alt="Tweede definitieve T-shirt print design" style="max-width: 100%; height: auto;" >}}
+    <img src="second_variant.svg" alt="Tweede definitieve T-shirt print design" style="max-width: 100%; height: auto;" loading="lazy" decoding="async">
   </div>
 </div>
 
@@ -155,7 +156,7 @@ Onderweg werd het een kleine community.
 En blijkbaar… ook een kledingmerk.
 
 <figure style="margin: 3rem 0; text-align: center;">
-  {{< image src="overview_figma_file.png" alt="Screenshot van mijn Figma werkbestand met verschillende T-shirt ontwerp varianten" style="max-width: 100%; height: auto; border-radius: 8px;" >}}
+  <img src="overview_figma_file.png" alt="Screenshot van mijn Figma werkbestand met verschillende T-shirt ontwerp varianten" style="max-width: 100%; height: auto; border-radius: 8px;" loading="lazy" decoding="async">
   <figcaption style="margin-top: 0.75rem; font-size: 0.9rem; color: #666;">
     Een screenshot van mijn Figma-bord aan het einde van het proces, vol ideeën, varianten en half afgemaakte pogingen.
   </figcaption>

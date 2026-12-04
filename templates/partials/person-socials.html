@@ -1,0 +1,14 @@
+{#if person.socialLinks}
+<div class="guest-socials">
+    {#for entry in person.socialLinks.entrySet}
+    <a href="{=entry.value}"
+       class="guest-social-link"
+       target="_blank"
+       rel="noopener"
+       aria-label="Bezoek {=person.name} op {=entry.key}">
+        {#include partials/social-icon platform=entry.key /}
+        <span class="sr-only">{=entry.key}</span>
+    </a>
+    {/for}
+</div>
+{/if}

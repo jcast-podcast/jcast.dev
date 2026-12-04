@@ -1,0 +1,51 @@
+---
+title: "Blog"
+description: "Alle JCast blog artikelen over Java, software development, en developer leven"
+layout: default
+link: /blog/
+paginate:
+  collection: blog
+  size: 3
+  link: /blog/page/:page/
+---
+<section class="episode-list-page">
+    <h1 class="list-page-title">Blog</h1>
+    <p class="blog-intro">Hier vind je artikelen over Java, software development, clean code, architectuur en het leven als developer.</p>
+
+    <div class="episode-list blog-list">
+        {#for post in site.collections.blog.paginated(page.paginator)}
+        <article class="episode-card">
+            <a class="episode-card-overlay" href="{=post.url}" aria-hidden="true" tabindex="-1"></a>
+            <div class="episode-card-header">
+                <time datetime="{=post.date.isoDate}" class="episode-number">{=post.date.nlDate}</time>
+                <div class="spacer"></div>
+            </div>
+            <h3 class="episode-title-list">
+                <a href="{=post.url}">{=post.title}</a>
+            </h3>
+
+            <div class="episode-card-body">
+                {#if post.blogImage}
+                <a class="episode-thumb-link" href="{=post.url}" tabindex="-1" aria-hidden="true">
+                    <img src="{=post.blogImage}" alt="{=post.blogImageAlt}" class="episode-thumb" loading="lazy" decoding="async">
+                </a>
+                {/if}
+                <div class="episode-meta">
+                    <div class="episode-summary">
+                        {=post.summary(250)}
+                    </div>
+                    <div class="blog-meta-footer">
+                        <span class="reading-time" aria-label="Leestijd">
+                            {#include partials/icon name="clock" /}
+                            {=post.readingMinutes} min lezen
+                        </span>
+                        {#include partials/topic-links topics=post.cardTopics /}
+                    </div>
+                </div>
+            </div>
+        </article>
+        {/for}
+    </div>
+
+    {#include partials/pagination paginator=page.paginator /}
+</section>

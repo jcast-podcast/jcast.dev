@@ -1,6 +1,6 @@
 # JCast – De Podcast over IT, Dev Life & Gezonde Meningsverschillen
 
-Welkom bij de codebase van **[jcast.dev](https://jcast.dev)**: de website van JCast, een Nederlandstalige developer podcast over Java, software engineering, AI, tooling en developer life. De site is een statische [Hugo](https://gohugo.io/)-site, gehost op AWS (S3 + CloudFront), en wordt onderhouden door de JCast crew: Oumaima, Viktor en Maarten.
+Welkom bij de codebase van **[jcast.dev](https://jcast.dev)**: de website van JCast, een Nederlandstalige developer podcast over Java, software engineering, AI, tooling en developer life. De site is een statische site gebouwd met [Quarkus Roq](https://iamroq.dev/) (Java + Qute-templates), gehost op AWS (S3 + CloudFront), en wordt onderhouden door de JCast crew: Oumaima, Viktor en Maarten.
 
 ## Inhoud
 
@@ -12,7 +12,7 @@ Welkom bij de codebase van **[jcast.dev](https://jcast.dev)**: de website van JC
 - "Over ons"-pagina met crew-bios en avatars
 - Eigen styling in JCast-kleuren (pure CSS, geen frameworks) en vanilla JS
 - Nederlandse datums door de hele site
-- Responsive images met automatische WebP-conversie
+- WebP-afbeeldingen uit de page bundles
 - Giscus comments op afleveringen
 - Cookie consent, met analytics pas na expliciete toestemming
 - Structured data (JSON-LD) voor SEO, plus IndexNow na elke deploy
@@ -24,54 +24,38 @@ Welkom bij de codebase van **[jcast.dev](https://jcast.dev)**: de website van JC
 ```plaintext
 .
 ├── content/
-│   ├── _index.md
-│   ├── about.md
-│   ├── episodes/
-│   │   ├── _index.md
-│   │   └── s02e07-titel-van-aflevering/     # page bundle per aflevering
-│   │       ├── index.md
-│   │       ├── shownotes.md                 # optioneel
-│   │       ├── thumbnail.webp
-│   │       └── social.png
-│   ├── blog/
-│   │   ├── _index.md
-│   │   └── 2026-10-26-titel-van-artikel/    # page bundle per artikel
+│   ├── index.html                           # homepagina (titel = sitetitel)
+│   ├── episodes.html, blog.html             # overzichten met paginering
+│   ├── topics.html, about.html, 404.html
+│   ├── index.xml, *-feed.xml, sitemap.xml   # RSS-feeds en sitemap
+│   ├── episodes/                            # collectie: één page bundle per aflevering
+│   │   └── s02e07-titel-van-aflevering/
 │   │       ├── index.md
 │   │       ├── thumbnail.webp
 │   │       └── social.png
-│   └── topics/
-│       └── _index.md
+│   └── blog/                                # collectie: één page bundle per artikel
+│       └── 2026-10-26-titel-van-artikel/
+│           ├── index.md
+│           └── thumbnail.webp
 ├── data/
+│   ├── settings.yml                         # sitebeschrijving, keywords, luisterplatformen
 │   ├── podcast.yml                          # podcastmetadata, seizoenen en hosts
-│   ├── topics.yaml                          # beschrijving per onderwerp
+│   ├── topics.yaml                          # onderwerpen: id, naam en beschrijving
 │   └── people/                              # hosts, gasten en auteurs
-├── layouts/
-│   ├── _default/                            # baseof, about, image render hook
-│   ├── episodes/                            # list + single
-│   ├── blog/                                # list + single
-│   ├── topics/                              # taxonomy, terms, term
-│   ├── partials/
-│   │   ├── images/                          # responsive image pipeline
-│   │   ├── seo/                             # JSON-LD
-│   │   ├── episode-badge.html, episode-thumb.html, blog-thumb.html
-│   │   ├── related-content.html, topic-pills.html, person-image.html
-│   │   └── nl-date.html, icons/, ui/
-│   └── shortcodes/
-│       ├── shownotes.html
-│       └── image.html
-├── assets/
-│   ├── css/styles.css
-│   └── images/                              # avatars, blog, logo
-├── static/                                  # favicons, logo's, js, verificatiebestanden
-│   └── js/                                  # cookie-consent, nav-toggle, back-to-top, topic-switcher, ...
+├── templates/
+│   ├── layouts/                             # default, episode, blog-post, topic
+│   └── partials/                            # iconen, kaarten, paginering, feed, ...
+├── src/main/java/dev/jcast/site/            # Java: content-regels, afbeeldingen, JSON-LD, data mappings
+├── src/test/java/dev/jcast/site/            # genereert de hele site en controleert ze
+├── web/app/styles.css                       # styling (gebundeld met hash door de Web Bundler)
+├── public/                                  # favicons, logo's, avatars, js, verificatiebestanden
+├── config/application.properties            # Roq-configuratie: collecties, links, genegeerde bestanden
+├── docs/                                    # use cases en entity model (AI Unified Process)
 ├── scripts/                                 # export-legacy-images, verify-image-output, submit-indexnow
 │   └── validate/Frontmatter.java            # front matter check (JBang)
 ├── terraform/                               # S3, CloudFront, certificaat en DNS
 ├── .github/workflows/                       # check, deploy, terraform, auto-release-episode
-├── archetypes/default.md
-├── AGENTS.md                                # context voor AI-agents
-├── hugo.toml
-└── README.md
+└── pom.xml                                  # Maven (gebruik ./mvnw)
 ```
 
 ---
@@ -80,37 +64,32 @@ Welkom bij de codebase van **[jcast.dev](https://jcast.dev)**: de website van JC
 
 ### Vereisten
 
-- **Hugo extended** (voor image processing zoals WebP-conversie). CI draait op versie **0.170.1**; Renovate houdt die bij.
+- **Java 25** (bv. `sdk install java 25-tem`). Maven hoef je niet te installeren: gebruik `./mvnw`.
 - Git
-
-### Hugo installeren
-
-```bash
-brew install hugo
-```
-
-Controleer dat je de extended versie hebt:
-
-```bash
-hugo version
-# Moet 'extended' bevatten
-```
 
 ### Lokaal draaien
 
 ```bash
-hugo server -D
+./mvnw quarkus:dev
 ```
 
-De site draait dan op [http://localhost:1313](http://localhost:1313), inclusief drafts.
+De site draait dan op [http://localhost:8080](http://localhost:8080) met live reload. Wijzigingen aan content, templates, data en Java worden meteen opgepikt.
+
+### Testen
+
+```bash
+./mvnw verify
+```
+
+`SiteTest` genereert de volledige site (een templatefout laat de build falen) en controleert onder meer dat elke aflevering en blogpost zijn adres behoudt, dat elk onderwerp een pagina heeft en dat bronbestanden (opnames, transcripts) nooit gepubliceerd worden.
 
 ### Build voor productie
 
 ```bash
-hugo --minify
+./mvnw package quarkus:run -Dquarkus.roq.generator.batch=true
 ```
 
-Dit genereert de site in `public/`. Daarna draait CI nog twee scripts die je lokaal ook kan uitvoeren:
+Dit genereert de site in `target/roq/`. Daarna draait CI nog twee scripts die je lokaal ook kan uitvoeren:
 
 ```bash
 sh scripts/export-legacy-images.sh   # kopieert images naar hun oude paden
@@ -127,9 +106,9 @@ Controleert de front matter van elke aflevering en elk blogartikel, en de databe
 **fout** breekt een pagina of een link en laat de check falen: een onbekende sleutel (een tikfout), een verplicht veld
 dat ontbreekt, een gast, host of auteur zonder bestand in `data/people/`, een onderwerp dat niet in
 `data/topics.yaml` staat of meer dan drie onderwerpen, een aflevering zonder `thumbnail.webp` in de bundle, twee
-afleveringen met hetzelfde nummer, een folder die niet bij het seizoen en nummer past, of een blogfolder waarvan de
-datum niet de `date` is. Een **waarschuwing** is een oud verschil dat je rechtzet wanneer je de pagina toch aanpast; die
-laat de check nooit falen.
+afleveringen met hetzelfde nummer, een folder die niet bij het seizoen en nummer past, een blogfolder waarvan de
+datum niet de `date` is, of een blogartikel waarvan `slug` niet de foldernaam is. Een **waarschuwing** is een oud
+verschil dat je rechtzet wanneer je de pagina toch aanpast; die laat de check nooit falen.
 
 ---
 
@@ -139,8 +118,8 @@ Alles loopt via GitHub Actions. Handmatig deployen is niet meer nodig.
 
 | Workflow | Wanneer | Wat |
 |---|---|---|
-| `check.yml` | pull request naar `trunk` | front matter check, `hugo --minify` en de image scripts |
-| `deploy.yml` | push naar `trunk` of handmatig | front matter check, `hugo --minify`, image scripts, `aws s3 sync` naar S3, daarna IndexNow voor de gewijzigde content |
+| `check.yml` | pull request naar `trunk` | front matter check, `./mvnw verify` + Roq-generatie en de image scripts |
+| `deploy.yml` | push naar `trunk` of handmatig | front matter check, `./mvnw verify` + Roq-generatie, image scripts, `aws s3 sync` van `target/roq/` naar S3, daarna IndexNow voor de gewijzigde content |
 | `terraform.yml` | push naar `trunk` die `terraform/**` raakt | `terraform init`, `plan` en `apply` |
 | `auto-release-episode.yml` | elke eerste maandag van de maand om 08:00 (Europe/Brussels), of handmatig | rebaset de branch `feat/sXXeXX` (of `feature/sXXeXX`) op `trunk`, controleert de front matter, zet `trunk` erop (fast-forward, geen merge commit), verwijdert die branch en start `deploy.yml` |
 
@@ -155,8 +134,10 @@ Hosting: S3 + CloudFront (met `www`-redirect) via Terraform, regio `eu-west-1`.
 1. Maak een folder aan voor de aflevering (page bundle) met een `index.md`:
 
 ```bash
-hugo new content episodes/s02e08-titel-van-aflevering/index.md
+mkdir content/episodes/s02e08-titel-van-aflevering
 ```
+
+De foldernaam (in kleine letters) wordt het adres: `/episodes/s02e08-titel-van-aflevering/`.
 
 2. Gebruik deze front matter:
 
@@ -183,12 +164,12 @@ Beschrijving van de aflevering.
 
 ## Show notes
 
-{{< shownotes >}}
+- Shownotes gewoon hier in Markdown.
 ```
 
 3. Zet de afbeeldingen (`thumbnail.webp`, `social.png`, eventueel `background.png`) in dezelfde folder.
 
-4. Shownotes zijn optioneel: maak een `shownotes.md` in dezelfde folder aan. De `shownotes`-shortcode leest dat bestand zelf in.
+4. Shownotes zijn optioneel en staan gewoon onderaan in `index.md` (een aparte `shownotes.md` wordt niet meer ingelezen).
 
 ### Special
 
@@ -208,13 +189,14 @@ topics:
 1. Maak een folder aan voor het artikel:
 
 ```bash
-hugo new content blog/2026-12-01-mijn-artikel-titel/index.md
+mkdir content/blog/2026-12-01-mijn-artikel-titel
 ```
 
 2. Gebruik deze front matter:
 
 ```yaml
 ---
+slug: "2026-12-01-mijn-artikel-titel"   # verplicht: gelijk aan de foldernaam
 title: "Titel van het artikel"
 date: 2026-12-01
 authors:
@@ -232,9 +214,11 @@ draft: false
 Schrijf hier je artikel in Markdown...
 ```
 
-3. Zet de afbeeldingen in dezelfde folder als `index.md`. Voor afbeeldingen in de tekst gebruik je de `image`-shortcode, zodat ze responsive en als WebP geserveerd worden.
+3. Zet de afbeeldingen in dezelfde folder als `index.md` en verwijs er relatief naar: `![Alt-tekst](mijn-afbeelding.webp)` of `<img src="mijn-afbeelding.webp" alt="...">`. Lever ze bij voorkeur al als WebP aan, er is geen automatische conversie meer.
 
-4. **Leestijd** wordt automatisch berekend (~200 woorden per minuut) en code blocks krijgen syntax highlighting.
+   Het adres van een artikel is `/blog/<slug>/`; `SiteTest` controleert dat `slug` gelijk is aan de foldernaam.
+
+4. **Leestijd** wordt automatisch berekend (~200 woorden per minuut).
 
 5. Zet `draft: false` als je klaar bent om te publiceren.
 
@@ -242,9 +226,15 @@ Schrijf hier je artikel in Markdown...
 
 ## Onderwerpen (topics)
 
-Afleveringen en blogposts worden gegroepeerd met de taxonomie `topics`. Elke waarde in de `topics:`-lijst van de front matter krijgt een eigen pagina onder `/topics/`.
+Afleveringen en blogposts worden gegroepeerd via de `topics:`-lijst in hun front matter. De onderwerppagina's onder `/topics/<id>/` worden gegenereerd uit `data/topics.yaml`:
 
-De beschrijving die op zo'n pagina staat, komt uit `data/topics.yaml`. Voeg je een nieuw onderwerp toe, geef het dan ook een regel in dat bestand.
+```yaml
+- id: clean-code          # adres: /topics/clean-code/
+  name: "Clean Code"      # exact zoals in de front matter
+  description: "Leesbare code, minder spaghetti, ..."
+```
+
+Gebruik je een nieuw onderwerp, voeg het dan toe aan `data/topics.yaml`, met een beschrijving: de front matter check en `SiteTest` falen zolang een onderwerp uit de content er niet in staat.
 
 ---
 
@@ -287,24 +277,23 @@ Bios en sociale links van Oumaima, Viktor en Maarten staan op de **/about** pagi
 - `data/people/viktor_van_steenweghen.yml`
 - `data/people/maarten_casteels.yml`
 
-Ze worden per seizoen gerefereerd in `data/podcast.yml` onder `seasons[].hosts`. Avatars staan in `assets/images/avatars/`.
+Ze worden per seizoen gerefereerd in `data/podcast.yml` onder `seasons[].hosts`. Avatars staan in `public/images/avatars/`.
 
 ---
 
 ## Features in gebruik
 
-* **Hugo** (extended) als static site generator
+* **Quarkus Roq** als static site generator, met Qute-templates en de regels (badges, gerelateerde content, onderwerpen, JSON-LD) in Java
 * **Page bundles** voor afleveringen en blogposts, met afbeeldingen naast de content
-* **Responsive images**: WebP en meerdere groottes via `partials/images/` en de `image`-shortcode
-* **Topics**: taxonomie met overzichts- en detailpagina's, topic-pills en gerelateerde content
+* **Topics**: overzichts- en detailpagina's uit `data/topics.yaml`, topic-pills en gerelateerde content
 * **Specials** naast genummerde afleveringen
-* **Shownotes** als apart markdown-bestand via shortcode
 * **Giscus comments** (GitHub Discussions) op afleveringen
 * **Cookie consent**: eigen vanilla JS, Google Analytics laadt pas na toestemming
-* **SEO**: centrale JSON-LD, sitemap, `robots.txt` en IndexNow
-* **Nederlandse datums** via `partials/nl-date.html`
+* **SEO**: centrale JSON-LD, sitemap, `robots.txt`, RSS en IndexNow
+* **Nederlandse datums** via `Content.dutchDate`
 * **Auto-release** van afleveringen op de eerste maandag van de maand
-* **Renovate** voor dependency-updates (Hugo, Terraform, Node en GitHub Actions)
+* **Renovate** voor dependency-updates (Maven, Terraform en GitHub Actions)
+* **Use cases en entity model** in `docs/` (AI Unified Process)
 * Handgemaakte, responsive layout in pure CSS, met multi-author support en centrale people data
 
 ## URLs

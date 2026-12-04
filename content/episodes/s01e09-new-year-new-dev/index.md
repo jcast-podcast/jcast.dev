@@ -30,4 +30,10 @@ De aflevering sluit af met een snelle, speelse quick fire ronde en een blik op d
 
 Een aflevering die perfect samenvat waar JCast voor staat: eerlijk, herkenbaar, inhoudelijk en met veel goesting.
 
-{{< shownotes >}}
+### Show notes
+
+- [BeJUG](https://bejug.github.io/)
+- [BeJUG - Meetup](https://www.meetup.com/belgian-java-user-group/)
+- [UnitSocializer](https://wouter-bauweraerts.github.io/UnitSocializer/)
+- [DS Podcastfestival](https://podcastfestival.standaard.be)
+- [Belgian Podcast Awards](https://belgianpodcastawards.be)

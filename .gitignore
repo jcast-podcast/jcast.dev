@@ -1,21 +1,11 @@
-# Created by https://www.toptal.com/developers/gitignore/api/macos,windows,intellij+all,webstorm+all,hugo,terraform
-# Edit at https://www.toptal.com/developers/gitignore?templates=macos,windows,intellij+all,webstorm+all,hugo,terraform
+# Created by https://www.toptal.com/developers/gitignore/api/macos,windows,intellij+all,webstorm+all,maven,terraform
+# Edit at https://www.toptal.com/developers/gitignore?templates=macos,windows,intellij+all,webstorm+all,maven,terraform
 
-### Hugo ###
-# Generated files by hugo
-/public/
-/resources/_gen/
-/assets/jsconfig.json
-hugo_stats.json
-
-
-# Executable may be added to repository
-hugo.exe
-hugo.darwin
-hugo.linux
-
-# Temporary lock file while building
-/.hugo_build.lock
+### Maven / Roq ###
+/target/
+/.quarkus/
+node_modules/
+.mvn/wrapper/maven-wrapper.jar
 
 ### Intellij+all ###
 # Covers JetBrains IDEs: IntelliJ, RubyMine, PhpStorm, AppCode, PyCharm, CLion, Android Studio, WebStorm and Rider
@@ -266,4 +256,4 @@ AGENTS.md
 CLAUDE.md
 /.claude/
 
-# End of https://www.toptal.com/developers/gitignore/api/macos,windows,intellij+all,webstorm+all,hugo,terraform
+# End of https://www.toptal.com/developers/gitignore/api/macos,windows,intellij+all,webstorm+all,maven,terraform
