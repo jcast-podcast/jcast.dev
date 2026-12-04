@@ -1,6 +1,6 @@
 package dev.jcast.site;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -11,26 +11,27 @@ class ContentTest {
 
     @Test
     void datesAreDutch() {
-        assertEquals("2 november 2026", Content.dutchDate(ZonedDateTime.of(2026, 11, 2, 0, 0, 0, 0, ZoneId.of("Europe/Brussels"))));
-        assertEquals("1 maart 2025", Content.dutchDate(ZonedDateTime.of(2025, 3, 1, 0, 0, 0, 0, ZoneId.of("Europe/Brussels"))));
+        ZoneId brussels = ZoneId.of("Europe/Brussels");
+        assertThat(Content.dutchDate(ZonedDateTime.of(2026, 11, 2, 0, 0, 0, 0, brussels))).isEqualTo("2 november 2026");
+        assertThat(Content.dutchDate(ZonedDateTime.of(2025, 3, 1, 0, 0, 0, 0, brussels))).isEqualTo("1 maart 2025");
     }
 
     @Test
     void topicKeysAreUrlFriendly() {
-        assertEquals("developer-life", Content.topicKey("Developer Life"));
-        assertEquals("ai", Content.topicKey("AI"));
-        assertEquals("clean-code", Content.topicKey(" Clean Code "));
+        assertThat(Content.topicKey("Developer Life")).isEqualTo("developer-life");
+        assertThat(Content.topicKey("AI")).isEqualTo("ai");
+        assertThat(Content.topicKey(" Clean Code ")).isEqualTo("clean-code");
     }
 
     @Test
     void truncateCutsAtAWordAndMarksIt() {
-        assertEquals("kort", Content.truncate("kort", 10));
-        assertEquals("een twee...", Content.truncate("een twee drie vier", 12));
+        assertThat(Content.truncate("kort", 10)).isEqualTo("kort");
+        assertThat(Content.truncate("een twee drie vier", 12)).isEqualTo("een twee...");
     }
 
     @Test
     void plainStripsTagsWithoutSpacingInlineMarkup() {
-        assertEquals("Pieter Vincken, architect. Volgende alinea",
-                Content.plain("<p><strong>Pieter Vincken</strong>, architect.</p><p>Volgende alinea</p>"));
+        assertThat(Content.plain("<p><strong>Pieter Vincken</strong>, architect.</p><p>Volgende alinea</p>"))
+                .isEqualTo("Pieter Vincken, architect. Volgende alinea");
     }
 }
