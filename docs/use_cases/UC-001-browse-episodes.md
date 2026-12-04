@@ -82,7 +82,8 @@ The episode overview shows three episodes per page; the home page shows the thre
 
 ### BR-003: Episode Label
 
-A numbered episode is labelled with season and episode number (`S02E05`) on its own page and as "Aflevering N" on cards. A special has no number and is labelled "Special", or with its own special label when one is set.
+A numbered episode is labelled with season and episode number (`S02E05`) on its own page and on the home page, and as
+"Aflevering N" on the cards of the episode overview. A special has no number and is labelled "Special", or with its own special label when one is set.
 
 ### BR-004: Season Grouping
 
