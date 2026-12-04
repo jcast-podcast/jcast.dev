@@ -43,6 +43,15 @@ jobs:
       - name: Check the front matter
         run: jbang scripts/validate/Frontmatter.java
 
+      # The browser tests download Chromium on first use; Playwright keeps it here.
+      # Keyed on the Playwright version in pom.xml.
+      - name: Cache the Playwright browser
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pom.xml') }}
+          restore-keys: playwright-${{ runner.os }}-
+
       - name: Test and generate site with Roq
         run: ./mvnw -B verify quarkus:run -Dquarkus.roq.generator.batch=true
 
