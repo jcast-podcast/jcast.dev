@@ -8,7 +8,7 @@
 **Secondary Actors:** Podcast Host Platform, Comment Service  
 **Goal:** Listen to one episode and learn who was in it and what it covered  
 **Trigger:** Listener selects an episode  
-**Status:** Implemented  
+**Status:** Tested  
 
 ## Preconditions
 

@@ -7,7 +7,7 @@
 **Primary Actor:** Release Scheduler  
 **Goal:** Put an episode or article live on its date when it was delivered ahead of that date  
 **Trigger:** Every morning, 05:30 UTC  
-**Status:** Implemented  
+**Status:** Tested  
 
 ## Preconditions
 

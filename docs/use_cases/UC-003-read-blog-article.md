@@ -7,7 +7,7 @@
 **Primary Actor:** Listener  
 **Goal:** Read an article by the crew and find related episodes and articles  
 **Trigger:** Listener opens the blog  
-**Status:** Implemented  
+**Status:** Tested  
 
 ## Preconditions
 

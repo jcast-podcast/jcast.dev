@@ -8,7 +8,7 @@
 **Secondary Actors:** Podcast Host Platform  
 **Goal:** Find an episode worth listening to, starting from the newest one  
 **Trigger:** Listener opens the home page or the episode overview  
-**Status:** Implemented  
+**Status:** Tested  
 
 ## Preconditions
 

@@ -8,7 +8,7 @@
 **Secondary Actors:** Search Engine  
 **Goal:** Put a new or changed episode, article or person profile live on the site  
 **Trigger:** Crew Member delivers a change to the main line of the site  
-**Status:** Implemented  
+**Status:** Tested  
 
 ## Preconditions
 

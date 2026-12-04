@@ -7,7 +7,7 @@
 **Primary Actor:** Listener  
 **Goal:** Find all episodes and articles about one subject  
 **Trigger:** Listener opens the topic directory or selects a topic  
-**Status:** Implemented  
+**Status:** Tested  
 
 ## Preconditions
 
