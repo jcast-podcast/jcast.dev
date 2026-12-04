@@ -2,12 +2,18 @@ package dev.jcast.site;
 
 import dev.jcast.site.SiteSupport.Item;
 import dev.jcast.site.SiteSupport.Topic;
+import com.microsoft.playwright.BrowserContext;
+import com.microsoft.playwright.Page;
+import io.quarkiverse.playwright.InjectPlaywright;
+import io.quarkiverse.playwright.WithPlaywright;
 import io.quarkiverse.roq.testing.RoqAndRoll;
+import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import java.net.URL;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -19,16 +25,38 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** UC-004: expectations come from the use case text and from content/ and data/, never from the site's output. */
 @QuarkusTest
 @RoqAndRoll
+@WithPlaywright
 @Tag("UC-004")
 @DisplayName("UC-004 Explore Topics")
 class UC004ExploreTopicsTest {
 
     private static final int PAGE_SIZE = 3;
 
+    @TestHTTPResource
+    URL site;
+
+    @InjectPlaywright
+    BrowserContext context;
+
     /** Topics that have at least one released item, as the use case lists them. */
     private static List<Topic> topicsWithItems() {
         return SiteSupport.topics().stream().filter(t -> !SiteSupport.itemsAbout(t.name()).isEmpty())
                 .sorted((a, b) -> String.CASE_INSENSITIVE_ORDER.compare(a.name(), b.name())).toList();
+    }
+
+    /** A visitor who has answered the consent question (UC-006), so that its dialog does not cover the page; nothing but the test server is reachable. */
+    private BrowserContext visitor() {
+        BrowserContext fresh = context.browser().newContext();
+        fresh.addInitScript("localStorage.setItem('cookieConsent', 'declined')");
+        String local = "http://" + site.getHost() + ":" + site.getPort() + "/";
+        fresh.route("**/*", route -> {
+            if (route.request().url().startsWith(local) || route.request().url().startsWith("data:")) {
+                route.resume();
+            } else {
+                route.abort();
+            }
+        });
+        return fresh;
     }
 
     // ---------------------------------------------------------------- directory
@@ -71,6 +99,16 @@ class UC004ExploreTopicsTest {
                 SiteSupport.topics().stream().filter(t -> t.id().equals("developer-life")).findFirst().orElseThrow()
                         .description());
         when().get("/topics/Developer%20Life/").then().statusCode(404);
+    }
+
+    @Test
+    @DisplayName("BR-004: every topic in the topic list has a name and a description")
+    void everyTopicHasADescription() {
+        assertThat(SiteSupport.topics()).isNotEmpty();
+        for (Topic topic : SiteSupport.topics()) {
+            assertThat(topic.name()).as("name of %s", topic.id()).isNotBlank();
+            assertThat(topic.description()).as("description of %s", topic.id()).isNotBlank();
+        }
     }
 
     // ---------------------------------------------------------------- topic page
@@ -157,14 +195,18 @@ class UC004ExploreTopicsTest {
     }
 
     @Test
-    @DisplayName("A1: choosing another topic opens that topic page")
+    @DisplayName("A1: choosing another topic in the choice opens that topic")
     void switchTopic() {
-        // The switch is a client-side redirect to the option value; the value must reach the other topic page.
-        String html = get("/topics/agile/");
-        for (Topic other : topicsWithItems()) {
-            assertThat(html).contains("value=\"/topics/" + other.id() + "/\"");
-            assertThat(SiteSupport.text(first("<h1[^>]*>(.*?)</h1>", get("/topics/" + other.id() + "/"))))
-                    .isEqualTo(other.name());
+        Topic from = topicsWithItems().get(0);
+        Topic to = topicsWithItems().get(1);
+        try (BrowserContext fresh = visitor()) {
+            Page page = fresh.newPage();
+            page.navigate(site + "topics/" + from.id() + "/");
+            page.selectOption("#topic-select", "/topics/" + to.id() + "/");
+            page.waitForURL("**/topics/" + to.id() + "/");
+            assertThat(page.url()).endsWith("/topics/" + to.id() + "/");
+            assertThat(page.locator("h1").first().innerText().trim()).isEqualTo(to.name());
+            assertThat(page.locator("#topic-select").inputValue()).isEqualTo("/topics/" + to.id() + "/");
         }
     }
 
@@ -188,9 +230,66 @@ class UC004ExploreTopicsTest {
                     .isEqualTo("1 / " + (count + PAGE_SIZE - 1) / PAGE_SIZE);
         }
         assertThat(seen).as("content has a topic with more than three items").isTrue();
-        // The page switching runs in the browser (public/js/topic-pagination.js); only its page size is observable here.
-        assertThat(when().get("/js/topic-pagination.js").then().statusCode(200).extract().asString())
-                .as("page size of the topic pagination").contains("pageSize = 3");
+    }
+
+    @Test
+    @DisplayName("Step 5, Step 6, Step 7, BR-002: the browser shows three items a page, moves between pages, and hides an empty group")
+    void pagingInTheBrowser() {
+        List<Topic> paged = SiteSupport.pagedTopics();
+        assertThat(paged).as("topics with more than three items").isNotEmpty();
+        Topic topic = paged.stream().filter(SiteSupport::hidesAGroupOnSomePage).findFirst()
+                .orElseThrow(() -> new AssertionError("content has no topic with a page where a group is empty"));
+        List<List<Item>> expected = SiteSupport.topicPages(topic.name());
+        try (BrowserContext fresh = visitor()) {
+            Page page = fresh.newPage();
+            page.navigate(site + "topics/" + topic.id() + "/");
+
+            // Step 5 and Step 6 forwards: every page shows its three items, the counter and the buttons follow.
+            for (int i = 0; i < expected.size(); i++) {
+                assertShows(page, expected, i);
+                if (i < expected.size() - 1) {
+                    page.locator("[data-action=next]").click();
+                }
+            }
+            // Next on the last page stays on the last page.
+            page.locator("[data-action=next]").click();
+            assertShows(page, expected, expected.size() - 1);
+            // Step 6 backwards.
+            for (int i = expected.size() - 2; i >= 0; i--) {
+                page.locator("[data-action=prev]").click();
+                assertShows(page, expected, i);
+            }
+            // Previous on the first page stays on the first page.
+            page.locator("[data-action=prev]").click();
+            assertShows(page, expected, 0);
+        }
+    }
+
+    private static void assertShows(Page page, List<List<Item>> expected, int index) {
+        List<Item> items = expected.get(index);
+        String where = "page " + (index + 1) + " of " + expected.size();
+        @SuppressWarnings("unchecked")
+        List<String> titles = (List<String>) page.evaluate("Array.from(document.querySelectorAll('.related-card-title a'))"
+                + ".filter(a => a.offsetParent !== null).map(a => a.textContent.trim())");
+        assertThat(titles).as("items on %s", where).containsExactlyElementsOf(items.stream().map(i -> normalized(i.title())).toList());
+        assertThat(visible(page, "#episodes-section")).as("episode group on %s", where)
+                .isEqualTo(items.stream().anyMatch(Item::isEpisode));
+        assertThat(visible(page, "#posts-section")).as("article group on %s", where)
+                .isEqualTo(items.stream().anyMatch(i -> !i.isEpisode()));
+        assertThat(page.locator("[data-current]").innerText().trim()).as("current page on %s", where)
+                .isEqualTo(String.valueOf(index + 1));
+        assertThat(page.locator("[data-total]").innerText().trim()).as("total pages on %s", where)
+                .isEqualTo(String.valueOf(expected.size()));
+        assertThat(disabled(page, "prev")).as("previous disabled on %s", where).isEqualTo(index == 0);
+        assertThat(disabled(page, "next")).as("next disabled on %s", where).isEqualTo(index == expected.size() - 1);
+    }
+
+    private static boolean visible(Page page, String selector) {
+        return page.locator(selector).count() > 0 && page.locator(selector).isVisible();
+    }
+
+    private static boolean disabled(Page page, String action) {
+        return page.locator("[data-action=" + action + "]").getAttribute("class").contains("pagination-btn--disabled");
     }
 
     @Test

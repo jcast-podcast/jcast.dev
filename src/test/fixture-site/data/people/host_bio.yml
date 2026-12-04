@@ -1,0 +1,6 @@
+# UC-005 A1: no about_blurb, so the introduction is the bio (not the description).
+name: "Host Bio"
+id: "https://jcast.dev/#person-host_bio"
+bio: "BIO-TEXT of host bio."
+description: "DESCRIPTION-TEXT of host bio."
+image: "/images/avatars/oumaima-avatar.webp"

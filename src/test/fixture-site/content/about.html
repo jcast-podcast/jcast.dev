@@ -1,0 +1,89 @@
+---
+title: "Over JCast"
+layout: default
+link: /about/
+description: "Leer JCast kennen: een Nederlandstalige developer podcast over Java, software engineering, AI, tooling, soft skills en developer life, gemaakt door Oumaima, Viktor en Maarten."
+hosts:
+  - id: "host_bio"
+  - id: "host_desc"
+topics:
+  - "Alpha"
+---
+{#let people=cdi:people settings=cdi:settings}
+<section class="about-page">
+    <h1 class="list-page-title">{=page.title}</h1>
+
+    <p class="about-lead">
+        Wij zijn Oumaima, Viktor en Maarten. Drie developers met een liefde voor code en een gezonde dosis chaos.
+        Wat begon als een leuk zijproject tussen collega's, is uitgegroeid tot een vaste maandelijkse afspraak.
+        Elke maand praten we over Java, software engineering, architectuur, AI, tooling en developer life,
+        soms met een gast uit de community, soms gewoon met ons drieën.
+    </p>
+
+    <article class="about-card">
+        <p class="about-card-line">
+            <strong>Voor wie:</strong> developers, architects, tech leads en iedereen die nieuwsgierig is naar hoe software echt gemaakt wordt.
+        </p>
+        <p class="about-card-line">
+            <strong>Luisteren:</strong> via <a href="/episodes/">jcast.dev</a>,
+            <a href="{=settings.platform('spotify').url}" target="_blank" rel="noopener noreferrer">Spotify</a>,
+            <a href="{=settings.platform('apple').url}" target="_blank" rel="noopener noreferrer">Apple Podcasts</a>
+            of de <a href="{=cdi:podcast.webFeed}" target="_blank" rel="noopener noreferrer">podcastfeed</a>.
+        </p>
+        <p class="about-card-line about-card-line--last">
+            <strong>Hallo zeggen?</strong> Via
+            <a href="{=settings.instagram}" target="_blank" rel="noopener noreferrer">Instagram</a>
+            of <a href="mailto:{=settings.email}">e-mail</a>. Wij antwoorden sneller dan je CI/CD pipeline.
+        </p>
+        <div class="about-card-footer">
+            <div class="about-card-topics" aria-label="Onderwerpen">
+                {#for topic in page.allTopics}
+                <a class="topic-pill" href="/topics/{=topic.topicKey}/">{=topic}</a>
+                {/for}
+            </div>
+        </div>
+    </article>
+
+    <section class="crew-section" aria-labelledby="crew-title">
+        <h2 id="crew-title">De JCrew</h2>
+
+    <div class="crew-list">
+        {#for ref in page.data.hosts}
+        {#let host=people.get(ref.id)}
+        {#if host}
+        <article class="crew-member">
+            <div class="crew-photo-container">
+                {#include partials/picture img=host.portraitPicture alt=str:concat("Portret van ", host.name) class="crew-photo" sizes="150px" width=240 height=240 /}
+            </div>
+            <div class="crew-info">
+                <h3>{=host.name}</h3>
+                <p>{=host.intro}</p>
+                <div class="crew-socials">
+                    {#if host.url}
+                    <a href="{=host.url}" target="_blank" rel="noopener noreferrer"
+                       aria-label="Website van {=host.name}">
+                        {#include partials/icon name="world" /}
+                    </a>
+                    {/if}
+                    {#if host.socialLinks.linkedin??}
+                    <a href="{=host.socialLinks.linkedin}" target="_blank" rel="noopener noreferrer"
+                       aria-label="LinkedIn-profiel van {=host.name}">
+                        {#include partials/icon name="brand-linkedin" /}
+                    </a>
+                    {/if}
+                    {#if host.socialLinks.instagram??}
+                    <a href="{=host.socialLinks.instagram}" target="_blank" rel="noopener noreferrer"
+                       aria-label="Instagram-profiel van {=host.name}">
+                        {#include partials/icon name="brand-instagram" /}
+                    </a>
+                    {/if}
+                </div>
+            </div>
+        </article>
+        {/if}
+        {/let}
+        {/for}
+    </div>
+    </section>
+</section>
+{/let}
