@@ -41,5 +41,6 @@ Voor 2027 hebben de drie plannen voor meer coole gasten, waarvan er al een paar 
 - [AI Unified Process door Simon Martinelli](https://unifiedprocess.ai/)
 - [Hugo](https://gohugo.io/)
 - [Quarkus](https://quarkus.io/)
+- [Agentic development is fundamentally changing: de getuigenis van Viktor bij Sopra Steria](https://careers.soprasteria.be/testimonial/2026-6/agentic-development-is-fundamentally-changing)
 - [Archon](https://archon.diy)
 - [Model Context Protocol](https://modelcontextprotocol.io/)
