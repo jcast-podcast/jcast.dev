@@ -233,4 +233,37 @@ class UC009PublishDueContentTest {
         assertThat(result.exitCode()).isNotZero();
         assertThat(printed(result)).isEmpty();
     }
+
+    @Test
+    @DisplayName("A4: a date that cannot be read is a warning for that page, which is left out; the other pages are printed")
+    void unreadableDate() throws Exception {
+        episode("s01e01-kapot", "morgen-ergens", "");
+        episode("s01e02-goed", day(-3), "");
+        ScriptRunner.Result result = run();
+        assertThat(result.exitCode()).as(result.err()).isZero();
+        assertThat(result.err()).contains("warning").contains("s01e01-kapot");
+        assertThat(printed(result)).containsExactly(SITE + "/episodes/s01e02-goed/");
+    }
+
+    @Test
+    @DisplayName("A4: front matter that cannot be read is a warning for that page, which is left out; the other pages are printed")
+    void unreadableFrontMatter() throws Exception {
+        write(repository.resolve("content/blog/2026-01-01-kapot/index.md"), "---\ntitle: [niet dicht\ndate: x: y\n---\n");
+        article("2026-01-02-goed", day(-3), "slug: \"2026-01-02-goed\"\n");
+        ScriptRunner.Result result = run();
+        assertThat(result.exitCode()).as(result.err()).isZero();
+        assertThat(result.err()).contains("warning").contains("2026-01-01-kapot");
+        assertThat(printed(result)).containsExactly(SITE + "/blog/2026-01-02-goed/");
+    }
+
+    @Test
+    @DisplayName("A4: a page without any front matter is a warning for that page, which is left out; the other pages are printed")
+    void noFrontMatter() throws Exception {
+        write(repository.resolve("content/episodes/s01e01-leeg/index.md"), "Alleen tekst.\n");
+        episode("s01e02-goed", day(-3), "");
+        ScriptRunner.Result result = run();
+        assertThat(result.exitCode()).as(result.err()).isZero();
+        assertThat(result.err()).contains("warning").contains("s01e01-leeg");
+        assertThat(printed(result)).containsExactly(SITE + "/episodes/s01e02-goed/");
+    }
 }

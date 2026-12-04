@@ -92,6 +92,18 @@ class UC007LinkCheckTest {
     }
 
     @Test
+    @DisplayName("Step 7: an address of a feed that is not in the build is reported with the feed it is in")
+    void brokenFeedEntry() throws Exception {
+        page("episodes/a/index.html", "<p>a</p>");
+        write(build.resolve("index.xml"), "<rss><channel><item><link>https://jcast.dev/episodes/a/</link></item>"
+                + "<item><link>https://jcast.dev/episodes/gone/</link></item></channel></rss>");
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("error: /index.xml: https://jcast.dev/episodes/gone/")
+                .doesNotContain("/episodes/a/").contains("1 error(s)");
+    }
+
+    @Test
     @DisplayName("A6, BR-008: a dead link typed in the text of an article is a warning and does not stop the publication")
     void deadLinkInArticleText() throws Exception {
         page("blog/a/index.html",
