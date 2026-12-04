@@ -1,15 +1,15 @@
 package dev.jcast.site;
 
+import io.quarkiverse.roq.frontmatter.runtime.model.Page;
+import io.vertx.core.json.JsonArray;
+import io.vertx.core.json.JsonObject;
+
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-
-import io.quarkiverse.roq.frontmatter.runtime.model.Page;
-import io.vertx.core.json.JsonArray;
-import io.vertx.core.json.JsonObject;
 
 /** Schema.org structured data for a page (port of the Hugo partial seo/jsonld.html). */
 public final class JsonLd {
@@ -130,7 +130,7 @@ public final class JsonLd {
                 }
             });
         }
-        JsonArray roles = roles(new ArrayList<>(hostKeys), "host");
+        JsonArray roles = hosts(new ArrayList<>(hostKeys));
         if (!roles.isEmpty()) {
             series.put("actor", roles);
         }
@@ -148,7 +148,7 @@ public final class JsonLd {
         } else if (season != null && season.hosts() != null) {
             hostKeys.addAll(season.hosts());
         }
-        JsonArray actors = roles(hostKeys, "host");
+        JsonArray actors = hosts(hostKeys);
 
         Set<String> seen = new LinkedHashSet<>();
         for (String guestId : Content.guestIds(page)) {
@@ -247,12 +247,12 @@ public final class JsonLd {
                 .put("itemListElement", items);
     }
 
-    private JsonArray roles(List<String> personKeys, String roleName) {
+    private JsonArray hosts(List<String> personKeys) {
         JsonArray roles = new JsonArray();
         for (String key : personKeys) {
             People.Person p = people.get(key);
             if (p != null && present(p.name())) {
-                roles.add(new JsonObject().put("@type", "Role").put("roleName", roleName).put("actor", person(p, null)));
+                roles.add(new JsonObject().put("@type", "Role").put("roleName", "host").put("actor", person(p, null)));
             }
         }
         return roles;

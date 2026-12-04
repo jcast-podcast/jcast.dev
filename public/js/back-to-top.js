@@ -1,8 +1,8 @@
 (function () {
-    var button = document.getElementById('back-to-top');
+    const button = document.getElementById('back-to-top');
     if (!button) return;
 
-    var threshold = 400;
+    const threshold = 400;
 
     function toggleVisibility() {
         if (window.scrollY > threshold) {
@@ -13,7 +13,7 @@
     }
 
     button.addEventListener('click', function () {
-        var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
     });
 

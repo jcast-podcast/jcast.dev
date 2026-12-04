@@ -1,11 +1,9 @@
 package dev.jcast.site;
 
-import static io.restassured.RestAssured.given;
-import static io.restassured.RestAssured.when;
-import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.not;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import io.quarkiverse.roq.testing.RoqAndRoll;
+import io.quarkus.test.junit.QuarkusTest;
+import io.vertx.core.json.JsonObject;
+import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -18,11 +16,12 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-import org.junit.jupiter.api.Test;
-
-import io.quarkiverse.roq.testing.RoqAndRoll;
-import io.quarkus.test.junit.QuarkusTest;
-import io.vertx.core.json.JsonObject;
+import static io.restassured.RestAssured.given;
+import static io.restassured.RestAssured.when;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Generates the whole site once (any template error fails the build) and checks it as it is served. */
 @QuarkusTest
@@ -109,11 +108,11 @@ class SiteTest {
                 .extract().asString();
         Matcher m = Pattern.compile("<script type=\"application/ld\\+json\">(.*?)</script>", Pattern.DOTALL)
                 .matcher(html);
-        assertFalse(!m.find(), "JSON-LD missing");
+        assertTrue(m.find(), "JSON-LD missing");
         JsonObject ld = new JsonObject(m.group(1).replace("<\\/", "</"));
         String graph = ld.getJsonArray("@graph").encode();
-        assertFalse(!graph.contains("\"PodcastEpisode\""), graph);
-        assertFalse(!graph.contains("https://jcast.dev/images/thumbnails/s01e01.webp"), "legacy image address");
+        assertTrue(graph.contains("\"PodcastEpisode\""), graph);
+        assertTrue(graph.contains("https://jcast.dev/images/thumbnails/s01e01.webp"), "legacy image address");
     }
 
     @Test
