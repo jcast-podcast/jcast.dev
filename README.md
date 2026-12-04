@@ -50,6 +50,7 @@ Welkom bij de codebase van **[jcast.dev](https://jcast.dev)**: de website van JC
 ├── web/app/styles.css                       # styling (gebundeld met hash door de Web Bundler)
 ├── public/                                  # favicons, logo's, avatars, js, verificatiebestanden
 ├── config/application.properties            # Roq-configuratie: collecties, links, genegeerde bestanden
+├── docs/                                    # use cases en entity model (AI Unified Process)
 ├── scripts/                                 # export-legacy-images, verify-image-output, submit-indexnow
 │   ├── publish/DuePages.java                # welke posts hun datum bereikten maar nog niet live staan
 │   └── validate/                            # Frontmatter.java en BuiltSite.java (JBang)
@@ -329,6 +330,7 @@ Ze worden per seizoen gerefereerd in `data/podcast.yml` onder `seasons[].hosts`.
 * **Nederlandse datums** via `Content.dutchDate`
 * **Auto-release** van afleveringen op de eerste maandag van de maand
 * **Renovate** voor dependency-updates (Maven, Terraform en GitHub Actions)
+* **Use cases en entity model** in `docs/` (AI Unified Process)
 * Handgemaakte, responsive layout in pure CSS, met multi-author support en centrale people data
 
 ## URLs
