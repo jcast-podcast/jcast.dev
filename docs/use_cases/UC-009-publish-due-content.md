@@ -46,6 +46,14 @@
 
 1. Use case continues at step 2.
 
+### A4: Unreadable Date
+
+**Trigger:** The front matter of an episode or article cannot be read, or its date cannot be read (step 2)  
+**Flow:**
+
+1. System reports a warning for that page and leaves it out of the due pages.
+2. Use case continues at step 2 for the other pages.
+
 ## Postconditions
 
 ### Success Postconditions
