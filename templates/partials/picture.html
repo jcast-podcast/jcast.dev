@@ -1,0 +1,10 @@
+{! A responsive image (UC-001 BR-007), see Pictures.java. Params: img (a Picture), alt, class, sizes; optional width and height
+   (the box the image is shown in), style, loading (default lazy). Without sets (an external image) a plain img. !}
+{#if img.responsive}
+<picture>
+    <source type="image/webp" srcset="{=img.webpSet}" sizes="{=sizes}">
+    <img src="{=img.src}" srcset="{=img.jpgSet}" sizes="{=sizes}" alt="{=alt}" class="{=class}" loading="{=loading ?: 'lazy'}" decoding="async" width="{=width ?: img.width}" height="{=height ?: img.height}"{#if style??} style="{=style}"{/if}>
+</picture>
+{#else}
+<img src="{=img.src}" alt="{=alt}" class="{=class}" loading="{=loading ?: 'lazy'}" decoding="async"{#if width??} width="{=width}" height="{=height}"{/if}{#if style??} style="{=style}"{/if}>
+{/if}

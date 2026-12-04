@@ -1,0 +1,34 @@
+---
+layout: default
+---
+{! UC-003 Read Blog Article: title, date, topics and image (Step 4), authors (Step 5, A2), text (Step 6) and related
+   content (Step 8). !}
+{@io.quarkiverse.roq.frontmatter.runtime.model.DocumentPage page}
+<article class="episode-single">
+    <h1 class="episode-title">{=page.title}</h1>
+    <time datetime="{=page.date.isoDate}" class="episode-date">
+        {=page.date.nlDate}
+    </time>
+
+    {#include partials/topic-pills page=page /}
+
+    {#if page.blogImage}
+    <div class="episode-thumbnail-container">
+        {#include partials/picture img=page.blogPicture alt=page.blogImageAlt class="episode-thumbnail" sizes="(max-width: 768px) 100vw, 400px" /}
+    </div>
+    {/if}
+
+    {#for author in page.authors}
+    {#if author.profile}
+    {#include partials/person-card person=author.profile role="Auteur" text=author.profile.bio altPrefix="Foto van " /}
+    {#else}
+    <div class="guest-info"><div class="guest-info-desktop"><div class="guest-details"><strong>Auteur: {=author.name}</strong></div></div></div>
+    {/if}
+    {/for}
+
+    <div class="episode-body">
+        {#insert /}
+    </div>
+
+    {#include partials/related-content page=page /}
+</article>

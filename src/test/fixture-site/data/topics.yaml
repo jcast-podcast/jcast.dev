@@ -1,0 +1,14 @@
+# Four topics, each with a description (UC-004 BR-004). Delta is the fourth topic of s01e02, which cards and related
+# content leave out, and the topic of the article without anything related.
+- id: alpha
+  name: "Alpha"
+  description: "Alpha: the topic most fixture items share."
+- id: beta
+  name: "Beta"
+  description: "Beta: the second topic most fixture items share."
+- id: gamma
+  name: "Gamma"
+  description: "Gamma: the special, and the third topic of s01e02."
+- id: delta
+  name: "Delta"
+  description: "Delta: the article without related content, and the cut fourth topic of s01e02."

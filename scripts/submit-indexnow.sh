@@ -1,4 +1,5 @@
 #!/bin/bash
+# UC-007 step 9: tells the Search Engine which pages changed and which are new.
 # Submits only the URLs affected by real content changes to IndexNow, instead
 # of re-submitting the entire sitemap on every push. Follows IndexNow's own
 # automation guidance: detect meaningful changes (not cosmetic/layout-only
@@ -6,14 +7,19 @@
 # with its HTTP response code.
 #
 # How it works:
-#   1. Diffs `content/` between BEFORE_SHA and AFTER_SHA (the previous and
-#      current commit on trunk) to find which content files actually changed.
+#   1. Diffs `content/` between BEFORE_SHA and AFTER_SHA (the commit the live
+#      site was built from and the current one) to find which content files
+#      actually changed.
 #      Changes to layouts/, assets/css/, etc. are intentionally ignored - a
 #      CSS tweak shouldn't trigger a reindex of every page on the site.
 #   2. Maps each changed content file to its real rendered URL by checking
-#      the `public/` directory Hugo already built in this workflow run
+#      the `target/roq/` directory Roq already generated in this workflow run
 #      (rather than guessing slug conventions by hand). A content file that
 #      didn't produce output (draft, future-dated, etc.) is skipped.
+#   2b. Adds the pages in this build's sitemap that PREVIOUS_SITEMAP (the live
+#      sitemap, fetched before the sync) does not list: a post whose date came
+#      without any file changing, or the content of a push whose own deploy was
+#      skipped while another one ran.
 #   3. Filters out URLs already submitted in the last DEBOUNCE_SECONDS,
 #      tracked in a small state file (.indexnow-state.json) that the CI
 #      workflow caches between runs.
@@ -22,12 +28,16 @@
 #
 # Env vars:
 #   BEFORE_SHA          Previous commit SHA to diff from (CI sets this from
-#                        github.event.before). Required unless INDEXNOW_FULL=true.
+#                        the last successful deploy). Without it only new pages
+#                        from PREVIOUS_SITEMAP are submitted.
 #   AFTER_SHA            Commit SHA to diff to. Defaults to HEAD.
 #   INDEXNOW_FULL         Optional. Set to "true" to fall back to the old
 #                        behavior (submit every URL in sitemap.xml) - useful
 #                        for a one-off bootstrap/recovery submission, run
 #                        manually, not from CI.
+#   PREVIOUS_SITEMAP     Optional. The live sitemap.xml from before this deploy.
+#                        An empty or missing file is ignored, never read as
+#                        "every page is new".
 #   DEBOUNCE_SECONDS     Optional. Minimum time between two submissions of the
 #                        same URL. Defaults to 300 (5 minutes).
 #   STATE_FILE           Optional. Defaults to .indexnow-state.json.
@@ -38,6 +48,7 @@ KEY="e84f00293ef64def8fe98ebc539f3ae7"
 HOST="jcast.dev"
 BASE_URL="https://${HOST}"
 SITEMAP_URL="${BASE_URL}/sitemap.xml"
+OUTPUT_DIR="${OUTPUT_DIR:-target/roq}"
 
 AFTER_SHA="${AFTER_SHA:-HEAD}"
 INDEXNOW_FULL="${INDEXNOW_FULL:-false}"
@@ -94,10 +105,10 @@ print(json.dumps(urls))
   return 1
 }
 
-# --- Full-sitemap fallback (manual/bootstrap use only) ---------------------
+# --- Full-sitemap fallback (manual/bootstrap use only): UC-007 A8 ------------
 if [ "$INDEXNOW_FULL" = "true" ]; then
   log "INDEXNOW_FULL=true - submitting every URL from ${SITEMAP_URL} (bypasses change detection and debounce)."
-  URLS=$("$CURL_BIN" -fsSL "$SITEMAP_URL" | grep -oP '(?<=<loc>)[^<]+' || true)
+  URLS=$("$CURL_BIN" -fsSL "$SITEMAP_URL" | grep -o '<loc>[^<]*' | sed 's/^<loc>//' || true)
   if [ -z "$URLS" ]; then
     log "No URLs found in sitemap, aborting."
     exit 1
@@ -106,34 +117,24 @@ if [ "$INDEXNOW_FULL" = "true" ]; then
   exit $?
 fi
 
-# --- Change-detection path (default, used by CI) ----------------------------
+# --- Change-detection path (default, used by CI): UC-007 step 9, A3 ---------
+CHANGED_FILES=""
 if [ -z "${BEFORE_SHA:-}" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
-  log "No previous commit to diff against (first push on this branch, or history unavailable)."
-  log "Skipping IndexNow submission. Run with INDEXNOW_FULL=true to submit the full sitemap once instead."
-  exit 0
-fi
-
-if ! git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+  log "No previous commit to diff against; only pages new in the sitemap are submitted."
+elif ! git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
   log "BEFORE_SHA (${BEFORE_SHA}) is not available locally - checkout probably used a shallow clone."
-  log "Skipping IndexNow submission rather than guessing what changed."
-  exit 0
+  log "Only pages new in the sitemap are submitted, rather than guessing what changed."
+else
+  CHANGED_FILES=$(git diff --name-only "$BEFORE_SHA" "$AFTER_SHA" -- content/ || true)
+  if [ -z "$CHANGED_FILES" ]; then
+    log "No changes under content/ since ${BEFORE_SHA:0:7}."
+    log "(Layout, CSS, and other non-content changes are intentionally ignored.)"
+  else
+    log "Changed content files (${BEFORE_SHA:0:7}..${AFTER_SHA:0:7}):"
+    printf '%s\n' "$CHANGED_FILES" | sed 's/^/  - /'
+  fi
 fi
 
-CHANGED_FILES=$(git diff --name-only "$BEFORE_SHA" "$AFTER_SHA" -- content/ || true)
-
-if [ -z "$CHANGED_FILES" ]; then
-  log "No changes under content/ in this push - nothing meaningful to submit to IndexNow."
-  log "(Layout, CSS, and other non-content changes are intentionally ignored.)"
-  exit 0
-fi
-
-log "Changed content files (${BEFORE_SHA:0:7}..${AFTER_SHA:0:7}):"
-printf '%s\n' "$CHANGED_FILES" | sed 's/^/  - /'
-
-# Map each changed content file to its rendered URL by checking what Hugo
-# actually produced in public/ during this run - avoids hand-rolling Hugo's
-# slug/permalink logic and naturally skips files that didn't render (drafts,
-# future-dated posts, deleted content, etc.).
 CANDIDATE_URLS=""
 while IFS= read -r file; do
   [ -n "$file" ] || continue
@@ -147,8 +148,11 @@ while IFS= read -r file; do
       [ "$url_path" = "content" ] && url_path=""
       url_path="${url_path#content/}"
       ;;
-    *.md)
-      slug="${base%.md}"
+    index.html)
+      url_path=""
+      ;;
+    *.md|*.html)
+      slug="${base%.*}"
       url_path="${dir#content/}"
       [ "$url_path" = "content" ] && url_path=""
       if [ -n "$url_path" ]; then
@@ -164,8 +168,10 @@ while IFS= read -r file; do
       ;;
   esac
 
-  public_index="public/${url_path}/index.html"
-  [ -z "$url_path" ] && public_index="public/index.html"
+  # Roq lowercases episode addresses (s02e02-...-Frankrijk -> ...-frankrijk).
+  url_path="$(printf '%s' "$url_path" | tr '[:upper:]' '[:lower:]')"
+  public_index="${OUTPUT_DIR}/${url_path}/index.html"
+  [ -z "$url_path" ] && public_index="${OUTPUT_DIR}/index.html"
 
   if [ -f "$public_index" ]; then
     CANDIDATE_URLS="${CANDIDATE_URLS}${BASE_URL}/${url_path:+${url_path}/}
@@ -175,15 +181,29 @@ while IFS= read -r file; do
   fi
 done <<< "$CHANGED_FILES"
 
+# Pages this build adds to the sitemap. Both sitemaps list absolute addresses.
+sitemap_locs() { grep -o '<loc>[^<]*' | sed 's/^<loc>//' | sort -u; }
+if [ -n "${PREVIOUS_SITEMAP:-}" ] && [ -s "$PREVIOUS_SITEMAP" ] && [ -f "${OUTPUT_DIR}/sitemap.xml" ]; then
+  NEW_PAGES=$(comm -13 <(sitemap_locs < "$PREVIOUS_SITEMAP") <(sitemap_locs < "${OUTPUT_DIR}/sitemap.xml"))
+  if [ -n "$NEW_PAGES" ]; then
+    log "Pages new since the live sitemap:"
+    printf '%s\n' "$NEW_PAGES" | sed 's/^/  - /'
+    CANDIDATE_URLS="${CANDIDATE_URLS}${NEW_PAGES}
+"
+  fi
+else
+  log "No live sitemap to compare with; new pages are only found through changed content."
+fi
+
 # Dedupe (a page bundle can have multiple changed files, e.g. index.md + image)
 CANDIDATE_URLS=$(printf '%s\n' "$CANDIDATE_URLS" | sed '/^$/d' | sort -u)
 
 if [ -z "$CANDIDATE_URLS" ]; then
-  log "Changed content files didn't map to any rendered URL - nothing to submit."
+  log "No changed or new page - nothing to submit."
   exit 0
 fi
 
-# --- Debounce: skip URLs submitted within DEBOUNCE_SECONDS ------------------
+# --- Debounce: skip URLs submitted within DEBOUNCE_SECONDS: UC-007 BR-003, A4
 [ -f "$STATE_FILE" ] || echo '{}' > "$STATE_FILE"
 
 NOW_EPOCH=$(date +%s)

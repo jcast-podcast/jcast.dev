@@ -1,0 +1,7 @@
+{! Card for related content and topic listings. Params: item, chars, heading ("h2"/"h3"/"h4") !}
+<article class="related-card{#if listing} taxonomy-entry{/if}">
+    <p class="related-kicker">{#if item.isEpisode}{=item.shortBadge}{#else}Blog{/if}</p>
+    <{=heading} class="related-card-title"><a href="{=item.url}">{=item.title}</a></{=heading}>
+    <p class="related-summary">{=item.summary(chars)}</p>
+    {#include partials/topic-links topics=item.cardTopics /}
+</article>

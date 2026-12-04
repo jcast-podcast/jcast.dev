@@ -1,0 +1,7 @@
+{! Topics section on an episode or article page. Param: page !}
+{#if page.cardTopics}
+<section class="content-topics" aria-label="Onderwerpen">
+    <h2 class="related-heading">Onderwerpen</h2>
+    {#include partials/topic-links topics=page.cardTopics /}
+</section>
+{/if}

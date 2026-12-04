@@ -1,0 +1,52 @@
+---
+layout: default
+---
+{! UC-004 Step 4-7: a topic with its count, the choice of topics (A1), episodes then articles, three per page (BR-002),
+   no page navigation for three items or fewer (A2). !}
+{@io.quarkiverse.roq.frontmatter.runtime.model.DocumentPage page}
+{#let items=page.topicItems}
+<section class="taxonomy-page">
+    <h1 class="list-page-title">{=page.data.name}</h1>
+    <div class="topic-switcher">
+        <p class="blog-intro">{=items.size} {#if items.size == 1}stuk{#else}stukken{/if} content over {=page.data.name.toLowerCase}.</p>
+        <label for="topic-select" class="sr-only">Ander onderwerp</label>
+        <select id="topic-select" class="topic-select">
+            {#for entry in site.topicDirectory}
+            <option value="{=entry.page.url}"{#if entry.page.data.id == page.data.id} selected{/if}>{=entry.page.data.name} ({=entry.count})</option>
+            {/for}
+        </select>
+    </div>
+
+    {#if items.episodes}
+    <div class="taxonomy-group" id="episodes-section">
+        <h2 class="related-subheading">Afleveringen</h2>
+        <div class="related-grid taxonomy-grid-wide" id="episodes-grid">
+            {#for item in items.episodes}
+            {#include partials/related-card item=item chars=220 heading="h3" listing=true /}
+            {/for}
+        </div>
+    </div>
+    {/if}
+
+    {#if items.posts}
+    <div class="taxonomy-group" id="posts-section">
+        <h2 class="related-subheading">Blog</h2>
+        <div class="related-grid taxonomy-grid-wide" id="posts-grid">
+            {#for item in items.posts}
+            {#include partials/related-card item=item chars=220 heading="h3" listing=true /}
+            {/for}
+        </div>
+    </div>
+    {/if}
+
+    {#if items.pages > 1}
+    <nav class="pagination" aria-label="Paginering" id="content-pagination">
+        <button type="button" class="pagination-btn" data-action="prev" aria-label="Vorige pagina">← Vorige</button>
+        <span class="pagination-info"><span data-current>1</span> / <span data-total>{=items.pages}</span></span>
+        <button type="button" class="pagination-btn" data-action="next" aria-label="Volgende pagina">Volgende →</button>
+    </nav>
+    {/if}
+</section>
+{/let}
+<script src="/js/topic-pagination.js" defer></script>
+<script src="/js/topic-switcher.js" defer></script>

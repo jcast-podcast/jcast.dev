@@ -1,0 +1,37 @@
+# Site-wide instellingen (voorheen [params] in hugo.toml).
+description: "De Nederlandstalige developer podcast over Java, software engineering, AI, tooling en developer life."
+author: "Oumaima Zerouali, Viktor Van Steenweghen & Maarten Casteels"
+keywords: "Nederlandstalige podcast, Belgische podcast, tech podcast, Java podcast, software development podcast, IT podcast België, developer podcast, programmeren, clean code, agile"
+ogImage: "/images/logo-without-bg.png"
+instagram: "https://www.instagram.com/jcast_crew/"
+email: "hallo.jcast@gmail.com"
+# Volgorde = volgorde van de iconen op de site.
+platforms:
+  - key: spotify
+    label: "Spotify"
+    icon: brand-spotify
+    url: "https://open.spotify.com/show/3wfdG6IjCoJjfEx33MsM2W"
+  - key: apple
+    label: "Apple Podcasts"
+    icon: brand-apple
+    url: "https://podcasts.apple.com/podcast/jcast/id1814550001"
+  - key: amazon
+    label: "Amazon Music"
+    icon: brand-amazon
+    url: "https://music.amazon.com/podcasts/bcbbf086-31fc-4cc5-b497-cbd9600ae48f"
+  - key: itunes
+    label: "iTunes"
+    icon: headphones
+    url: "https://pca.st/itunes/1814550001"
+  - key: deezer
+    label: "Deezer"
+    icon: brand-deezer
+    url: "https://www.deezer.com/show/1001888441"
+  - key: playerfm
+    label: "Player FM"
+    icon: headphones
+    url: "https://player.fm/series/series-3665934"
+  - key: podcastaddict
+    label: "Podcast Addict"
+    icon: rss
+    url: "https://podcastaddict.com/podcast/jcast/5881797"

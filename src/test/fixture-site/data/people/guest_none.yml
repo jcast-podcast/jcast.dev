@@ -1,0 +1,4 @@
+# UC-002 BR-004: neither image nor thumbnail, so no portrait.
+name: "Guest None"
+id: "https://jcast.dev/#person-guest_none"
+description: "Guest without any picture."

@@ -1,0 +1,98 @@
+package dev.jcast.site;
+
+import io.quarkiverse.roq.testing.RoqAndRoll;
+import io.quarkus.test.junit.QuarkusTest;
+import io.vertx.core.json.JsonObject;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import static dev.jcast.site.SiteSupport.*;
+import static io.restassured.RestAssured.when;
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * Generates the whole site once (any template error fails the build) and checks what belongs to no use case: the
+ * feeds, the page for an unknown address, the structured data and the social image.
+ */
+@QuarkusTest
+@RoqAndRoll(port = 18200) // its own port, see RoqServerReady
+class SiteTest {
+
+    @Test
+    void homePageHasItsTitle() {
+        assertThat(get("/")).contains("<title>JCast - De Nederlandstalige developer podcast");
+    }
+
+    @Test
+    void episodeStructuredDataIsValid() {
+        JsonObject episode = podcastEpisode("/episodes/s01e01-professional-developer-what/");
+        assertThat(episode.getString("name")).isNotBlank();
+        assertThat(episode.getString("image")).as("legacy image address")
+                .isEqualTo("https://jcast.dev/images/thumbnails/s01e01.webp");
+        assertThat(roles(episode)).extracting(Role::name).containsOnly(JsonLd.HOST);
+    }
+
+    @Test
+    void guestIsTaggedAsGuest() {
+        JsonObject episode = podcastEpisode(
+                "/episodes/s02e01-van-commodore-64-tot-java-champion-code-begrijpelijk-maken/");
+        assertThat(roles(episode)).contains(
+                new Role(JsonLd.GUEST, "Frank Delporte"),
+                new Role(JsonLd.HOST, "Oumaima Zerouali"),
+                new Role(JsonLd.HOST, "Viktor Van Steenweghen"),
+                new Role(JsonLd.HOST, "Maarten Casteels"));
+    }
+
+    /** A person's role on an episode, as the structured data names it. */
+    private record Role(String name, String person) {
+    }
+
+    private static List<Role> roles(JsonObject episode) {
+        return episode.getJsonArray("actor").stream().map(JsonObject.class::cast)
+                .map(r -> new Role(r.getString("roleName"), r.getJsonObject("actor").getString("name")))
+                .toList();
+    }
+
+    /** The PodcastEpisode node of the page's JSON-LD graph. */
+    private static JsonObject podcastEpisode(String path) {
+        Matcher m = Pattern.compile("<script type=\"application/ld\\+json\">(.*?)</script>", Pattern.DOTALL)
+                .matcher(get(path));
+        assertThat(m.find()).as("JSON-LD on %s", path).isTrue();
+        JsonObject ld = new JsonObject(m.group(1).replace("<\\/", "</"));
+        return ld.getJsonArray("@graph").stream().map(JsonObject.class::cast)
+                .filter(node -> "PodcastEpisode".equals(node.getString("@type")))
+                .findFirst().orElseThrow(() -> new AssertionError("no PodcastEpisode on " + path));
+    }
+
+    @Test
+    void socialImageUsesBundleFile() {
+        assertThat(get("/episodes/s01e01-professional-developer-what/")).contains(
+                "og:image\" content=\"https://jcast.dev/episodes/s01e01-professional-developer-what/social.png\"");
+    }
+
+    /** Only the widths the site offers, of images that exist: anything else is not a page of the site. */
+    @Test
+    void unknownImageVariantsAreNotFound() {
+        String episode = "/episodes/s01e01-professional-developer-what/";
+        when().get(episode + "thumbnail-500w.webp").then().statusCode(404);
+        when().get(episode + "nothing-320w.webp").then().statusCode(404);
+        when().get("/episodes/no-such-episode/thumbnail-320w.webp").then().statusCode(404);
+    }
+
+    @Test
+    void feedsAndSitemapExist() {
+        assertThat(get("/index.xml")).contains("<rss");
+        assertThat(get("/episodes/index.xml")).contains("<item>");
+        assertThat(get("/blog/index.xml")).contains("<item>");
+        assertThat(get("/sitemap.xml")).contains("/episodes/s01e01-professional-developer-what/")
+                .doesNotContain("index.xml");
+    }
+
+    @Test
+    void notFoundPageExists() {
+        assertThat(get("/404.html")).contains("Deze route bestaat niet");
+    }
+}

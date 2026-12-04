@@ -1,11 +1,14 @@
 #!/bin/sh
+# UC-007 step 6 and A2: every expected image is in the build, in every width, or the publication stops.
 set -eu
 
 repo_root="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 cd "$repo_root"
 
-if [ ! -f public/index.html ]; then
-  echo "public/ is missing; run hugo --minify first" >&2
+out="${OUTPUT_DIR:-target/roq}"
+
+if [ ! -f "$out/index.html" ]; then
+  echo "$out/ is missing; generate the site first (./mvnw package quarkus:run -Dquarkus.roq.generator.batch=true)" >&2
   exit 1
 fi
 
@@ -36,31 +39,48 @@ reject_grep() {
   fi
 }
 
-require_file "public/images/thumbnails/s01e01.webp"
-require_file "public/images/blog/logo.png"
-require_file "public/images/avatars/maarten-avatar.webp"
-require_file "public/images/logo-without-bg.png"
+require_file "$out/images/thumbnails/s01e01.webp"
+require_file "$out/images/blog/logo.png"
+require_file "$out/images/avatars/maarten-avatar.webp"
+require_file "$out/images/logo-without-bg.png"
+require_file "$out/images/logo-240.webp"
 
-require_grep 's01e01[^"]+\.webp 320w' "public/episodes/s01e01-professional-developer-what/index.html"
-require_grep 'thumbnail[^"]+\.webp 320w' "public/blog/2026-05-08-genereren-van-afbeeldingen/index.html"
-require_grep 'maarten-avatar[^"]+\.webp 96w' "public/blog/2026-05-08-genereren-van-afbeeldingen/index.html"
-require_grep 'src="?/images/logo-without-bg[^" >]*\.webp' "public/index.html"
-require_grep 'width="[0-9]+"' "public/about/index.html"
-require_grep 'height="[0-9]+"' "public/about/index.html"
-require_grep 'og:image" content="https://jcast.dev/episodes/s01e01-professional-developer-what/social.png"' "public/episodes/s01e01-professional-developer-what/index.html"
-require_grep 'og:image" content="https://jcast.dev/images/blog/logo.png"' "public/blog/2026-05-08-genereren-van-afbeeldingen/index.html"
-reject_grep 'og:image" content="https://jcast.dev/images/thumbnails/social.png"' "public/episodes/s01e01-professional-developer-what/index.html"
-require_grep '"image":"https://jcast.dev/images/thumbnails/s01e01.webp"' "public/episodes/s01e01-professional-developer-what/index.html"
-
-reject_grep 'og:image" content=""' "public/blog/index.html"
-reject_grep 'twitter:image content=""' "public/blog/index.html"
-
-if find public \( -name '*.mp3' -o -name 'transcript.*' -o -name 'background.png' \) | grep -q .; then
-  echo "bronbestanden (mp3, transcript, background) staan in public/" >&2
+# Every episode in the build has its thumbnail in every width, WebP and JPEG (UC-007 BR-007, BR-011).
+episodes=0
+for page in "$out"/episodes/*/index.html; do
+  [ -f "$page" ] || continue
+  bundle="$(dirname -- "$page")"
+  episodes=$((episodes + 1))
+  for width in 320 640 1024; do
+    require_file "$bundle/thumbnail-${width}w.webp"
+    require_file "$bundle/thumbnail-${width}w.jpg"
+  done
+done
+if [ "$episodes" -eq 0 ]; then
+  echo "missing expected files: no episode pages in $out/episodes/" >&2
   exit 1
 fi
-if grep -rq 'favicon\.svg' public/index.html; then
-  echo "favicon.svg hoort niet meer gelinkt te worden" >&2
+
+require_grep 'src="/episodes/s01e01-professional-developer-what/thumbnail-640w\.jpg"' "$out/episodes/s01e01-professional-developer-what/index.html"
+require_grep 'srcset="/episodes/s01e01-professional-developer-what/thumbnail-320w\.webp 320w, [^"]*thumbnail-1024w\.webp 1024w"' "$out/episodes/s01e01-professional-developer-what/index.html"
+require_file "$out/episodes/s01e01-professional-developer-what/thumbnail-1024w.webp"
+require_grep 'src="/blog/2026-05-08-genereren-van-afbeeldingen/thumbnail-640w\.jpg"' "$out/blog/2026-05-08-genereren-van-afbeeldingen/index.html"
+require_grep 'srcset="/images/avatars/maarten-avatar-96w\.webp 96w, [^"]*-320w\.webp 320w"' "$out/blog/2026-05-08-genereren-van-afbeeldingen/index.html"
+require_file "$out/images/avatars/maarten-avatar-192w.jpg"
+require_grep 'srcset="/blog/2026-01-25-jcast-merch/full_color-320w\.webp' "$out/blog/2026-01-25-jcast-merch/index.html"
+require_grep 'src="/images/logo-240\.webp"' "$out/index.html"
+require_grep 'width="[0-9]+"' "$out/about/index.html"
+require_grep 'height="[0-9]+"' "$out/about/index.html"
+require_grep 'og:image" content="https://jcast.dev/episodes/s01e01-professional-developer-what/social.png"' "$out/episodes/s01e01-professional-developer-what/index.html"
+require_grep 'og:image" content="https://jcast.dev/images/blog/logo.png"' "$out/blog/2026-05-08-genereren-van-afbeeldingen/index.html"
+reject_grep 'og:image" content="https://jcast.dev/images/thumbnails/social.png"' "$out/episodes/s01e01-professional-developer-what/index.html"
+require_grep '"image":"https://jcast.dev/images/thumbnails/s01e01.webp"' "$out/episodes/s01e01-professional-developer-what/index.html"
+
+reject_grep 'og:image" content=""' "$out/blog/index.html"
+reject_grep 'twitter:image" content=""' "$out/blog/index.html"
+
+if find "$out" \( -name '*.mp3' -o -name 'transcript.*' -o -name 'background.png' -o -name 'thumbnail-3000.*' -o -name 'instagram*' \) | grep -q .; then
+  echo "bronbestanden (mp3, transcript, background, instagram) staan in $out/" >&2
   exit 1
 fi
 

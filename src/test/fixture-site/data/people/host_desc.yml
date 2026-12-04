@@ -1,0 +1,10 @@
+# UC-005 A1: neither about_blurb nor bio, so the introduction is the description.
+name: "Host Desc"
+id: "https://jcast.dev/#person-host_desc"
+description: "DESCRIPTION-TEXT of host desc."
+image: "/images/avatars/maarten-avatar.webp"
+# UC-005 BR-002: links that are not filled in (empty or blank) are not shown.
+url: ""
+socials:
+  linkedin: ""
+  instagram: "   "

@@ -1,4 +1,5 @@
 ---
+slug: "2026-10-26-jcast-roundup-op-foojay"
 title: "JCast is terug op foojay.io"
 date: 2026-10-26
 authors:

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>{=title}</title>
+    <link>{=link}</link>
+    <description>Recent content on {=site.title}</description>
+    <language>nl-BE</language>
+    {#if items}<lastBuildDate>{=items.get(0).date.rfc822}</lastBuildDate>{/if}
+    <atom:link href="{=page.url.absolute}" rel="self" type="application/rss+xml" />
+    {#for item in items}
+    <item>
+      <title>{=item.title}</title>
+      <link>{=item.url.absolute}</link>
+      <pubDate>{=item.date.rfc822}</pubDate>
+      <guid>{=item.url.absolute}</guid>
+      <description>{=item.data.description ?: item.summary(1000)}</description>
+    </item>
+    {/for}
+  </channel>
+</rss>

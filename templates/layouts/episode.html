@@ -1,0 +1,64 @@
+---
+layout: default
+---
+{! UC-002 Listen To Episode: label, title, date, topics and thumbnail (Step 2), guests (Step 3, A1), the episode text
+   and platforms (Step 4, BR-007), player (Step 5), related content (Step 7) and the discussion (Step 8, BR-005). !}
+{@io.quarkiverse.roq.frontmatter.runtime.model.DocumentPage page}
+<article class="episode-single">
+    <p class="episode-tag{#if page.special} episode-tag--special{/if}">{=page.badge}</p>
+    <h1 class="episode-title">{=page.title}</h1>
+    <time datetime="{=page.date.isoDate}" class="episode-date">
+        {=page.date.nlDate}
+    </time>
+
+    {#include partials/topic-pills page=page /}
+
+    {#if page.thumbnail}
+    <div class="episode-thumbnail-container">
+        {#include partials/picture img=page.thumbnailPicture alt=page.thumbnailAlt class="episode-thumbnail" sizes="(max-width: 768px) 100vw, 400px" /}
+    </div>
+    {/if}
+
+    {#for guest in page.guests}
+    {#include partials/person-card person=guest role="Gast" text=guest.description altPrefix="Portretfoto van " /}
+    {/for}
+
+    <div class="episode-body">
+        {#insert /}
+
+        <div class="episode-meta">
+            {#include partials/platform-icons /}
+        </div>
+    </div>
+
+    {#if page.data.player}
+    <div class="episode-player">
+        <iframe width="100%" height="180" scrolling="no"
+                src="{=page.data.player}"
+                title="Audiospeler voor {=page.title}"
+                aria-label="Audiospeler voor {=page.title}"
+                loading="lazy"></iframe>
+    </div>
+    {/if}
+
+    {#include partials/related-content page=page /}
+
+    <div class="post-content">
+        <div id="giscus_thread"></div>
+        <script src="https://giscus.app/client.js"
+                data-repo="jcast-podcast/jcast.dev"
+                data-repo-id="R_kgDOOg39uA"
+                data-category="General"
+                data-category-id="DIC_kwDOOg39uM4CqfMB"
+                data-mapping="title"
+                data-strict="0"
+                data-reactions-enabled="1"
+                data-emit-metadata="0"
+                data-input-position="bottom"
+                data-theme="noborder_light"
+                data-lang="nl"
+                crossorigin="anonymous"
+                async>
+        </script>
+    </div>
+</article>

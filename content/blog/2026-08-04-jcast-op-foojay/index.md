@@ -1,4 +1,5 @@
 ---
+slug: "2026-08-04-jcast-op-foojay"
 title: "Hoe JCast op foojay.io belandde"
 date: 2026-08-04
 authors:

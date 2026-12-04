@@ -1,4 +1,4 @@
-name: Terraform Apply for Hugo Site
+name: Terraform Apply for jcast.dev
 
 on:
   push:

@@ -1,0 +1,8 @@
+{! Topic pills. Param: topics (list of names) !}
+{#if topics}
+<div class="topic-pills">
+    {#for topic in topics}
+    <a class="topic-pill" href="/topics/{=topic.topicKey}/">{=topic}</a>
+    {/for}
+</div>
+{/if}

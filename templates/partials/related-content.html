@@ -1,0 +1,30 @@
+{! "Verder lezen of luisteren" (UC-002 BR-001..003). Param: page !}
+{#let related=page.related}
+{#if !related.isEmpty}
+<section class="related-content" aria-labelledby="related-content-title">
+    <h2 id="related-content-title" class="related-heading">Verder lezen of luisteren</h2>
+
+    {#if related.episodes}
+    <div class="related-group">
+        <h3 class="related-subheading">Gerelateerde afleveringen</h3>
+        <div class="related-grid">
+            {#for item in related.episodes}
+            {#include partials/related-card item=item chars=180 heading="h4" listing=false /}
+            {/for}
+        </div>
+    </div>
+    {/if}
+
+    {#if related.posts}
+    <div class="related-group">
+        <h3 class="related-subheading">Gerelateerde blogposts</h3>
+        <div class="related-grid">
+            {#for item in related.posts}
+            {#include partials/related-card item=item chars=180 heading="h4" listing=false /}
+            {/for}
+        </div>
+    </div>
+    {/if}
+</section>
+{/if}
+{/let}

@@ -1,0 +1,67 @@
+name: Check content
+
+# The front matter and the build of every pull request to trunk. Only on the pull
+# request, not also on the push to its branch, so each push is checked once. An
+# episode branch is checked once more by auto-release-episode.yml before it merges.
+on:
+  pull_request:
+    branches:
+      - trunk
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Front matter and build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # Java 25 for the build; JBang runs on it too. The Maven cache also keeps
+      # the dependencies the validation script declares in //DEPS.
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Set up JBang
+        uses: jbangdev/setup-jbang@2b1b465a7b75f4222b81426f23a01e013aa7b95c # v0.1.1
+
+      # Keyed on the scripts, whose //DEPS and //JAVA lines name what they download.
+      - name: Cache JBang and its dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.jbang
+          key: jbang-${{ runner.os }}-${{ hashFiles('scripts/validate/*.java') }}
+          restore-keys: jbang-${{ runner.os }}-
+
+      - name: Check the front matter
+        run: jbang scripts/validate/Frontmatter.java
+
+      # The browser tests download Chromium on first use; Playwright keeps it here.
+      # Keyed on the Playwright version in pom.xml.
+      - name: Cache the Playwright browser
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pom.xml') }}
+          restore-keys: playwright-${{ runner.os }}-
+
+      - name: Test and generate site with Roq
+        run: ./mvnw -B verify quarkus:run -Dquarkus.roq.generator.batch=true
+
+      - name: Export legacy image paths
+        run: sh scripts/export-legacy-images.sh
+
+      - name: Verify image output
+        run: sh scripts/verify-image-output.sh
+
+      # Every link, image, script and player the templates emit must point at a
+      # file in target/roq/. A link typed in an article is only a warning.
+      - name: Check the links in the built site
+        run: jbang scripts/validate/BuiltSite.java
