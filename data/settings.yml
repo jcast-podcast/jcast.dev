@@ -28,7 +28,7 @@ platforms:
     icon: brand-deezer
     url: "https://www.deezer.com/show/1001888441"
   - key: playerfm
-    label: "PlayerFM"
+    label: "Player FM"
     icon: headphones
     url: "https://player.fm/series/series-3665934"
   - key: podcastaddict
