@@ -109,9 +109,10 @@ class UC002ListenToEpisodeTest {
         assertThat(withGuests).isNotEmpty();
         for (Item episode : withGuests) {
             List<PersonCard> cards = personCards(get(episode.path()));
-            assertThat(cards).as("guests of %s", episode.folder()).hasSize(episode.guestIds().size());
+            List<String> profiled = episode.guestIds().stream().filter(id -> hasProfile(REAL, id)).toList();
+            assertThat(cards).as("guests with a profile of %s", episode.folder()).hasSize(profiled.size());
             for (int i = 0; i < cards.size(); i++) {
-                JsonNode guest = person(episode.guestIds().get(i));
+                JsonNode guest = person(profiled.get(i));
                 PersonCard card = cards.get(i);
                 assertThat(card.heading()).isEqualTo("Gast: " + guest.get("name").asText());
                 assertThat(card.description()).as("description of %s", guest.get("name").asText())

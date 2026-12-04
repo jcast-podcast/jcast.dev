@@ -1,0 +1,13 @@
+# Four topics, each with a description (UC-004 BR-004). Delta is only used by the article without anything related.
+- id: alpha
+  name: "Alpha"
+  description: "Alpha: the topic most fixture items share."
+- id: beta
+  name: "Beta"
+  description: "Beta: the second topic most fixture items share."
+- id: gamma
+  name: "Gamma"
+  description: "Gamma: only the special has it."
+- id: delta
+  name: "Delta"
+  description: "Delta: only the article without related content has it."

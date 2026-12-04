@@ -1,0 +1,6 @@
+---
+link: /index.xml
+sitemap: false
+feed: all
+---
+{#include partials/feed items=site.feedItems(page.data.feed) title=site.title link=site.url.absolute /}

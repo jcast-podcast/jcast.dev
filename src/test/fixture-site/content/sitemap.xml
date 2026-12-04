@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+{! Roq's sitemap, with lastmod from LastModified: the last commit that changed a page rather than the build time. !}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{#for collection in site.collectionsByName}
+{#if !collection.hidden && !collection.derived}
+{#for doc in collection}
+{#if doc.sitemap}
+    <url>
+        <loc>{=doc.url.absolute}</loc>
+        {#let lastmod=doc.sitemapLastmod}{#if lastmod}<lastmod>{=lastmod}</lastmod>{/if}{/let}
+    </url>
+{/if}
+{/for}
+{/if}
+{/for}
+{#for p in site.pages}
+{#if p.source.isTargetHtml && p.sitemap}
+    <url>
+        <loc>{=p.url.absolute}</loc>
+        {#let lastmod=p.sitemapLastmod}{#if lastmod}<lastmod>{=lastmod}</lastmod>{/if}{/let}
+    </url>
+{/if}
+{/for}
+</urlset>

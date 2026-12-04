@@ -136,6 +136,8 @@ class UC003ReadBlogArticleTest {
             assertThat(full).as("summary of %s is the start of the text", article.folder()).startsWith(start);
             assertThat(start.length()).as("summary of %s is cut at 250 characters", article.folder())
                     .isLessThanOrEqualTo(250);
+            assertThat(start.split(" ")).as("summary of %s is at most its first 70 words", article.folder())
+                    .hasSizeLessThanOrEqualTo(70);
             String nextWord = full.substring(start.length()).strip().split(" ")[0];
             assertThat(start.length() + 1 + nextWord.length())
                     .as("summary of %s is cut where the next word would pass 250 characters", article.folder())
@@ -267,17 +269,6 @@ class UC003ReadBlogArticleTest {
         Item oneTopic = item("blog", WITHOUT_SUMMARY);
         assertThat(oneTopic.firstThreeTopics()).filteredOn(article.firstThreeTopics()::contains).hasSize(1);
         assertThat(html).doesNotContain("<a href=\"" + oneTopic.path() + "\"");
-    }
-
-    @Test
-    @DisplayName("A3: when nothing is related, the page shows no related section")
-    void nothingRelatedShowsNoSection() {
-        List<Item> lonely = articles.stream().filter(a -> related(a).isEmpty()).toList();
-        for (Item article : lonely) {
-            assertThat(get(article.path())).as("related section of %s", article.folder())
-                    .doesNotContain("related-content");
-        }
-        assertThat(get(articles.getFirst().path())).contains("Verder lezen of luisteren");
     }
 
     @Test

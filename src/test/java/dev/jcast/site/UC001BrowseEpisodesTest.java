@@ -304,6 +304,8 @@ class UC001BrowseEpisodesTest {
             assertThat(jpg.split(",")).as("JPEG widths").hasSizeGreaterThan(1).allMatch(e -> e.matches("\\s*\\S+\\.jpg \\d+w\\s*"));
             assertThat(picture).as("img with width and height").containsPattern("<img [^>]*width=\"\\d+\"")
                     .containsPattern("<img [^>]*height=\"\\d+\"");
+            assertThat(picture).as("sizes on the source and on the img (the browser picks the width)")
+                    .containsPattern("<source [^>]*sizes=\"[^\"]+\"").containsPattern("<img [^>]*sizes=\"[^\"]+\"");
             for (String candidate : List.of(webp, jpg)) {
                 for (String entry : candidate.split(",")) {
                     String url = entry.trim().split("\\s+")[0];
@@ -327,9 +329,12 @@ class UC001BrowseEpisodesTest {
         return EPISODES.subList((page - 1) * PAGE_SIZE, Math.min(EPISODES.size(), page * PAGE_SIZE));
     }
 
-    /** "S02E05" for a numbered episode, "Special" for a special: the label of its own page and the home page. */
+    /** "S02E05" for a numbered episode, "Special" (or its own special label) for a special: own page and home page. */
     private static String codeLabel(Item item) {
-        return item.special() ? "Special" : "S%02dE%02d".formatted(item.season(), item.episode());
+        if (item.special()) {
+            return item.specialLabel() == null ? "Special" : item.specialLabel();
+        }
+        return "S%02dE%02d".formatted(item.season(), item.episode());
     }
 
     /** "Aflevering N" for a numbered episode, "Special" (or its own label) for a special. */
