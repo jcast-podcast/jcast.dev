@@ -25,7 +25,10 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import dev.jcast.site.SiteSupport.Item;
+
 import static dev.jcast.site.ScriptRunner.write;
+import static dev.jcast.site.SiteSupport.released;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -119,6 +122,19 @@ class UC007ImageCheckTest {
         assertThat(result.exitCode()).isEqualTo(1);
         assertThat(result.err()).contains("missing expected file: " + build
                 .resolve("episodes/s01e01-professional-developer-what/thumbnail-1024w.webp"));
+    }
+
+    @Test
+    @DisplayName("Step 6, A2: every episode is checked, so a missing width of any episode stops the publication")
+    void everyEpisodeIsChecked() throws Exception {
+        saveSite(build);
+        Item newest = released("episodes").getFirst();
+        Path missing = build.resolve(newest.path().substring(1)).resolve("thumbnail-320w.jpg");
+        assertThat(newest.path()).doesNotContain("s01e01");
+        Files.delete(missing);
+        ScriptRunner.Result result = verify(build);
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.err()).contains("missing expected file: " + missing);
     }
 
     @Test
