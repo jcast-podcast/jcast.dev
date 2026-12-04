@@ -75,6 +75,17 @@ Welkom bij de codebase van **[jcast.dev](https://jcast.dev)**: de website van JC
 
 De site draait dan op [http://localhost:8080](http://localhost:8080) met live reload. Wijzigingen aan content, templates, data en Java worden meteen opgepikt.
 
+In dev mode zie je ook **drafts** (`draft: true`) en pagina's met een **datum in de toekomst**, zoals een aflevering
+die nog op haar releasebranch wacht. Dat staat in `config/application.properties`:
+
+```properties
+%dev.site.future=true
+%dev.site.draft=true
+```
+
+Door `%dev.` gelden ze enkel in dev mode: de tests en de productiebuild laten drafts en toekomstige pagina's weg. Wil je
+de site in dev mode toch zien zoals ze vandaag live staat, start dan met `SITE_FUTURE=false SITE_DRAFT=false ./mvnw quarkus:dev`.
+
 ### Testen
 
 ```bash
