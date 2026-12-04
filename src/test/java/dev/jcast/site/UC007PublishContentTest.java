@@ -33,7 +33,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /** The rules of UC-007 that show in the generated site: BR-001, BR-002, BR-007 and BR-009. */
 @QuarkusTest
-@RoqAndRoll
+@RoqAndRoll(port = 18207) // its own port, see RoqServerReady
 @Tag("UC-007")
 @DisplayName("UC-007 Publish Content: the site")
 class UC007PublishContentTest {

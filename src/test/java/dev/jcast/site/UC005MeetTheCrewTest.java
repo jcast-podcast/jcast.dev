@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * their texts and links come from data/people.
  */
 @QuarkusTest
-@RoqAndRoll
+@RoqAndRoll(port = 18205) // its own port, see RoqServerReady
 @Tag("UC-005")
 @DisplayName("UC-005 Meet The Crew")
 class UC005MeetTheCrewTest {

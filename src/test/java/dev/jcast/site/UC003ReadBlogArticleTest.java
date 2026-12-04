@@ -20,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /** UC-003: the blog overview and the article page, checked against the content files and the use case. */
 @QuarkusTest
-@RoqAndRoll
+@RoqAndRoll(port = 18203) // its own port, see RoqServerReady
 @Tag("UC-003")
 @DisplayName("UC-003 Read Blog Article")
 class UC003ReadBlogArticleTest {

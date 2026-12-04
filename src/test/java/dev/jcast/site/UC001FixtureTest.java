@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** UC-001 on the fixture site (src/test/fixture-site): the edge cases the released content has no example of. */
 @QuarkusTest
 @TestProfile(FixtureSiteProfile.class)
-@RoqAndRoll
+@RoqAndRoll(port = 18211) // its own port, see RoqServerReady
 @Tag("UC-001")
 @DisplayName("UC-001 Browse Episodes (fixture site)")
 class UC001FixtureTest {
