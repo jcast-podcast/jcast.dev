@@ -479,14 +479,16 @@ class UC007FrontMatterCheckTest {
     void aliasIsNotTheAddressOfAnotherPage() throws Exception {
         write(site.resolve("content/about.html"), "---\ntitle: Over\n---\n");
         ScriptRunner.Result result = checkWithAliases(EP, "/blog/2026-01-02-artikel/", "/topics/java/", "/about",
-                "/blog/");
+                "/blog/", "/episodes", "/topics/");
         assertThat(result.exitCode()).isEqualTo(1);
         assertThat(result.out())
                 .contains("alias '/blog/2026-01-02-artikel/' is the address of " + AR)
                 .contains("alias '/topics/java/' is the address of a page of the site")
                 .contains("alias '/about' is the address of a page of the site")
                 .contains("alias '/blog/' is the address of a page of the site")
-                .contains("4 error(s)");
+                .contains("alias '/episodes' is the address of a page of the site")
+                .contains("alias '/topics/' is the address of a page of the site")
+                .contains("6 error(s)");
     }
 
     @Test
@@ -496,5 +498,16 @@ class UC007FrontMatterCheckTest {
         ScriptRunner.Result result = checkWithAliases(EP, "/oud/");
         assertThat(result.exitCode()).isEqualTo(1);
         assertThat(result.out()).contains("alias /oud/ is also").contains("1 error(s)");
+    }
+
+    @Test
+    @DisplayName("A5, BR-012: an alias of a draft that a released page also has stops the publication now, not on the day the draft goes live")
+    void aliasOfADraftIsCheckedToo() throws Exception {
+        article("2026-01-03-concept", articleText("2026-01-03", "2026-01-03-concept", "  - \"Java\"\n")
+                .replace("topics:\n", "draft: true\naliases:\n  - \"/oud/\"\ntopics:\n"));
+        ScriptRunner.Result result = checkWithAliases(EP, "/oud/");
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("alias /oud/ is also").contains("2026-01-03-concept")
+                .contains("1 error(s)");
     }
 }
