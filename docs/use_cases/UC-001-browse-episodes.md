@@ -20,7 +20,7 @@
 2. System shows the podcast introduction, an audio player for the latest episode, and the three most recent episodes with their thumbnail and episode label.
 3. Listener asks for the full episode overview.
 4. System lists the episodes newest first, three per page, each with its episode label, title, thumbnail, summary, publication date, up to three topics, and links to the listening platforms.
-5. System groups the listed episodes under a heading per season, and specials under their own heading.
+5. System groups the listed episodes under a heading per season, and specials under their own heading (BR-004).
 6. Listener moves to the next or previous page of the overview.
 7. System shows the requested page with its page number and the total number of pages.
 8. Listener selects an episode.
@@ -87,7 +87,9 @@ A numbered episode is labelled with season and episode number (`S02E05`) on its 
 
 ### BR-004: Season Grouping
 
-An episode without a season belongs to season 1. Specials are grouped together, apart from the seasons.
+An episode without a season belongs to season 1. Specials are grouped apart from the seasons. The grouping keeps the
+newest-first order of BR-001: a heading starts every run of episodes of the same season, or of specials, so a special
+released between two episodes of a season shows that season's heading twice on its page.
 
 ### BR-005: Topic Limit On Cards
 
