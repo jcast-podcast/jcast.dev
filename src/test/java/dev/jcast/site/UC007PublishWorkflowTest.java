@@ -45,7 +45,7 @@ class UC007PublishWorkflowTest {
     }
 
     @Test
-    @DisplayName("Step 3: a push to trunk starts the publication, and so does a manual start (the release of UC-008)")
+    @DisplayName("Step 3: a push to trunk starts the publication, and so does a manual start (the due content of UC-009)")
     void startedByPushToTrunkAndByHand() {
         assertThat(deploy.at("/on/push/branches")).extracting(JsonNode::asText).containsExactly("trunk");
         assertThat(deploy.at("/on").has("workflow_dispatch")).isTrue();

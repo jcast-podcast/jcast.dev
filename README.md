@@ -53,10 +53,9 @@ Welkom bij de codebase van **[jcast.dev](https://jcast.dev)**: de website van JC
 ├── docs/                                    # use cases en entity model (AI Unified Process)
 ├── scripts/                                 # export-legacy-images, verify-image-output, submit-indexnow
 │   ├── publish/DuePages.java                # welke posts hun datum bereikten maar nog niet live staan
-│   ├── release/release-episode.sh           # de release van de voorbereide aflevering (bash, getest met wegwerp-gitrepo's)
 │   └── validate/                            # Frontmatter.java en BuiltSite.java (JBang)
 ├── terraform/                               # S3, CloudFront, certificaat en DNS
-├── .github/workflows/                       # check, deploy, terraform, auto-release-episode
+├── .github/workflows/                       # build, check, deploy, publish-due, terraform
 └── pom.xml                                  # Maven (gebruik ./mvnw)
 ```
 
@@ -155,15 +154,14 @@ Alles loopt via GitHub Actions. Handmatig deployen is niet meer nodig.
 | `check.yml` | pull request naar `trunk` | `build.yml`, daarna een dry run van IndexNow op die build: welke adressen de deploy zou doorgeven, en waarom |
 | `deploy.yml` | push naar `trunk` of handmatig | `build.yml` → **deploy**: `aws s3 sync` van de gecontroleerde site (de enige job met de AWS-sleutels, environment `production`) → **verify**: `scripts/verify-live.sh` wacht tot jcast.dev elke pagina van de build serveert → **notify**: IndexNow, pas als de lezers de wijziging zien |
 | `terraform.yml` | push naar `trunk` die `terraform/**` raakt | `terraform init`, `plan` en `apply` |
-| `auto-release-episode.yml` | elke eerste maandag van de maand om 08:00 (Europe/Brussels), of handmatig | draait `scripts/release/release-episode.sh`: bewaakt de eerste maandag vanaf 08:00 (handmatig slaat dat over), rebaset de branch `feat/sXXeXX` (of `feature/sXXeXX`) op `trunk`, controleert de front matter, zet `trunk` erop (fast-forward, geen merge commit), verwijdert die branch en start `deploy.yml` |
 | `publish-due.yml` | elke ochtend om 05:30 UTC, of handmatig | vergelijkt de afleveringen en artikels op `trunk` waarvan de datum gekomen is met de live sitemap, en start `deploy.yml` als er een ontbreekt |
 | `watch-roq-images.yml` | elke maandag, of handmatig | kijkt of Roq zijn eigen beeldverwerking uitbracht (`quarkus-roq-plugin-image`); zo ja, opent het één issue om `Pictures.java` daardoor te vervangen |
 
-**Een aflevering plannen:** werk de aflevering uit op een branch `feat/s02e08` (formaat `sXXeXX`) en laat die openstaan. Op de eerste maandag van de maand gaat ze automatisch live. Bestaan er twee afleveringsbranches tegelijk, dan weigert de workflow te gokken en faalt ze bewust.
+**Een aflevering of artikel plannen:** merge het via een pull request met een `date` in de toekomst naar `trunk`, zodra
+het klaar is. Tot die dag laat Roq het weg; de ochtend van die datum ziet `publish-due.yml` dat het ontbreekt op de live
+site en deployt. IndexNow krijgt het mee, omdat `deploy.yml` de nieuwe sitemap met de live sitemap vergelijkt.
 
-**Een artikel plannen:** merge het artikel met een `date` in de toekomst naar `trunk`. Tot die dag laat Roq het weg; de
-ochtend van die datum ziet `publish-due.yml` dat het ontbreekt op de live site en deployt. IndexNow krijgt het mee,
-omdat `deploy.yml` de nieuwe sitemap met de live sitemap vergelijkt.
+Een pull request naar `trunk` kan pas mergen als `build / Build and check` geslaagd is (ruleset `trunk`).
 
 Hosting: S3 + CloudFront (met `www`-redirect) via Terraform, regio `eu-west-1`.
 
@@ -339,7 +337,7 @@ Ze worden per seizoen gerefereerd in `data/podcast.yml` onder `seasons[].hosts`.
 * **Cookie consent**: eigen vanilla JS, Google Analytics laadt pas na toestemming
 * **SEO**: centrale JSON-LD, sitemap, `robots.txt`, RSS en IndexNow
 * **Nederlandse datums** via `Content.dutchDate`
-* **Auto-release** van afleveringen op de eerste maandag van de maand
+* **Ingeplande publicatie**: een aflevering of artikel met een datum in de toekomst gaat die ochtend vanzelf live
 * **Renovate** voor dependency-updates (Maven, Terraform en GitHub Actions)
 * **Use cases en entity model** in `docs/` (AI Unified Process)
 * Handgemaakte, responsive layout in pure CSS, met multi-author support en centrale people data

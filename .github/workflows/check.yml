@@ -2,8 +2,8 @@ name: Check content
 
 # Every pull request to trunk: the build and its checks, then a preview of what
 # its deploy would share with IndexNow. Only on the pull request, not also on
-# the push to its branch, so each push is checked once. An episode branch is
-# checked once more by auto-release-episode.yml before it merges.
+# the push to its branch, so each push is checked once. The trunk ruleset
+# requires "build / Build and check" to pass before a pull request merges.
 on:
   pull_request:
     branches:
