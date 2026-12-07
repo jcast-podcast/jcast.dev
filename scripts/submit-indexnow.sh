@@ -81,11 +81,13 @@ reason_of() {
   printf '%s\n' "$REASONS" | awk -F'\t' -v u="$1" '$1 == u { print $2; exit }'
 }
 
+# shellcheck disable=SC2329 # called by write_summary, which the EXIT trap runs
 table() {
   printf '| Address | Why |\n| --- | --- |\n'
   printf '%s\n' "$1" | sed '/^$/d' | sed 's/|/\\|/g' | awk -F'\t' '{ printf "| %s | %s |\n", $1, $2 }'
 }
 
+# shellcheck disable=SC2329 # run by the EXIT trap below
 write_summary() {
   if [ -z "${GITHUB_STEP_SUMMARY:-}" ]; then
     return 0
@@ -336,6 +338,7 @@ NOW_EPOCH=$(date +%s)
 FINAL_URLS=""
 while IFS= read -r url; do
   [ -n "$url" ] || continue
+  # shellcheck disable=SC2016 # $u is a jq variable
   last_submitted=$("$JQ_BIN" -r --arg u "$url" '.[$u] // empty' "$STATE_FILE")
   if [ -n "$last_submitted" ]; then
     elapsed=$(( NOW_EPOCH - last_submitted ))
@@ -373,6 +376,7 @@ fi
 if submit_urls "$FINAL_URLS"; then
   RESULT="Submitted ${COUNT} address(es); IndexNow answered ${RESPONSE}."
   # Record successful submissions so we can debounce future runs.
+  # shellcheck disable=SC2016 # $state, $now and $urls are jq variables
   UPDATED_STATE="$("$JQ_BIN" -n --slurpfile state "$STATE_FILE" --arg now "$NOW_EPOCH" --rawfile urls <(printf '%s\n' "$FINAL_URLS") '
     ($urls | split("\n") | map(select(length > 0))) as $submitted
     | $state[0] + (reduce $submitted[] as $u ({}; . + {($u): ($now | tonumber)}))

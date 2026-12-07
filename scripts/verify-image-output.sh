@@ -2,7 +2,7 @@
 # UC-007 step 6 and A2: every expected image is in the build, in every width, or the publication stops.
 set -eu
 
-repo_root="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+repo_root="$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)"
 cd "$repo_root"
 
 out="${OUTPUT_DIR:-target/roq}"
