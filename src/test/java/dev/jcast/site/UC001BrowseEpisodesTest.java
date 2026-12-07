@@ -180,21 +180,26 @@ class UC001BrowseEpisodesTest {
     }
 
     @Test
-    @DisplayName("Step 5, BR-004: episodes are grouped under a heading per season, specials under their own heading")
+    @DisplayName("Step 5, BR-004: episodes are grouped under a heading per season, specials under their own heading, in newest-first order")
     void groupsPerSeasonAndSpecials() {
         for (int page = 1; page <= totalPages(); page++) {
             List<Card> cards = cards(get(pagePath(page)));
             List<Item> expected = pageItems(page);
+            List<String> runs = new java.util.ArrayList<>();
             for (int i = 0; i < cards.size(); i++) {
                 Item item = expected.get(i);
                 String heading = item.special() ? "Specials" : "Seizoen " + (item.season() == null ? 1 : item.season());
                 assertThat(cards.get(i).heading()).as("heading above %s on page %d", item.folder(), page)
                         .isEqualTo(heading);
+                if (runs.isEmpty() || !runs.getLast().equals(heading)) {
+                    runs.add(heading);
+                }
             }
+            // One heading per run of the same season or of specials: the order stays newest first (BR-001), so a
+            // heading appears again after a special in between, never twice in a row.
             List<String> headings = all("season-divider-label\">(.*?)</span>", get(pagePath(page))).stream()
                     .map(SiteSupport::text).toList();
-            assertThat(headings).as("each heading appears once on page %d: specials grouped together", page)
-                    .doesNotHaveDuplicates();
+            assertThat(headings).as("headings on page %d", page).containsExactlyElementsOf(runs);
         }
     }
 
