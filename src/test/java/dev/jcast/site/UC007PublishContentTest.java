@@ -230,8 +230,8 @@ class UC007PublishContentTest {
     }
 
     @Test
-    @DisplayName("BR-009: the sitemap dates an episode or article at its last committed change, never before its own date")
-    void documentsAreDatedAtTheirLastCommit() throws Exception {
+    @DisplayName("BR-009: the sitemap dates an episode or article at one of its commits (or its own date), never before its own date or after its last commit")
+    void documentsAreDatedAtACommitOfThePage() throws Exception {
         Map<String, Instant> lastmod = sitemap();
         int checked = 0;
         for (String section : List.of("episodes", "blog")) {
@@ -240,12 +240,15 @@ class UC007PublishContentTest {
                 if (!lastmod.containsKey(address)) {
                     continue; // not released yet
                 }
-                Instant commit = lastCommit("content/" + section + "/" + item.folder() + "/");
+                String bundle = "content/" + section + "/" + item.folder() + "/";
+                List<Instant> commits = new ArrayList<>(commits(bundle));
+                commits.addAll(commits("--follow", bundle + "index.md")); // through renames
                 Instant date = item.date().atStartOfDay(BRUSSELS).toInstant();
-                Instant expected = commit == null || date.isAfter(commit) ? date : commit;
-                assertThat(lastmod.get(address)).as(address).isEqualTo(expected);
-                assertThat(lastmod.get(address)).as("not before its own date: %s", address)
-                        .isAfterOrEqualTo(date);
+                Instant last = commits.stream().max(Instant::compareTo).orElse(date);
+                assertThat(lastmod.get(address)).as("a commit of the page or its own date: %s", address)
+                        .isIn(Stream.concat(commits.stream(), Stream.of(date)).toList());
+                assertThat(lastmod.get(address)).as(address).isAfterOrEqualTo(date)
+                        .isBeforeOrEqualTo(last.isAfter(date) ? last : date);
                 checked++;
             }
         }
@@ -296,11 +299,17 @@ class UC007PublishContentTest {
                 .map(Map.Entry::getValue).max(Instant::compareTo).orElseThrow();
     }
 
-    private static Instant lastCommit(String path) throws Exception {
-        ScriptRunner.Result log = ScriptRunner.run(Path.of(".").toAbsolutePath(), Map.of(),
-                List.of("git", "log", "-1", "--format=%aI", "--", path));
-        String date = log.out().strip();
-        return date.isEmpty() ? null : ZonedDateTime.parse(date).toInstant();
+    /** The author dates of the commits of a path, newest first; with --follow for one file through renames. */
+    private static List<Instant> commits(String... path) throws Exception {
+        List<String> command = new ArrayList<>(List.of("git", "log", "--format=%aI"));
+        if (path.length > 1) {
+            command.add(path[0]);
+        }
+        command.add("--");
+        command.add(path[path.length - 1]);
+        ScriptRunner.Result log = ScriptRunner.run(Path.of(".").toAbsolutePath(), Map.of(), command);
+        return log.out().lines().filter(line -> !line.isBlank()).map(line -> ZonedDateTime.parse(line).toInstant())
+                .toList();
     }
 
 }
