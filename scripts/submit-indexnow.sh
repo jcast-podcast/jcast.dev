@@ -42,6 +42,9 @@
 #   DEBOUNCE_SECONDS     Optional. Minimum time between two submissions of the
 #                        same URL. Defaults to 300 (5 minutes).
 #   STATE_FILE           Optional. Defaults to .indexnow-state.json.
+#   GITHUB_STEP_SUMMARY  Set by GitHub Actions: the run's summary page, where
+#                        the script reports every address it shared with
+#                        IndexNow and why, what it skipped, and the answer.
 
 set -euo pipefail
 
@@ -60,6 +63,48 @@ JQ_BIN="${JQ_BIN:-jq}"
 CURL_BIN="${CURL_BIN:-curl}"
 
 log() { printf '%s\n' "$*"; }
+
+# --- Report on the run's summary page (GitHub Actions) ----------------------
+# Lines of "address<TAB>why": what was shared, what was not.
+REASONS=""
+SKIPPED=""
+SUBMITTED=""
+SOURCE=""
+RESULT=""
+TAB="$(printf '\t')"
+
+reason_of() {
+  printf '%s\n' "$REASONS" | awk -F'\t' -v u="$1" '$1 == u { print $2; exit }'
+}
+
+table() {
+  printf '| Address | Why |\n| --- | --- |\n'
+  printf '%s\n' "$1" | sed '/^$/d' | sed 's/|/\\|/g' | awk -F'\t' '{ printf "| %s | %s |\n", $1, $2 }'
+}
+
+write_summary() {
+  if [ -z "${GITHUB_STEP_SUMMARY:-}" ]; then
+    return 0
+  fi
+  {
+    printf '### IndexNow\n\n'
+    if [ -n "$SOURCE" ]; then
+      printf 'Compared with %s.\n\n' "$SOURCE"
+    fi
+    printf '%s\n\n' "${RESULT:-The run stopped before anything was submitted.}"
+    if [ -n "$SUBMITTED" ]; then
+      table "$SUBMITTED"
+      printf '\n'
+    fi
+    if [ -n "$SKIPPED" ]; then
+      printf 'Not submitted:\n\n'
+      table "$SKIPPED"
+      printf '\n'
+    fi
+  } >> "$GITHUB_STEP_SUMMARY"
+  return 0
+}
+trap write_summary EXIT
 
 submit_urls() {
   # $1 = newline-separated URL list
@@ -93,6 +138,7 @@ print(json.dumps(urls))
     }")
 
   log "IndexNow response code: ${response}"
+  RESPONSE="$response"
   cat /tmp/indexnow_response.txt 2>/dev/null || true
   echo
 
@@ -109,13 +155,20 @@ print(json.dumps(urls))
 # --- Full-sitemap fallback (manual/bootstrap use only): UC-007 A8 ------------
 if [ "$INDEXNOW_FULL" = "true" ]; then
   log "INDEXNOW_FULL=true - submitting every URL from ${SITEMAP_URL} (bypasses change detection and debounce)."
+  SOURCE="nothing: every address of the live sitemap was asked for (INDEXNOW_FULL)"
   URLS=$("$CURL_BIN" -fsSL "$SITEMAP_URL" | grep -o '<loc>[^<]*' | sed 's/^<loc>//' || true)
   if [ -z "$URLS" ]; then
     log "No URLs found in sitemap, aborting."
+    RESULT="Nothing submitted: the live sitemap lists no address."
     exit 1
   fi
-  submit_urls "$URLS"
-  exit $?
+  SUBMITTED=$(printf '%s\n' "$URLS" | sed '/^$/d' | sed "s/\$/${TAB}every page (INDEXNOW_FULL)/")
+  if submit_urls "$URLS"; then
+    RESULT="Submitted $(printf '%s\n' "$URLS" | sed '/^$/d' | wc -l | tr -d ' ') address(es); IndexNow answered ${RESPONSE}."
+    exit 0
+  fi
+  RESULT="Submitting failed: IndexNow answered ${RESPONSE:-nothing}."
+  exit 1
 fi
 
 # --- Change detection (default, used by CI): UC-007 step 9, A3 -------------
@@ -133,18 +186,25 @@ def read(path):
     return {m.group(1).strip(): (m.group(2) or "").strip() for m in re.finditer(
         r"<url>\s*<loc>([^<]+)</loc>(?:\s*<lastmod>([^<]+)</lastmod>)?", xml)}
 live, build = read(sys.argv[1]), read(sys.argv[2])
+day = lambda lastmod: lastmod[:10] or "none"
 for url in sorted(build):
     if url not in live:
-        print("new\t" + url)
+        print("new\t" + url + "\tnew: not in the live sitemap")
     elif build[url] != live[url]:
-        print("changed\t" + url)
+        print("changed\t" + url + "\tchanged for its readers: lastmod " + day(live[url]) + " -> " + day(build[url]))
 for url in sorted(set(live) - set(build)):
     # moved only when the build answers the old address with the redirect of an alias
     page = os.path.join(sys.argv[3], url[len(sys.argv[4]):].strip("/"), "index.html")
     redirect = os.path.isfile(page) and 'http-equiv="refresh"' in open(page, encoding="utf-8").read()
-    print(("moved" if redirect else "left") + "\t" + url)
+    if redirect:
+        print("moved\t" + url + "\tmoved: now a redirect to its new address")
+    else:
+        print("left\t" + url + "\tleft the sitemap and is no redirect")
 PY
 )
+  SOURCE="the live sitemap, fetched before the sync"
+  REASONS=$(printf '%s\n' "$CHANGES" | awk -F'\t' '$1 != "left" && $2 != "" { print $2 "\t" $3 }')
+  SKIPPED=$(printf '%s\n' "$CHANGES" | awk -F'\t' '$1 == "left" { print $2 "\t" $3 }')
   LEFT=$(printf '%s\n' "$CHANGES" | awk -F'\t' '$1 == "left" { print $2 }')
   if [ -n "$LEFT" ]; then
     log "Pages that left the sitemap but are no redirect (not notified):"
@@ -166,6 +226,7 @@ else
   # Without the live sitemap: the content files changed since the commit the
   # live site was built from, each mapped to the page Roq rendered for it.
   log "No live sitemap to compare with; changed pages are found through changed content."
+  SOURCE="nothing: the live sitemap could not be read, so the content files changed since ${BEFORE_SHA:0:7} were used"
   CHANGED_FILES=""
   if [ -z "${BEFORE_SHA:-}" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
     log "No previous commit to diff against either; no changed page can be found."
@@ -224,6 +285,8 @@ else
     if [ -f "$public_index" ]; then
       CANDIDATE_URLS="${CANDIDATE_URLS}${BASE_URL}/${url_path:+${url_path}/}
 "
+      REASONS="${REASONS}${BASE_URL}/${url_path:+${url_path}/}${TAB}changed file: ${file}
+"
     else
       log "  (skipping ${file}: no rendered output at ${public_index} - draft, future-dated, or deleted)"
     fi
@@ -235,6 +298,7 @@ CANDIDATE_URLS=$(printf '%s\n' "$CANDIDATE_URLS" | sed '/^$/d' | sort -u)
 
 if [ -z "$CANDIDATE_URLS" ]; then
   log "No changed or new page - nothing to submit."
+  RESULT="Nothing submitted: no page changed for its readers."
   exit 0
 fi
 
@@ -250,6 +314,8 @@ while IFS= read -r url; do
     elapsed=$(( NOW_EPOCH - last_submitted ))
     if [ "$elapsed" -lt "$DEBOUNCE_SECONDS" ]; then
       log "  (debounced: ${url} was submitted ${elapsed}s ago, < ${DEBOUNCE_SECONDS}s)"
+      SKIPPED="${SKIPPED}
+${url}${TAB}submitted ${elapsed}s ago, less than ${DEBOUNCE_SECONDS}s ($(reason_of "$url"))"
       continue
     fi
   fi
@@ -261,10 +327,18 @@ FINAL_URLS=$(printf '%s\n' "$FINAL_URLS" | sed '/^$/d')
 
 if [ -z "$FINAL_URLS" ]; then
   log "All changed URLs were debounced (submitted too recently) - nothing to submit."
+  RESULT="Nothing submitted: every changed page was submitted less than ${DEBOUNCE_SECONDS}s ago."
   exit 0
 fi
 
+while IFS= read -r url; do
+  SUBMITTED="${SUBMITTED}${url}${TAB}$(reason_of "$url")
+"
+done <<< "$FINAL_URLS"
+COUNT=$(printf '%s\n' "$FINAL_URLS" | wc -l | tr -d ' ')
+
 if submit_urls "$FINAL_URLS"; then
+  RESULT="Submitted ${COUNT} address(es); IndexNow answered ${RESPONSE}."
   # Record successful submissions so we can debounce future runs.
   UPDATED_STATE="$("$JQ_BIN" -n --slurpfile state "$STATE_FILE" --arg now "$NOW_EPOCH" --rawfile urls <(printf '%s\n' "$FINAL_URLS") '
     ($urls | split("\n") | map(select(length > 0))) as $submitted
@@ -273,5 +347,6 @@ if submit_urls "$FINAL_URLS"; then
   printf '%s\n' "$UPDATED_STATE" > "$STATE_FILE"
   exit 0
 else
+  RESULT="Submitting ${COUNT} address(es) failed: IndexNow answered ${RESPONSE:-nothing}. Nothing was recorded, so the next run tries them again."
   exit 1
 fi
