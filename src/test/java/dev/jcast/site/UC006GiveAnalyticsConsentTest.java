@@ -8,9 +8,12 @@ import io.quarkiverse.playwright.WithPlaywright;
 import io.quarkiverse.roq.testing.RoqAndRoll;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInfo;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.net.URL;
 import java.util.ArrayList;
@@ -30,6 +33,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @QuarkusTest
 @RoqAndRoll(port = 18206) // its own port, see RoqServerReady
 @WithPlaywright
+@ExtendWith(BrowserEvidence.KeptOnFailure.class)
 @Tag("UC-006")
 @DisplayName("UC-006 Give Analytics Consent")
 class UC006GiveAnalyticsConsentTest {
@@ -40,11 +44,23 @@ class UC006GiveAnalyticsConsentTest {
     @InjectPlaywright
     BrowserContext context;
 
+    /** Screenshots and a trace of every visit, kept when the test fails. */
+    private BrowserEvidence evidence;
+
+    @BeforeEach
+    void recordTheVisits(TestInfo test) {
+        evidence = new BrowserEvidence(test);
+    }
+
     /** A fresh device: its own storage, every request to the analytics provider recorded and aborted. */
-    private record Device(BrowserContext context, List<String> measured) implements AutoCloseable {
+    private record Device(BrowserEvidence.Visit visit, List<String> measured) implements AutoCloseable {
+        BrowserContext context() {
+            return visit.context();
+        }
+
         @Override
         public void close() {
-            context.close();
+            visit.close();
         }
     }
 
@@ -63,7 +79,7 @@ class UC006GiveAnalyticsConsentTest {
                 route.abort();
             }
         });
-        return new Device(fresh, measured);
+        return new Device(evidence.open(fresh), measured);
     }
 
     private Page open(Device device, String path) {

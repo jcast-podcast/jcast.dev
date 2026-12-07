@@ -9,9 +9,12 @@ import io.quarkiverse.playwright.WithPlaywright;
 import io.quarkiverse.roq.testing.RoqAndRoll;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInfo;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.net.URL;
 import java.util.List;
@@ -26,6 +29,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @QuarkusTest
 @RoqAndRoll(port = 18204) // its own port, see RoqServerReady
 @WithPlaywright
+@ExtendWith(BrowserEvidence.KeptOnFailure.class)
 @Tag("UC-004")
 @DisplayName("UC-004 Explore Topics")
 class UC004ExploreTopicsTest {
@@ -38,6 +42,14 @@ class UC004ExploreTopicsTest {
     @InjectPlaywright
     BrowserContext context;
 
+    /** Screenshots and a trace of every visit, kept when the test fails. */
+    private BrowserEvidence evidence;
+
+    @BeforeEach
+    void recordTheVisits(TestInfo test) {
+        evidence = new BrowserEvidence(test);
+    }
+
     /** Topics that have at least one released item, as the use case lists them. */
     private static List<Topic> topicsWithItems() {
         return SiteSupport.topics().stream().filter(t -> !SiteSupport.itemsAbout(t.name()).isEmpty())
@@ -45,7 +57,7 @@ class UC004ExploreTopicsTest {
     }
 
     /** A visitor who has answered the consent question (UC-006), so that its dialog does not cover the page; nothing but the test server is reachable. */
-    private BrowserContext visitor() {
+    private BrowserEvidence.Visit visitor() {
         BrowserContext fresh = context.browser().newContext();
         fresh.addInitScript("localStorage.setItem('cookieConsent', 'declined')");
         String local = "http://" + site.getHost() + ":" + site.getPort() + "/";
@@ -56,7 +68,7 @@ class UC004ExploreTopicsTest {
                 route.abort();
             }
         });
-        return fresh;
+        return evidence.open(fresh);
     }
 
     // ---------------------------------------------------------------- directory
@@ -199,7 +211,7 @@ class UC004ExploreTopicsTest {
     void switchTopic() {
         Topic from = topicsWithItems().get(0);
         Topic to = topicsWithItems().get(1);
-        try (BrowserContext fresh = visitor()) {
+        try (BrowserEvidence.Visit fresh = visitor()) {
             Page page = fresh.newPage();
             page.navigate(site + "topics/" + from.id() + "/");
             page.selectOption("#topic-select", "/topics/" + to.id() + "/");
@@ -240,7 +252,7 @@ class UC004ExploreTopicsTest {
         Topic topic = paged.stream().filter(SiteSupport::hidesAGroupOnSomePage).findFirst()
                 .orElseThrow(() -> new AssertionError("content has no topic with a page where a group is empty"));
         List<List<Item>> expected = SiteSupport.topicPages(topic.name());
-        try (BrowserContext fresh = visitor()) {
+        try (BrowserEvidence.Visit fresh = visitor()) {
             Page page = fresh.newPage();
             page.navigate(site + "topics/" + topic.id() + "/");
 
