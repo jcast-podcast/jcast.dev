@@ -42,6 +42,9 @@
 #   DEBOUNCE_SECONDS     Optional. Minimum time between two submissions of the
 #                        same URL. Defaults to 300 (5 minutes).
 #   STATE_FILE           Optional. Defaults to .indexnow-state.json.
+#   DRY_RUN              Optional. "true" compares and reports as usual, but
+#                        sends nothing to IndexNow and records nothing: what a
+#                        deploy of this build would share.
 #   GITHUB_STEP_SUMMARY  Set by GitHub Actions: the run's summary page, where
 #                        the script reports every address it shared with
 #                        IndexNow and why, what it skipped, and the answer.
@@ -57,6 +60,7 @@ OUTPUT_DIR="${OUTPUT_DIR:-target/roq}"
 AFTER_SHA="${AFTER_SHA:-HEAD}"
 INDEXNOW_FULL="${INDEXNOW_FULL:-false}"
 DEBOUNCE_SECONDS="${DEBOUNCE_SECONDS:-300}"
+DRY_RUN="${DRY_RUN:-false}"
 STATE_FILE="${STATE_FILE:-.indexnow-state.json}"
 
 JQ_BIN="${JQ_BIN:-jq}"
@@ -87,7 +91,11 @@ write_summary() {
     return 0
   fi
   {
-    printf '### IndexNow\n\n'
+    if [ "$DRY_RUN" = "true" ]; then
+      printf '### IndexNow (dry run: nothing sent)\n\n'
+    else
+      printf '### IndexNow\n\n'
+    fi
     if [ -n "$SOURCE" ]; then
       printf 'Compared with %s.\n\n' "$SOURCE"
     fi
@@ -123,6 +131,12 @@ import sys, json
 urls = [line.strip() for line in sys.stdin if line.strip()]
 print(json.dumps(urls))
 ")
+
+  if [ "$DRY_RUN" = "true" ]; then
+    log "Dry run - would submit ${count} URL(s) to IndexNow:"
+    printf '%s\n' "$urls" | sed '/^$/d' | sed 's/^/  - /'
+    return 0
+  fi
 
   log "Submitting ${count} URL(s) to IndexNow:"
   printf '%s\n' "$urls" | sed '/^$/d' | sed 's/^/  - /'
@@ -163,6 +177,11 @@ if [ "$INDEXNOW_FULL" = "true" ]; then
     exit 1
   fi
   SUBMITTED=$(printf '%s\n' "$URLS" | sed '/^$/d' | sed "s/\$/${TAB}every page (INDEXNOW_FULL)/")
+  if [ "$DRY_RUN" = "true" ]; then
+    submit_urls "$URLS"
+    RESULT="Would submit $(printf '%s\n' "$URLS" | sed '/^$/d' | wc -l | tr -d ' ') address(es)."
+    exit 0
+  fi
   if submit_urls "$URLS"; then
     RESULT="Submitted $(printf '%s\n' "$URLS" | sed '/^$/d' | wc -l | tr -d ' ') address(es); IndexNow answered ${RESPONSE}."
     exit 0
@@ -186,12 +205,16 @@ def read(path):
     return {m.group(1).strip(): (m.group(2) or "").strip() for m in re.finditer(
         r"<url>\s*<loc>([^<]+)</loc>(?:\s*<lastmod>([^<]+)</lastmod>)?", xml)}
 live, build = read(sys.argv[1]), read(sys.argv[2])
-day = lambda lastmod: lastmod[:10] or "none"
+def moved(before, after):
+    # the day, or the whole moment when both fall on the same day
+    if before[:10] == after[:10] and before:
+        return before + " -> " + after
+    return (before[:10] or "none") + " -> " + (after[:10] or "none")
 for url in sorted(build):
     if url not in live:
         print("new\t" + url + "\tnew: not in the live sitemap")
     elif build[url] != live[url]:
-        print("changed\t" + url + "\tchanged for its readers: lastmod " + day(live[url]) + " -> " + day(build[url]))
+        print("changed\t" + url + "\tchanged for its readers: lastmod " + moved(live[url], build[url]))
 for url in sorted(set(live) - set(build)):
     # moved only when the build answers the old address with the redirect of an alias
     page = os.path.join(sys.argv[3], url[len(sys.argv[4]):].strip("/"), "index.html")
@@ -303,7 +326,11 @@ if [ -z "$CANDIDATE_URLS" ]; then
 fi
 
 # --- Debounce: skip URLs submitted within DEBOUNCE_SECONDS: UC-007 BR-003, A4
-[ -f "$STATE_FILE" ] || echo '{}' > "$STATE_FILE"
+if [ ! -f "$STATE_FILE" ]; then
+  # a dry run records nothing, not even an empty state
+  [ "$DRY_RUN" = "true" ] && STATE_FILE="$(mktemp)"
+  echo '{}' > "$STATE_FILE"
+fi
 
 NOW_EPOCH=$(date +%s)
 FINAL_URLS=""
@@ -336,6 +363,12 @@ while IFS= read -r url; do
 "
 done <<< "$FINAL_URLS"
 COUNT=$(printf '%s\n' "$FINAL_URLS" | wc -l | tr -d ' ')
+
+if [ "$DRY_RUN" = "true" ]; then
+  submit_urls "$FINAL_URLS"
+  RESULT="Would submit ${COUNT} address(es)."
+  exit 0
+fi
 
 if submit_urls "$FINAL_URLS"; then
   RESULT="Submitted ${COUNT} address(es); IndexNow answered ${RESPONSE}."

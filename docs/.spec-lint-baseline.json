@@ -16,11 +16,11 @@
       "message": "UC-002 is Tested, but the specification changed after that status was set in a5bda65; run the coverage audit again (state fbfc1938)"
     },
     {
-      "fingerprint": "5ba18bdcbbc98ef16371c318ab47c20c1d54a8c3",
+      "fingerprint": "6ada84d228a3e761d85683175666c0a338b13371",
       "code": "SPEC_CHANGED_AFTER_STATUS",
       "path": "use_cases/UC-007-publish-content.md",
       "element": "UC-007",
-      "message": "UC-007 is Tested, but the specification changed after that status was set in a5bda65; run the coverage audit again (state a9133a9c)"
+      "message": "UC-007 is Tested, but the specification changed after that status was set in a5bda65; run the coverage audit again (state a90637d7)"
     }
   ]
 }

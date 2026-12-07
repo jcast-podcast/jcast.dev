@@ -327,6 +327,37 @@ class UC007SearchEngineNotificationTest {
     }
 
     @Test
+    @DisplayName("Step 9: a dry run reports what would be shared, but sends nothing and records nothing")
+    void dryRunSendsNothing() throws Exception {
+        Path previous = repository.resolveSibling(repository.getFileName() + "-live-sitemap.xml");
+        Files.writeString(previous, dated("/=2026-01-01"));
+        write(repository.resolve("out/sitemap.xml"), dated("/=2026-02-01"));
+        ScriptRunner.Result result = notify(Map.of("PREVIOUS_SITEMAP", previous.toString(), "DRY_RUN", "true",
+                "GITHUB_STEP_SUMMARY", summary().toString()));
+        assertThat(result.exitCode()).as(result.out()).isZero();
+        assertThat(result.out()).contains("Dry run - would submit 1 URL(s) to IndexNow:");
+        assertThat(sent()).isEmpty();
+        assertThat(state).as("no state, not even an empty one").doesNotExist();
+        assertThat(Files.readString(summary())).contains("### IndexNow (dry run: nothing sent)")
+                .contains("Would submit 1 address(es).")
+                .contains("| https://jcast.dev/ | changed for its readers: lastmod 2026-01-01 -> 2026-02-01 |");
+    }
+
+    @Test
+    @DisplayName("Step 9: a lastmod that moves within one day is a change too, and the summary shows both moments")
+    void lastmodWithinOneDay() throws Exception {
+        Path previous = repository.resolveSibling(repository.getFileName() + "-live-sitemap.xml");
+        Files.writeString(previous, "<urlset><url><loc>https://jcast.dev/</loc><lastmod>2026-02-01T09:00:00+01:00"
+                + "</lastmod></url></urlset>");
+        write(repository.resolve("out/sitemap.xml"), "<urlset><url><loc>https://jcast.dev/</loc>"
+                + "<lastmod>2026-02-01T15:00:00+01:00</lastmod></url></urlset>");
+        notify(Map.of("PREVIOUS_SITEMAP", previous.toString(), "GITHUB_STEP_SUMMARY", summary().toString()));
+        assertThat(sent()).contains("\"https://jcast.dev/\"");
+        assertThat(Files.readString(summary()))
+                .contains("lastmod 2026-02-01T09:00:00+01:00 -> 2026-02-01T15:00:00+01:00");
+    }
+
+    @Test
     @DisplayName("A8: notifying every page sends every address of the live sitemap, without change detection or debounce")
     void notifyEveryPage() throws Exception {
         Path live = repository.resolveSibling(repository.getFileName() + "-live-sitemap.xml");

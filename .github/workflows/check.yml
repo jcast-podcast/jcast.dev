@@ -73,3 +73,11 @@ jobs:
 
       - name: Check the links in the built site
         run: jbang scripts/validate/BuiltSite.java target/roq "$RUNNER_TEMP/live-sitemap.xml"
+
+      # What the deploy of this pull request would share with IndexNow, and
+      # why, on the run's summary page. Nothing is sent and nothing recorded.
+      - name: Preview the IndexNow submission
+        env:
+          DRY_RUN: "true"
+          PREVIOUS_SITEMAP: ${{ runner.temp }}/live-sitemap.xml
+        run: bash scripts/submit-indexnow.sh
