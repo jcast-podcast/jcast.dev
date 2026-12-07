@@ -49,7 +49,7 @@ Daarom zijn we niet begonnen met herschrijven, maar met reverse engineering. Met
 
 Dat was onze checklist tijdens de migratie. Elke business rule moest ergens terechtkomen: in een Java-methode, een template of een test.
 
-Toen alles overgezet was, hebben we die documenten weer uit de repository gehaald. De kennis zit nu in de code en de tests, en twee versies van dezelfde waarheid onderhouden is vragen om problemen.
+En die checklist is gebleven. De use cases staan in de repository, naast de code. Elke use case heeft zijn eigen testklasse, en elke test verwijst naar de stap of de regel die hij bewaakt. Een use case krijgt pas de status "Tested" als een audit bevestigt dat elke stap en elke regel echt getest wordt. Verandert er later een regel, dan weet je meteen welke test mee moet.
 
 ## Hoe de verhuis verliep
 
@@ -61,7 +61,7 @@ Het meeste werk zat in wat je niet ziet.
 
 **De logica werd Java.** Badges, seizoenen, gerelateerde content, Nederlandse datums en die gestructureerde data van 460 lijnen: alles zit nu in een handvol Java-klassen. Leesbaar, refactorbaar en getest.
 
-**Elk adres bleef hetzelfde.** Dat was de belangrijkste eis. Een link naar een aflevering die je vorig jaar deelde, moet blijven werken. We hebben de uitvoer van de oude Hugo-site naast de nieuwe gelegd, en een test genereert bij elke build de volledige site en controleert dat elke aflevering en elk artikel nog op zijn adres staat.
+**Elk adres bleef hetzelfde.** Dat was de belangrijkste eis. Een link naar een aflevering die je vorig jaar deelde, moet blijven werken. We hebben de uitvoer van de oude Hugo-site naast de nieuwe gelegd, en een test genereert bij elke build de volledige site en controleert dat elke aflevering en elk artikel nog op zijn adres staat. Vlak voor de overstap hebben we de nieuwe build nog eens tegen de sitemap van de live Hugo-site gehouden: geen enkel adres kwijt.
 
 Ik heb dit niet alleen gedaan. Ik werkte samen met [Claude Code](https://claude.com/claude-code): de reverse engineering, de migratie zelf en daarna een opkuisronde met de inspecties van IntelliJ, via de MCP-server van de IDE. Ik stuurde bij, keurde af en gaf de richting aan. Het voelde minder als code genereren en meer als pair programming met iemand die niet moe wordt van 460 lijnen JSON-LD.
 
@@ -71,12 +71,42 @@ Een site bouwen is één ding. Ervoor zorgen dat ze heel blijft, is iets anders.
 
 Daarvoor zijn we gaan kijken bij [foojay.io](https://foojay.io/). Hun website is ook een static site, met een stevige set [GitHub Actions-workflows](https://github.com/foojayio/website/tree/main/.github/workflows) eromheen. Onze front matter-check was al op hun aanpak geïnspireerd. Nu hebben we er nog een paar dingen bij genomen:
 
-* **Een linkcheck op de gebouwde site.** Naar het voorbeeld van hun [BuiltSite-check](https://github.com/foojayio/website/blob/main/scripts/validate/BuiltSite.java) leest een script na elke build alle gegenereerde pagina's en controleert of elke interne link, afbeelding en speler naar iets bestaands wijst. Vandaag zijn dat er een kleine 2300. Een kapotte link uit een template houdt de deploy tegen. Een tikfout in de tekst van een artikel geeft een waarschuwing. Die mag de release van de volgende aflevering niet blokkeren.
+* **Een linkcheck op de gebouwde site.** Naar het voorbeeld van hun [BuiltSite-check](https://github.com/foojayio/website/blob/main/scripts/validate/BuiltSite.java) leest een script na elke build alle gegenereerde pagina's en controleert of elke interne link, afbeelding en speler naar iets bestaands wijst. Vandaag zijn dat er bijna 3000. Een kapotte link uit een template houdt de deploy tegen. Een tikfout in de tekst van een artikel geeft een waarschuwing. Die mag de release van de volgende aflevering niet blokkeren.
 * **Publiceren op de juiste datum.** Een artikel met een datum in de toekomst bleef vroeger offline tot er toevallig iets anders gepusht werd. Nu kijkt een workflow elke ochtend of er iets zijn datum bereikt heeft dat nog niet live staat, en deployt dan.
 * **Eén deploy tegelijk.** Twee pushes kort na elkaar konden twee uploads naar S3 starten die elkaar in de weg lopen. Nu wacht de tweede netjes.
 * **Een eerlijke sitemap.** Elke pagina krijgt de datum van de laatste commit die haar veranderde, niet het moment van de build. Anders vertel je zoekmachines bij elke deploy dat je hele site net veranderd is.
 
 Bedankt, foojay. Beter goed gejat dan slecht bedacht.
+
+## Verhuizen zonder dode links
+
+Dat elk adres bleef, is mooi voor deze migratie. Maar een site staat niet stil. Vroeg of laat willen we de structuur herbekijken: een andere indeling van de afleveringen, een betere naam voor een blogpost. En dan verhuist een pagina.
+
+Daarvoor hebben we nu aliases. Verhuist een pagina, dan zet je haar oude adres in de front matter:
+
+```yaml
+aliases:
+  - "/episodes/s01e01-oude-naam/"
+```
+
+Roq maakt op dat oude adres een kleine pagina die je meteen doorstuurt naar het nieuwe. Zoekmachines krijgen te horen dat ze die doorverwijzing niet moeten indexeren, maar de nieuwe pagina wel.
+
+Het belangrijkste zit er rond. Een alias vergeten kan niet meer: voor elke pull request en elke deploy halen we de sitemap van de live site op, en elk adres dat daarin staat, moet in de nieuwe build terug te vinden zijn. Als pagina of als doorverwijzing. Is een adres weg, dan stopt de build en zegt ze welke alias er ontbreekt. De front matter-check weigert een alias die al het adres van een andere pagina is, of die op twee pagina's staat. En IndexNow krijgt zowel het nieuwe als het oude adres door, zodat zoekmachines de verhuis meteen zien.
+
+Een link in onze eigen tekst naar een oud adres werkt nog, maar de linkcheck meldt hem. Je lezer verdient de kortste weg.
+
+## Wat de tests nog bovenhaalden
+
+Toen elke business rule een test kreeg, kwamen er een paar dingen boven die scheef zaten. Sommige zaten al in de Hugo-versie, andere waren tijdens de verhuis binnengeslopen:
+
+* **De reacties onder een aflevering waren in het Engels.** Op een Nederlandstalige site. Nu in het Nederlands.
+* **Een aflevering zonder seizoen hing nergens bij.** Ze hoort nu gewoon bij seizoen 1.
+* **Samenvattingen knipten midden in een woord.** Nu stoppen ze bij het laatste volledige woord.
+* **Lege links naar sociale profielen werden toch getoond.** Nu niet meer.
+* **De beeldcheck keek maar naar één aflevering.** Nu controleert ze elke aflevering, in elke breedte.
+* **Een release kon half lukken.** De nieuwe aflevering, het label en het opruimen van de branch gaan nu in één keer naar GitHub, of helemaal niet.
+
+Niets daarvan was spectaculair. Maar het zijn net de dingen die je pas ziet als iets je er systematisch op wijst.
 
 ## Afbeeldingen: dan maar zelf
 
