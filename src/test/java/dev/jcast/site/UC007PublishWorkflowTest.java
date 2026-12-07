@@ -88,4 +88,13 @@ class UC007PublishWorkflowTest {
         assertThat(stepIndex(check, "Keep the live sitemap")).isLessThan(stepIndex(check, "Preview the IndexNow submission"));
         assertThat(step(deploy, "Submit URLs to IndexNow").path("env").has("DRY_RUN")).as("the deploy sends").isFalse();
     }
+
+    @Test
+    @DisplayName("BR-009: the deploy and every pull request check out the full history, which the sitemap dates come from")
+    void fullHistoryForTheSitemapDates() {
+        for (String file : List.of("deploy.yml", "check.yml")) {
+            assertThat(step(workflow(file), "Checkout repository").at("/with/fetch-depth").asInt(1)).as(file)
+                    .isZero();
+        }
+    }
 }
