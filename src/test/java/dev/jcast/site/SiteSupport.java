@@ -93,6 +93,11 @@ final class SiteSupport {
             return node == null || node.isNull() ? null : node.asText();
         }
 
+        /** The earlier addresses of the page, which redirect to it (UC-007 BR-012). */
+        List<String> aliases() {
+            return listOf(data.get("aliases"), null);
+        }
+
         /** The season of an episode, or null for one without (a special). */
         Integer season() {
             return data.hasNonNull("season") ? data.get("season").asInt() : null;

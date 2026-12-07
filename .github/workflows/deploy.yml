@@ -73,10 +73,21 @@ jobs:
       - name: Verify image output
         run: sh scripts/verify-image-output.sh
 
+      # Before the link check and the sync: the link check needs every live
+      # address in the build (UC-007 BR-012), and IndexNow submits the pages
+      # this build adds to the live sitemap. A failed fetch leaves an empty
+      # file, which both read as "not known" and skip.
+      - name: Keep the live sitemap
+        run: |
+          curl -fsS --max-time 30 https://jcast.dev/sitemap.xml -o "$RUNNER_TEMP/live-sitemap.xml" \
+            || : > "$RUNNER_TEMP/live-sitemap.xml"
+
       # Every link, image, script and player the templates emit must point at a
-      # file in target/roq/. A link typed in an article is only a warning.
+      # file in target/roq/. A link typed in an article is only a warning. Every
+      # address of the live site must still be served, as the page or as the
+      # redirect of an alias, so a page never moves without its old address.
       - name: Check the links in the built site
-        run: jbang scripts/validate/BuiltSite.java
+        run: jbang scripts/validate/BuiltSite.java target/roq "$RUNNER_TEMP/live-sitemap.xml"
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6
@@ -84,13 +95,6 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: eu-west-1
-
-      # Before the sync: IndexNow submits the pages this build adds to the live
-      # sitemap. A failed fetch leaves an empty file, which the script ignores.
-      - name: Keep the live sitemap
-        run: |
-          curl -fsS --max-time 30 https://jcast.dev/sitemap.xml -o "$RUNNER_TEMP/live-sitemap.xml" \
-            || : > "$RUNNER_TEMP/live-sitemap.xml"
 
       - name: Sync to S3
         run: aws s3 sync target/roq/ s3://${{ secrets.S3_BUCKET_NAME }}/ --delete

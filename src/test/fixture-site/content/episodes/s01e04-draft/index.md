@@ -10,6 +10,8 @@ topics:
   - "Beta"
 thumbnail: "/images/logo-240.webp"
 player: "https://share.transistor.fm/e/fixture4"
+aliases:
+  - "/old-draft/"
 ---
 
 BODY-TEXT-DRAFT.

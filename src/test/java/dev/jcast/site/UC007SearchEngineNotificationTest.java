@@ -185,6 +185,28 @@ class UC007SearchEngineNotificationTest {
     }
 
     @Test
+    @DisplayName("Step 9, BR-012: a page that moved is notified at its new address and at its old one, now a redirect")
+    void movedPageIsNotifiedAtBothAddresses() throws Exception {
+        git("mv", "content/episodes/s01e01-eerste", "content/episodes/s01e01-eerste-aflevering");
+        commit("content/episodes/s01e01-eerste-aflevering/index.md",
+                "---\ntitle: a\naliases:\n  - \"/episodes/s01e01-eerste/\"\n---\n");
+        write(repository.resolve("out/episodes/s01e01-eerste-aflevering/index.html"), "x");
+        write(repository.resolve("out/episodes/s01e01-eerste/index.html"),
+                "<meta http-equiv=\"refresh\" content=\"0; url=https://jcast.dev/episodes/s01e01-eerste-aflevering/\">");
+        Path previous = repository.resolveSibling(repository.getFileName() + "-live-sitemap.xml");
+        Files.writeString(previous, sitemap("/", "/episodes/s01e01-eerste/", "/blog/2026-01-02-artikel/"));
+        write(repository.resolve("out/sitemap.xml"),
+                sitemap("/", "/episodes/s01e01-eerste-aflevering/", "/blog/2026-01-02-artikel/"));
+        ScriptRunner.Result result = notify(Map.of("PREVIOUS_SITEMAP", previous.toString()));
+        assertThat(result.exitCode()).as(result.out()).isZero();
+        assertThat(result.out()).contains("Pages that left the sitemap (moved, now a redirect):")
+                .contains("  - https://jcast.dev/episodes/s01e01-eerste/");
+        assertThat(sent()).contains("\"https://jcast.dev/episodes/s01e01-eerste-aflevering/\"")
+                .contains("\"https://jcast.dev/episodes/s01e01-eerste/\"")
+                .doesNotContain("https://jcast.dev/blog/2026-01-02-artikel/");
+    }
+
+    @Test
     @DisplayName("A8: notifying every page sends every address of the live sitemap, without change detection or debounce")
     void notifyEveryPage() throws Exception {
         Path live = repository.resolveSibling(repository.getFileName() + "-live-sitemap.xml");

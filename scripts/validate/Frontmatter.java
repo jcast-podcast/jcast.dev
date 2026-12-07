@@ -32,7 +32,7 @@ import java.util.stream.Stream;
  * site. The site renders a page with a typo in a key, a guest id without a profile or a topic without a description
  * without complaint, so these mistakes only show on the live site; this script turns them into a failed check.
  *
- * <p>This is step 4 of UC-007 Publish Content: its rules are UC-007 BR-004, BR-005, BR-006 and BR-011, with UC-004
+ * <p>This is step 4 of UC-007 Publish Content: its rules are UC-007 BR-004, BR-005, BR-006, BR-011 and BR-012, with UC-004
  * BR-004 for the topic list, and an error stops the publication (UC-007 A5). The episode rules also follow what JCast
  * Studio writes (the studio's own UC-004, another project). The reference lists are read from the repository, never
  * kept here: the topics from {@code data/topics.yaml}, the people from {@code data/people/}, the season hosts from
@@ -55,17 +55,21 @@ public class Frontmatter {
     /** Every key an episode page may carry: the keys the layouts read and the ones the studio writes. */
     static final Set<String> EPISODE_KEYS = Set.of("title", "date", "description", "season", "episode", "special",
             "special_number", "special_label", "thumbnail", "thumbnail_alt", "social_image", "player", "transistor_id",
-            "section", "guests", "hosts", "topics");
+            "section", "guests", "hosts", "topics", "aliases");
 
     /** Every key a blog article may carry. */
     static final Set<String> BLOG_KEYS = Set.of("slug", "title", "date", "description", "summary", "authors", "image",
-            "image_alt", "social_image", "topics", "draft");
+            "image_alt", "social_image", "topics", "draft", "aliases");
 
     private final Path root;
     private final Report report = new Report();
     private Map<String, Object> topics = Map.of();
     private Set<String> people = Set.of();
     private final Map<String, Integer> topicUse = new TreeMap<>();
+    /** The address of every page, and the file it comes from: an alias may not take one. */
+    private final Map<String, String> addresses = new TreeMap<>();
+    /** Every alias, with the file it is in: checked once every page address is known. */
+    private final List<String[]> aliases = new ArrayList<>();
 
     Frontmatter(Path root) {
         this.root = root;
@@ -83,6 +87,7 @@ public class Frontmatter {
         checkSeasonHosts();
         checkEpisodes();
         checkBlog();
+        checkAliases();
         // UC-007 BR-011: a topic no page uses is a warning.
         topics.keySet().stream()
                 .filter(topic -> !topicUse.containsKey(topic))
@@ -186,6 +191,7 @@ public class Frontmatter {
                 continue;
             }
             closedKeys(where, fm, EPISODE_KEYS);
+            page(where, "/episodes/" + folder + "/", fm);
             requireText(where, fm, "title");
             requireText(where, fm, "description");
             LocalDate date = requireDate(where, fm);
@@ -291,6 +297,7 @@ public class Frontmatter {
                 continue;
             }
             closedKeys(where, fm, BLOG_KEYS);
+            page(where, "/blog/" + folder + "/", fm);
             requireText(where, fm, "title");
             LocalDate date = requireDate(where, fm);
             Matcher dated = BLOG_FOLDER.matcher(folder);
@@ -321,6 +328,68 @@ public class Frontmatter {
             bundleFile(where, page.getParent(), fm, "social_image");
             if (fm.containsKey("draft") && !(fm.get("draft") instanceof Boolean)) {
                 report.error(where, "draft must be true or false, is " + fm.get("draft"));
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------- aliases
+
+    /** Keeps the page's address, and its aliases for {@link #checkAliases()}. */
+    private void page(String where, String address, Map<String, Object> fm) {
+        addresses.put(address, where);
+        if (!fm.containsKey("aliases")) {
+            return;
+        }
+        if (!(fm.get("aliases") instanceof List<?> list) || list.isEmpty()) {
+            report.error(where, "aliases must list the earlier addresses of the page, such as - \"/old/address/\"");
+            return;
+        }
+        list.forEach(alias -> aliases.add(new String[] {where, String.valueOf(alias)}));
+    }
+
+    /**
+     * UC-007 BR-012: an alias is an earlier address of this site that now leads to the page. It is a path the live site
+     * can serve (CloudFront serves {@code /x} and {@code /x/} from {@code x/index.html}, but a path with a file
+     * extension as it is), no page has it as its own address, and no other alias takes it.
+     */
+    private void checkAliases() throws IOException {
+        Set<String> taken = new HashSet<>(addresses.keySet());
+        taken.addAll(List.of("/", "/episodes/", "/blog/", "/topics/"));
+        topics.keySet().forEach(topic -> taken.add("/topics/" + topic + "/"));
+        for (Path file : list(root.resolve("content"), Files::isRegularFile)) {
+            String name = file.getFileName().toString().replaceFirst("\\.(html|md)$", "");
+            if (!name.equals(file.getFileName().toString())) {
+                taken.add(name.equals("index") ? "/" : "/" + name + "/");
+            }
+        }
+        Map<String, String> seen = new HashMap<>();
+        for (String[] entry : aliases) {
+            String where = entry[0];
+            String alias = entry[1].trim();
+            if (!alias.startsWith("/") || alias.startsWith("//") || alias.equals("/")) {
+                report.error(where, "alias '" + alias + "' is not a path of this site, such as /old/address/");
+                continue;
+            }
+            if (!alias.matches("[A-Za-z0-9/._~-]+")) {
+                report.error(where, "alias '" + alias + "' holds characters other than letters, digits, / . _ ~ -");
+                continue;
+            }
+            String last = alias.replaceFirst("/$", "");
+            if (last.substring(last.lastIndexOf('/') + 1).contains(".")) {
+                report.error(where, "alias '" + alias + "' has a file extension: the live site only redirects"
+                        + " addresses without one");
+                continue;
+            }
+            String address = last + "/";
+            String owner = addresses.get(address);
+            if (where.equals(owner)) {
+                report.error(where, "alias '" + alias + "' is the page's own address");
+            } else if (owner != null) {
+                report.error(where, "alias '" + alias + "' is the address of " + owner);
+            } else if (taken.contains(address)) {
+                report.error(where, "alias '" + alias + "' is the address of a page of the site");
+            } else {
+                unique(seen, "alias " + address, where);
             }
         }
     }

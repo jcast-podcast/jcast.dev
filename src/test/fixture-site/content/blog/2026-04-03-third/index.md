@@ -5,6 +5,8 @@ date: 2026-04-03
 authors:
   - id: "author_profile"
 summary: "Summary of the third article."
+aliases:
+  - "/posts/third/"
 topics:
   - "Alpha"
   - "Beta"

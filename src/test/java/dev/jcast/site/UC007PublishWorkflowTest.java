@@ -59,4 +59,21 @@ class UC007PublishWorkflowTest {
         assertThat(deploy.at("/concurrency/cancel-in-progress").isBoolean()).isTrue();
         assertThat(deploy.at("/concurrency/cancel-in-progress").asBoolean()).isFalse();
     }
+
+    @Test
+    @DisplayName("A9, BR-012: the link check of the deploy and of every pull request reads the live sitemap, fetched before it, so a lost live address stops the publication")
+    void linkCheckKeepsTheLiveAddresses() {
+        for (JsonNode flow : List.of(deploy, workflow("check.yml"))) {
+            String fetch = step(flow, "Keep the live sitemap").path("run").asText();
+            assertThat(fetch).contains("https://jcast.dev/sitemap.xml").contains("$RUNNER_TEMP/live-sitemap.xml");
+            String check = step(flow, "Check the links in the built site").path("run").asText();
+            assertThat(check)
+                    .contains("scripts/validate/BuiltSite.java target/roq \"$RUNNER_TEMP/live-sitemap.xml\"");
+            assertThat(stepIndex(flow, "Keep the live sitemap"))
+                    .isLessThan(stepIndex(flow, "Check the links in the built site"));
+            assertThat(step(flow, "Keep the live sitemap").has("continue-on-error")).isFalse();
+        }
+        assertThat(step(deploy, "Submit URLs to IndexNow").path("env").path("PREVIOUS_SITEMAP").asText())
+                .isEqualTo("${{ runner.temp }}/live-sitemap.xml");
+    }
 }

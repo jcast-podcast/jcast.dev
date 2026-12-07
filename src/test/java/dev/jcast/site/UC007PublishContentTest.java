@@ -58,6 +58,21 @@ class UC007PublishContentTest {
     }
 
     @Test
+    @DisplayName("Step 5, BR-012: every alias of a released episode or article leads to the page's address")
+    void everyAliasLeadsToItsPage() {
+        for (String section : List.of("episodes", "blog")) {
+            for (Item item : released(section)) {
+                for (String alias : item.aliases()) {
+                    assertThat(get(alias.endsWith("/") ? alias : alias + "/"))
+                            .as("alias %s of content/%s/%s", alias, section, item.folder())
+                            .contains("<meta http-equiv=\"refresh\" content=\"0; url=https://jcast.dev" + item.path()
+                                    + "\">");
+                }
+            }
+        }
+    }
+
+    @Test
     @DisplayName("Step 5: an article keeps its address because its slug is its folder name")
     void blogSlugMatchesFolder() {
         for (Item article : all("blog")) {

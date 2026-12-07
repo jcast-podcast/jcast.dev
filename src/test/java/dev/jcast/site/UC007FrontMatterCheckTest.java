@@ -395,4 +395,106 @@ class UC007FrontMatterCheckTest {
         assertThat(result.out()).contains("warning: " + GUEST).contains("socials.linkedin is not an https address")
                 .contains("0 error(s)");
     }
+
+    // ---------------------------------------------------------------------------------------- BR-012 aliases
+
+    private ScriptRunner.Result checkWithAliases(String file, String... aliases) throws Exception {
+        StringBuilder list = new StringBuilder("aliases:\n");
+        for (String alias : aliases) {
+            list.append("  - \"").append(alias).append("\"\n");
+        }
+        edit(file, "topics:\n", list + "topics:\n");
+        return check();
+    }
+
+    @Test
+    @DisplayName("BR-012: an episode and an article may keep their earlier addresses as aliases")
+    void aliasesPass() throws Exception {
+        edit(AR, "topics:\n", "aliases:\n  - \"/posts/artikel/\"\n  - \"/oud/artikel\"\ntopics:\n");
+        ScriptRunner.Result result = checkWithAliases(EP, "/afleveringen/eerste/");
+        assertThat(result.exitCode()).as(result.out()).isZero();
+        assertThat(result.out()).contains("0 error(s)").doesNotContain("alias");
+    }
+
+    @Test
+    @DisplayName("A5, BR-012: aliases that are not a list of addresses stop the publication")
+    void aliasesAreAList() throws Exception {
+        edit(EP, "topics:\n", "aliases: \"/oud/\"\ntopics:\n");
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("error: " + EP).contains("aliases must list the earlier addresses");
+    }
+
+    @Test
+    @DisplayName("A5, BR-012: the redirect keys Roq also knows (redirect_from) are not used: one way to write an alias")
+    void onlyTheAliasesKey() throws Exception {
+        edit(EP, "topics:\n", "redirect_from:\n  - \"/oud/\"\ntopics:\n");
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("error: " + EP).contains("unknown key 'redirect_from'");
+    }
+
+    @Test
+    @DisplayName("A5, BR-012: an alias that is not a path of this site stops the publication")
+    void aliasIsAPathOfThisSite() throws Exception {
+        ScriptRunner.Result result = checkWithAliases(EP, "oud/eerste/", "https://jcast.dev/oud/", "//oud/", "/");
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("error: " + EP)
+                .contains("alias 'oud/eerste/' is not a path of this site")
+                .contains("alias 'https://jcast.dev/oud/' is not a path of this site")
+                .contains("alias '//oud/' is not a path of this site")
+                .contains("alias '/' is not a path of this site")
+                .contains("4 error(s)");
+    }
+
+    @Test
+    @DisplayName("A5, BR-012: an alias with a space, a query or an anchor stops the publication")
+    void aliasHasOnlyPathCharacters() throws Exception {
+        ScriptRunner.Result result = checkWithAliases(EP, "/oud eerste/", "/oud?p=1", "/oud#top");
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("alias '/oud eerste/' holds characters other than")
+                .contains("alias '/oud?p=1' holds characters other than")
+                .contains("alias '/oud#top' holds characters other than").contains("3 error(s)");
+    }
+
+    @Test
+    @DisplayName("A5, BR-012: an alias with a file extension stops the publication, as the live site would not redirect it")
+    void aliasWithoutFileExtension() throws Exception {
+        ScriptRunner.Result result = checkWithAliases(EP, "/oud/eerste.html");
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("error: " + EP).contains("alias '/oud/eerste.html' has a file extension");
+    }
+
+    @Test
+    @DisplayName("A5, BR-012: an alias that is the page's own address stops the publication")
+    void aliasIsNotTheOwnAddress() throws Exception {
+        ScriptRunner.Result result = checkWithAliases(EP, "/episodes/s01e01-eerste");
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("error: " + EP)
+                .contains("alias '/episodes/s01e01-eerste' is the page's own address");
+    }
+
+    @Test
+    @DisplayName("A5, BR-012: an alias that is the address of another page stops the publication")
+    void aliasIsNotTheAddressOfAnotherPage() throws Exception {
+        write(site.resolve("content/about.html"), "---\ntitle: Over\n---\n");
+        ScriptRunner.Result result = checkWithAliases(EP, "/blog/2026-01-02-artikel/", "/topics/java/", "/about",
+                "/blog/");
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out())
+                .contains("alias '/blog/2026-01-02-artikel/' is the address of " + AR)
+                .contains("alias '/topics/java/' is the address of a page of the site")
+                .contains("alias '/about' is the address of a page of the site")
+                .contains("alias '/blog/' is the address of a page of the site")
+                .contains("4 error(s)");
+    }
+
+    @Test
+    @DisplayName("A5, BR-012: one alias on two pages stops the publication, with or without the closing slash")
+    void aliasIsUsedOnce() throws Exception {
+        edit(AR, "topics:\n", "aliases:\n  - \"/oud\"\ntopics:\n");
+        ScriptRunner.Result result = checkWithAliases(EP, "/oud/");
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("alias /oud/ is also").contains("1 error(s)");
+    }
 }
