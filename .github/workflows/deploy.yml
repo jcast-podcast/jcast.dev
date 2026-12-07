@@ -11,11 +11,8 @@ on:
   push:
     branches:
       - trunk
-  workflow_dispatch:
-    inputs:
-      before_sha:
-        description: Previous trunk SHA for IndexNow, used only when no earlier deploy succeeded (set by auto-release)
-        required: false
+  # By hand, and by publish-due.yml when a post dated in the future came due.
+  workflow_dispatch: {}
 
 permissions:
   contents: read
@@ -125,7 +122,7 @@ jobs:
       # PREVIOUS_SITEMAP is what was live before the sync, kept by the build.
       - name: Submit URLs to IndexNow
         env:
-          BEFORE_SHA: ${{ steps.live.outputs.sha || github.event.before || inputs.before_sha }}
+          BEFORE_SHA: ${{ steps.live.outputs.sha || github.event.before }}
           PREVIOUS_SITEMAP: target/live-sitemap.xml
           AFTER_SHA: ${{ github.sha }}
         run: bash scripts/submit-indexnow.sh
