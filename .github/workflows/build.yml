@@ -1,0 +1,118 @@
+name: Build and check the site
+
+# The one definition of the build and its checks, for every pull request
+# (check.yml) and for the deploy (deploy.yml), so the two never drift apart.
+# What it hands on: the artifact "site", the built site in roq/ and the live
+# sitemap it was checked against, which IndexNow compares with later. When a
+# check fails: the artifact "failure", the test reports and the screenshots
+# and traces of the browser tests that failed.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # Full history: the sitemap dates every page at the last change its
+          # readers can see (UC-007 BR-009). A shallow clone would date every
+          # page at its one commit.
+          fetch-depth: 0
+
+      # Java 25 for the build; JBang runs on it too. The Maven cache also keeps
+      # the dependencies the validation script declares in //DEPS.
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Set up JBang
+        uses: jbangdev/setup-jbang@2b1b465a7b75f4222b81426f23a01e013aa7b95c # v0.1.1
+
+      # Keyed on the scripts, whose //DEPS and //JAVA lines name what they download.
+      - name: Cache JBang and its dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.jbang
+          key: jbang-${{ runner.os }}-${{ hashFiles('scripts/validate/*.java') }}
+          restore-keys: jbang-${{ runner.os }}-
+
+      # Before Maven, so a broken front matter fails in seconds; also when a
+      # change reached trunk without a pull request.
+      - name: Check the front matter
+        run: jbang scripts/validate/Frontmatter.java
+
+      # The browser tests download Chromium on first use; Playwright keeps it here.
+      # Keyed on the Playwright version in pom.xml.
+      - name: Cache the Playwright browser
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pom.xml') }}
+          restore-keys: playwright-${{ runner.os }}-
+
+      # The tests generate the whole site once (any template error fails here);
+      # the run step then writes the static site to target/roq/.
+      - name: Test and generate site with Roq
+        run: ./mvnw -B verify quarkus:run -Dquarkus.roq.generator.batch=true
+
+      - name: Export legacy image paths
+        run: sh scripts/export-legacy-images.sh
+
+      - name: Verify image output
+        run: sh scripts/verify-image-output.sh
+
+      # Kept before the link check and handed on with the site: the link check
+      # needs every live address in the build (UC-007 BR-012), and IndexNow
+      # compares this build with what was live before the sync. A failed fetch
+      # leaves an empty file, which both read as "not known" and skip.
+      - name: Keep the live sitemap
+        run: |
+          curl -fsS --max-time 30 https://jcast.dev/sitemap.xml -o target/live-sitemap.xml \
+            || : > target/live-sitemap.xml
+
+      # Every link, image, script and player the templates emit must point at a
+      # file in target/roq/. A link typed in an article is only a warning. Every
+      # address of the live site must still be served, as the page or as the
+      # redirect of an alias, so a page never moves without its old address.
+      - name: Check the links in the built site
+        run: jbang scripts/validate/BuiltSite.java target/roq target/live-sitemap.xml
+
+      # The checked site, exactly as the deploy uploads it. Kept a few days, so
+      # a reviewer can download what a pull request builds.
+      - name: Hand on the built site
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: |
+            target/roq/
+            target/live-sitemap.xml
+          # A file like .well-known/ would otherwise be left out of the deploy.
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 3
+
+      # Only on failure, and only for a few days: what is needed to see why a
+      # check failed without reproducing it. A browser test keeps a screenshot
+      # of every page it had open and a Playwright trace (open it with
+      # `npx playwright show-trace` or at trace.playwright.dev); the test
+      # reports hold the assertion that failed.
+      - name: Keep the evidence of the failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: failure
+          path: |
+            target/browser-evidence/
+            target/surefire-reports/
+          if-no-files-found: ignore
+          retention-days: 5

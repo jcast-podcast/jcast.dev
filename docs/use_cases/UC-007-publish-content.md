@@ -27,7 +27,8 @@
 7. System checks that every link, image, script and player on the built pages, and every address in the sitemap and
    the feeds, points at a file of the build, and that every address of the live sitemap is still in the build
    (BR-012).
-8. System replaces the live site with the new build.
+8. System replaces the live site with the new build, and waits until the live site serves the new build to readers:
+   every page of its sitemap, the sitemap, the feed and the files at the root.
 9. System tells the Search Engine which pages changed, which pages are new since the live sitemap, and which
    addresses left it because their page moved; a page changed when its date in the sitemap moved (BR-009). Without
    the live sitemap, the pages of the content files changed since the live build are told instead. System reports
@@ -119,6 +120,14 @@
 1. System reports that the addresses of the live site were not checked.
 2. Use case continues at step 7 with the other checks.
 
+### A11: Live Site Not Updated
+
+**Trigger:** The live site still serves another version of a page of the new build after five minutes (step 8)  
+**Flow:**
+
+1. System names each address that differs and tells the Search Engine nothing.
+2. Use case ends.
+
 ## Postconditions
 
 ### Success Postconditions
@@ -130,6 +139,8 @@
 
 - The live site keeps the previous build when the front matter check, the build, the image check or the link check
   fails, or when the build would lose an address of the live site
+- The Search Engine is told nothing when the live site does not serve the new build (A11)
+- A failed check leaves its test reports, and a screenshot and a trace of each failing browser test, for a few days
 
 ## Business Rules
 
