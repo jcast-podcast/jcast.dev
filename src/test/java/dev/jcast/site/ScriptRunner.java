@@ -41,8 +41,7 @@ final class ScriptRunner {
         try {
             ProcessBuilder builder = new ProcessBuilder(command).directory(workingDirectory.toFile())
                     .redirectOutput(out.toFile()).redirectError(err.toFile());
-            // The scripts print GitHub annotations when this is set; the tests read the plain form.
-            builder.environment().remove("GITHUB_ACTIONS");
+            isolate(builder.environment());
             builder.environment().putAll(env);
             Process process = builder.start();
             assertThat(process.waitFor(300, TimeUnit.SECONDS)).as("%s finished in time", command).isTrue();
@@ -52,6 +51,21 @@ final class ScriptRunner {
             Files.deleteIfExists(out);
             Files.deleteIfExists(err);
         }
+    }
+
+    /** What a test run inherits from GitHub Actions and must not: see {@link #isolate}. */
+    static final List<String> GITHUB_STEP_FILES = List.of("GITHUB_STEP_SUMMARY", "GITHUB_OUTPUT", "GITHUB_ENV",
+            "GITHUB_PATH", "GITHUB_STATE");
+
+    /**
+     * Keeps a script under test away from the GitHub Actions step it runs in. The scripts print annotations when
+     * GITHUB_ACTIONS is set, and the tests read the plain form. The step files (the run's summary page, the step's
+     * outputs) belong to the step: a script under test writing there would put fixture data on the real summary page.
+     * A test that checks what a script writes there sets its own file.
+     */
+    static void isolate(Map<String, String> environment) {
+        environment.remove("GITHUB_ACTIONS");
+        GITHUB_STEP_FILES.forEach(environment::remove);
     }
 
     static Result jbang(Path workingDirectory, String script, String... args)
