@@ -122,4 +122,90 @@ class UC007LinkCheckTest {
         assertThat(result.exitCode()).isEqualTo(1);
         assertThat(result.out()).contains("is missing");
     }
+
+    // ---------------------------------------------------------------------------------------- BR-012 aliases
+
+    /** A redirect page as the aliases plugin of Roq writes it for an earlier address. */
+    private void redirect(String path, String target) throws IOException {
+        write(build.resolve(path), "<!DOCTYPE html><html lang=\"en-US\"><head><title>Redirecting&hellip;</title>"
+                + "<link rel=\"canonical\" href=\"" + target + "\">"
+                + "<meta http-equiv=\"refresh\" content=\"0; url=" + target + "\">"
+                + "<meta name=\"robots\" content=\"noindex\"></head><body>"
+                + "<a href=\"" + target + "\">Click here if you are not redirected.</a></body></html>");
+    }
+
+    private ScriptRunner.Result check(Path liveSitemap) throws IOException, InterruptedException {
+        return ScriptRunner.jbang(build, "validate/BuiltSite.java", build.toString(), liveSitemap.toString());
+    }
+
+    @Test
+    @DisplayName("BR-012: the redirect page of an alias that leads to a page of the build passes")
+    void redirectToAPageOfTheBuild() throws Exception {
+        page("blog/nieuw/index.html", "<p>nieuw</p>");
+        redirect("posts/oud/index.html", "https://jcast.dev/blog/nieuw/");
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).as(result.out()).isZero();
+        assertThat(result.out()).contains("0 error(s), 0 warning(s)");
+    }
+
+    @Test
+    @DisplayName("A6, BR-012: the redirect page of an alias that leads to a page not in the build stops the publication")
+    void redirectToAMissingPage() throws Exception {
+        redirect("posts/oud/index.html", "https://jcast.dev/blog/weg/");
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("error: /posts/oud/index.html: https://jcast.dev/blog/weg/");
+    }
+
+    @Test
+    @DisplayName("BR-012: a link to the earlier address of a page is a warning that names the new address")
+    void linkToAnEarlierAddressIsAWarning() throws Exception {
+        page("blog/nieuw/index.html", "<p>nieuw</p>");
+        redirect("posts/oud/index.html", "https://jcast.dev/blog/nieuw/");
+        page("index.html", "<a href=\"/posts/oud\">oud</a>");
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).as(result.out()).isZero();
+        assertThat(result.out())
+                .contains("warning: /index.html: /posts/oud (moved, link to https://jcast.dev/blog/nieuw/)")
+                .contains("0 error(s), 1 warning(s)");
+    }
+
+    @Test
+    @DisplayName("BR-012: every address of the live site that the build still serves, as a page or a redirect, passes")
+    void liveAddressesAreKept() throws Exception {
+        page("index.html", "<p>home</p>");
+        page("blog/nieuw/index.html", "<p>nieuw</p>");
+        redirect("posts/oud/index.html", "https://jcast.dev/blog/nieuw/");
+        Path live = build.resolveSibling(build.getFileName() + "-live-sitemap.xml");
+        write(live, "<urlset><url><loc>https://jcast.dev/</loc></url><url><loc>https://jcast.dev/posts/oud/</loc>"
+                + "</url><url><loc>https://jcast.dev/blog/nieuw/</loc></url></urlset>");
+        ScriptRunner.Result result = check(live);
+        assertThat(result.exitCode()).as(result.out()).isZero();
+        assertThat(result.out()).contains("0 error(s)");
+    }
+
+    @Test
+    @DisplayName("A9, BR-012: an address of the live sitemap that the build lost stops the publication and asks for an alias")
+    void lostLiveAddress() throws Exception {
+        page("index.html", "<p>home</p>");
+        page("afleveringen/eerste/index.html", "<p>verhuisd zonder alias</p>");
+        Path live = build.resolveSibling(build.getFileName() + "-live-sitemap.xml");
+        write(live, "<urlset><url><loc>https://jcast.dev/</loc></url>"
+                + "<url><loc>https://jcast.dev/episodes/eerste/</loc></url></urlset>");
+        ScriptRunner.Result result = check(live);
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("error: /episodes/eerste/ is live but not in the build: add it to the"
+                + " aliases of the page that replaces it").contains("1 error(s)");
+    }
+
+    @Test
+    @DisplayName("A10: when the live sitemap could not be read, the publication goes on and says the check was skipped")
+    void liveSitemapNotRead() throws Exception {
+        page("index.html", "<p>home</p>");
+        Path live = build.resolveSibling(build.getFileName() + "-live-sitemap.xml");
+        write(live, "");
+        ScriptRunner.Result result = check(live);
+        assertThat(result.exitCode()).as(result.out()).isZero();
+        assertThat(result.out()).contains("warning: no live sitemap at " + live);
+    }
 }

@@ -9,6 +9,8 @@ topics:
   - "Beta"
 thumbnail: "/images/logo-240.webp"
 player: "https://share.transistor.fm/e/fixture5"
+aliases:
+  - "/old-future/"
 ---
 
 BODY-TEXT-FUTURE.

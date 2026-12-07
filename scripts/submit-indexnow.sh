@@ -19,7 +19,9 @@
 #   2b. Adds the pages in this build's sitemap that PREVIOUS_SITEMAP (the live
 #      sitemap, fetched before the sync) does not list: a post whose date came
 #      without any file changing, or the content of a push whose own deploy was
-#      skipped while another one ran.
+#      skipped while another one ran. It also adds the addresses
+#      PREVIOUS_SITEMAP lists and this build's sitemap does not: a page that
+#      moved, whose old address is now the redirect of an alias (UC-007 BR-012).
 #   3. Filters out URLs already submitted in the last DEBOUNCE_SECONDS,
 #      tracked in a small state file (.indexnow-state.json) that the CI
 #      workflow caches between runs.
@@ -189,6 +191,16 @@ if [ -n "${PREVIOUS_SITEMAP:-}" ] && [ -s "$PREVIOUS_SITEMAP" ] && [ -f "${OUTPU
     log "Pages new since the live sitemap:"
     printf '%s\n' "$NEW_PAGES" | sed 's/^/  - /'
     CANDIDATE_URLS="${CANDIDATE_URLS}${NEW_PAGES}
+"
+  fi
+  # UC-007 BR-012: an address that left the sitemap moved and is now the
+  # redirect of an alias (the link check stops a build that lost one), so the
+  # Search Engine learns where the page went.
+  MOVED_PAGES=$(comm -23 <(sitemap_locs < "$PREVIOUS_SITEMAP") <(sitemap_locs < "${OUTPUT_DIR}/sitemap.xml"))
+  if [ -n "$MOVED_PAGES" ]; then
+    log "Pages that left the sitemap (moved, now a redirect):"
+    printf '%s\n' "$MOVED_PAGES" | sed 's/^/  - /'
+    CANDIDATE_URLS="${CANDIDATE_URLS}${MOVED_PAGES}
 "
   fi
 else

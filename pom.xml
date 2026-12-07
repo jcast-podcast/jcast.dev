@@ -49,6 +49,12 @@
             <artifactId>quarkus-roq-plugin-sitemap</artifactId>
             <version>${quarkus-roq.version}</version>
         </dependency>
+        <!-- `aliases` in the front matter: a page that moves keeps its old address as a redirect. -->
+        <dependency>
+            <groupId>io.quarkiverse.roq</groupId>
+            <artifactId>quarkus-roq-plugin-aliases</artifactId>
+            <version>${quarkus-roq.version}</version>
+        </dependency>
         <!-- WebP for the resized images (Pictures.java); bundles libwebp for macOS, Linux and Windows. -->
         <dependency>
             <groupId>com.github.usefulness</groupId>

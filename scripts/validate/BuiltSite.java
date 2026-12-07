@@ -35,8 +35,14 @@ import java.util.stream.Stream;
  * <p>It reads files instead of making requests, so it needs no server. External links are not checked: another site
  * being down is no reason to stop a deploy of this one.
  *
- * <p>Usage, from the root of the repository: {@code jbang scripts/validate/BuiltSite.java [output-dir]}; the output
- * directory defaults to {@code target/roq}.
+ * <p>A page that moved keeps its earlier address as an alias (UC-007 BR-012): Roq writes a redirect page there. With
+ * the live sitemap, fetched before the deploy, every address the live site has must still be in the build, as the page
+ * or as its redirect, so a restructuring never leaves a dead address behind. A link to a redirect page works, but
+ * costs the reader a detour: it is a warning, to be replaced by the new address.
+ *
+ * <p>Usage, from the root of the repository: {@code jbang scripts/validate/BuiltSite.java [output-dir]
+ * [live-sitemap]}; the output directory defaults to {@code target/roq}. An empty or missing live sitemap (the live
+ * site could not be read) skips that check.
  */
 public class BuiltSite {
 
@@ -53,6 +59,9 @@ public class BuiltSite {
     private final Path output;
     private final Map<String, Set<String>> errors = new TreeMap<>();
     private final Map<String, Set<String>> warnings = new TreeMap<>();
+    /** The redirect pages of the build (the aliases), by their address, with the address they lead to. */
+    private final Map<String, String> redirects = new TreeMap<>();
+    private final Set<String> lost = new TreeSet<>();
     private int checked;
 
     BuiltSite(Path output) {
@@ -67,10 +76,24 @@ public class BuiltSite {
         }
         BuiltSite check = new BuiltSite(output);
         check.run();
+        if (args.length > 1) {
+            check.keepsLiveAddresses(Path.of(args[1]));
+        }
         System.exit(check.print());
     }
 
     void run() throws IOException {
+        try (Stream<Path> files = Files.walk(output)) {
+            for (Path file : files.filter(f -> f.getFileName().toString().equals("index.html")).toList()) {
+                Element refresh = Jsoup.parse(file.toFile(), StandardCharsets.UTF_8.name())
+                        .selectFirst("meta[http-equiv=refresh]");
+                if (refresh != null) {
+                    String address = "/" + output.relativize(file.getParent()).toString().replace('\\', '/');
+                    redirects.put(address.endsWith("/") ? address : address + "/",
+                            refresh.attr("content").replaceFirst("(?i)^\\s*\\d+\\s*;\\s*url=", ""));
+                }
+            }
+        }
         try (Stream<Path> files = Files.walk(output)) {
             for (Path file : files.filter(Files::isRegularFile).sorted().toList()) {
                 String name = file.getFileName().toString();
@@ -85,10 +108,49 @@ public class BuiltSite {
 
     private void checkPage(Path file) throws IOException {
         Document page = Jsoup.parse(file.toFile(), StandardCharsets.UTF_8.name(), SITE + "/" + output.relativize(file));
+        boolean redirect = page.selectFirst("meta[http-equiv=refresh]") != null;
         for (Element element : page.select(LINKS)) {
             boolean authored = element.closest(AUTHORED) != null && element.closest(TEMPLATE_INSIDE_AUTHORED) == null;
             for (String link : links(element)) {
                 check(file, link, authored);
+                if (!redirect) {
+                    checkNotMoved(file, link);
+                }
+            }
+        }
+    }
+
+    /** UC-007 BR-012: a link to an earlier address of a page is a warning, with the address to use instead. */
+    private void checkNotMoved(Path from, String link) {
+        String path = sitePath(link);
+        if (path == null) {
+            return;
+        }
+        String target = redirects.get(path.endsWith("/") ? path : path + "/");
+        if (target != null) {
+            warnings.computeIfAbsent("/" + output.relativize(from), p -> new TreeSet<>())
+                    .add(link + " (moved, link to " + target + ")");
+        }
+    }
+
+    /**
+     * UC-007 BR-012, A9 and A10: every address of the live sitemap is still served by the build, as the page or as the
+     * redirect of an alias. A page that moved without an alias would leave a dead address behind.
+     */
+    void keepsLiveAddresses(Path liveSitemap) throws IOException {
+        if (!Files.isRegularFile(liveSitemap) || Files.size(liveSitemap) == 0) {
+            System.out.println("warning: no live sitemap at " + liveSitemap + "; the addresses of the live site are not"
+                    + " checked");
+            return;
+        }
+        Document sitemap = Jsoup.parse(Files.readString(liveSitemap), SITE, Parser.xmlParser());
+        for (Element loc : sitemap.select("loc")) {
+            String path = sitePath(loc.text());
+            if (path != null) {
+                checked++;
+                if (!exists(path)) {
+                    lost.add(path);
+                }
             }
         }
     }
@@ -179,7 +241,12 @@ public class BuiltSite {
         boolean actions = System.getenv("GITHUB_ACTIONS") != null;
         print(warnings, "warning", actions);
         print(errors, "error", actions);
-        int errorCount = errors.values().stream().mapToInt(Set::size).sum();
+        lost.forEach(path -> System.out.println(actions
+                ? "::error::" + path + " is live but not in the build: add it to the aliases of the page that"
+                        + " replaces it"
+                : "error: " + path + " is live but not in the build: add it to the aliases of the page that replaces"
+                        + " it"));
+        int errorCount = errors.values().stream().mapToInt(Set::size).sum() + lost.size();
         int warningCount = warnings.values().stream().mapToInt(Set::size).sum();
         System.out.println(checked + " link(s) checked: " + errorCount + " error(s), " + warningCount + " warning(s)");
         return errorCount == 0 ? 0 : 1;

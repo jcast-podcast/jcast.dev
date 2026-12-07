@@ -14,6 +14,13 @@
       "path": "use_cases/UC-002-listen-to-episode.md",
       "element": "UC-002",
       "message": "UC-002 is Tested, but the specification changed after that status was set in a5bda65; run the coverage audit again (state fbfc1938)"
+    },
+    {
+      "fingerprint": "5cbc992944d02cfa49c25a12b5d5ee6117c100b4",
+      "code": "SPEC_CHANGED_AFTER_STATUS",
+      "path": "use_cases/UC-007-publish-content.md",
+      "element": "UC-007",
+      "message": "UC-007 is Tested, but the specification changed after that status was set in a5bda65; run the coverage audit again (state 76e866bb)"
     }
   ]
 }

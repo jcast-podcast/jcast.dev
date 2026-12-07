@@ -115,12 +115,18 @@ sh scripts/verify-image-output.sh    # controleert dat de image output compleet 
 
 ```bash
 jbang scripts/validate/BuiltSite.java
+# met de live sitemap erbij, zoals de deploy doet:
+curl -fsS https://jcast.dev/sitemap.xml -o /tmp/live-sitemap.xml
+jbang scripts/validate/BuiltSite.java target/roq /tmp/live-sitemap.xml
 ```
 
 Controleert na de build of elke interne link, afbeelding, script en speler in `target/roq/` naar een bestand verwijst
 dat bestaat, ook in de sitemap en de RSS-feeds. Een kapotte link uit een template (navigatie, kaarten, paginering,
 thumbnails) is een **fout** en houdt de deploy tegen. Een link die je zelf in de tekst van een aflevering of artikel
-typte, is een **waarschuwing**. Externe links worden niet gecontroleerd.
+typte, is een **waarschuwing**. Externe links worden niet gecontroleerd. Met de live sitemap erbij is elk adres van
+de live site dat niet meer in de build zit een **fout**: een pagina verhuist nooit zonder alias (zie
+[Een pagina verplaatsen](#een-pagina-verplaatsen)). Een link naar een oud adres is een **waarschuwing**, met het nieuwe
+adres erbij.
 
 ### Front matter controleren
 
@@ -133,7 +139,8 @@ Controleert de front matter van elke aflevering en elk blogartikel, en de databe
 dat ontbreekt, een gast, host of auteur zonder bestand in `data/people/`, een onderwerp dat niet in
 `data/topics.yaml` staat of meer dan drie onderwerpen, een aflevering zonder `thumbnail.webp` in de bundle, twee
 afleveringen met hetzelfde nummer, een folder die niet bij het seizoen en nummer past, een blogfolder waarvan de
-datum niet de `date` is, of een blogartikel waarvan `slug` niet de foldernaam is. Een **waarschuwing** is een oud
+datum niet de `date` is, een blogartikel waarvan `slug` niet de foldernaam is, of een alias die geen pad van de
+site is, een bestandsextensie heeft, het adres van een pagina is of op twee pagina's staat. Een **waarschuwing** is een oud
 verschil dat je rechtzet wanneer je de pagina toch aanpast; die laat de check nooit falen.
 
 ---
@@ -343,6 +350,25 @@ Ze worden per seizoen gerefereerd in `data/podcast.yml` onder `seasons[].hosts`.
 * Blog: [https://jcast.dev/blog/](https://jcast.dev/blog/)
 * Onderwerpen: [https://jcast.dev/topics/](https://jcast.dev/topics/)
 * Over ons: [https://jcast.dev/about/](https://jcast.dev/about/)
+
+### Een pagina verplaatsen
+
+Verhuist een pagina, bijvoorbeeld wanneer we de site herstructureren, zet dan haar oude adres(sen) onder `aliases` in
+haar front matter. Roq maakt op elk oud adres een doorverwijzing naar het nieuwe (UC-007 BR-012):
+
+```yaml
+aliases:
+  - "/episodes/s01e01-oude-naam/"
+```
+
+* Gebruik alleen `aliases`, niet `redirect_from` of `redirect-from`: de front matter check kent maar die ene sleutel.
+* Een alias is een pad van deze site, zonder bestandsextensie (`/oud/adres/`, niet `/oud/adres.html`): CloudFront
+  serveert `/oud/adres` en `/oud/adres/` uit `oud/adres/index.html`.
+* Vergeet je een alias, dan houdt de deploy de publicatie tegen: elk adres uit de live sitemap moet in de build zitten.
+* IndexNow krijgt het nieuwe adres en het oude, zodat zoekmachines de verhuis zien.
+* Pas ook de links in de tekst aan naar het nieuwe adres: de linkcheck meldt elke link naar een oud adres.
+* De reacties (Giscus) hangen aan de titel, niet aan het adres: die verhuizen mee zolang de titel blijft.
+* De RSS-feeds gebruiken het adres als id: een verhuisde pagina staat in een feedlezer één keer opnieuw als nieuw.
 
 ## Licentie
 

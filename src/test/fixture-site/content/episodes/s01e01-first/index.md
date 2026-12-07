@@ -9,6 +9,9 @@ topics:
   - "Beta"
 thumbnail: "/images/logo-240.webp"
 player: "https://share.transistor.fm/e/fixture1"
+aliases:
+  - "/afleveringen/eerste/"
+  - "/old-first"
 guests:
   - id: "guest_image"
   - id: "ghost_guest"

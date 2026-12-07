@@ -20,13 +20,16 @@
 2. Crew Member adds or updates the person profile of each new guest or author.
 3. Crew Member delivers the change.
 4. System checks the front matter of every episode and article, and the topics and person profiles it refers to.
-5. System builds the whole site and checks that every page renders and keeps its address.
+5. System builds the whole site and checks that every page renders and keeps its address; a page that moved keeps
+   its earlier addresses as redirects to the new one (BR-012).
 6. System checks that every expected image was produced, in every width, at its legacy address too (BR-002), and that
    sample pages point at the right social media image.
 7. System checks that every link, image, script and player on the built pages, and every address in the sitemap and
-   the feeds, points at a file of the build.
+   the feeds, points at a file of the build, and that every address of the live sitemap is still in the build
+   (BR-012).
 8. System replaces the live site with the new build.
-9. System tells the Search Engine which pages changed, and which pages are new since the live sitemap.
+9. System tells the Search Engine which pages changed, which pages are new since the live sitemap, and which
+   addresses left it because their page moved.
 
 ## Alternative Flows
 
@@ -96,6 +99,23 @@
 1. System tells the Search Engine every address of the live sitemap, without looking at changes or at BR-003.
 2. Use case ends.
 
+### A9: Live Address Lost
+
+**Trigger:** An address of the live sitemap is not in the build, as a page or as a redirect (step 7)  
+**Flow:**
+
+1. System stops the publication and names each lost address, to be added to the aliases of the page that replaces
+   it.
+2. Use case ends.
+
+### A10: Live Sitemap Not Read
+
+**Trigger:** The live sitemap cannot be fetched (step 7)  
+**Flow:**
+
+1. System reports that the addresses of the live site were not checked.
+2. Use case continues at step 7 with the other checks.
+
 ## Postconditions
 
 ### Success Postconditions
@@ -105,7 +125,8 @@
 
 ### Failure Postconditions
 
-- The live site keeps the previous build when the front matter check, the build, the image check or the link check fails
+- The live site keeps the previous build when the front matter check, the build, the image check or the link check
+  fails, or when the build would lose an address of the live site
 
 ## Business Rules
 
@@ -164,3 +185,12 @@ is a warning. The topic list gives every topic an id that is its address (UC-004
 each id once; a topic no page uses is a warning. A person profile is one file (not both a `.yml` and a `.yaml`) with a
 name and an image that exists; a social profile that is not an `https` address is a warning. Values have their form:
 `special` and `draft` are true or false, a date is `yyyy-mm-dd`, and an episode's `section` is `episodes`.
+
+### BR-012: Moved Page Keeps Its Address
+
+An episode or article that moves, for example when the site is restructured, lists its earlier addresses under `aliases` in its front
+matter; each one then redirects to the new address, and is left out of the sitemap, the feeds and the listings. An
+alias is a path of this site without a file extension, is not the address of a page, and belongs to one page only;
+another key for it (such as `redirect_from`) is not used. The alias of a draft or of content dated in the future
+redirects only once the page is published. A link on the site to an earlier address works, and is reported as a warning
+that names the new address.
