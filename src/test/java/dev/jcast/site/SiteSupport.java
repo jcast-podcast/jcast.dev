@@ -507,14 +507,24 @@ final class SiteSupport {
         }
     }
 
-    /** The steps of the one job of a workflow, in order. */
-    static List<JsonNode> steps(JsonNode workflow) {
+    /** A job of a workflow, by its id. */
+    static JsonNode job(JsonNode workflow, String id) {
+        JsonNode job = workflow.path("jobs").path(id);
+        if (job.isMissingNode()) {
+            throw new AssertionError("no job '" + id + "'");
+        }
+        return job;
+    }
+
+    /** The steps of a job in order; given a workflow, of its one job. */
+    static List<JsonNode> steps(JsonNode workflowOrJob) {
+        JsonNode job = workflowOrJob.has("jobs") ? workflowOrJob.get("jobs").elements().next() : workflowOrJob;
         List<JsonNode> steps = new ArrayList<>();
-        workflow.get("jobs").elements().next().get("steps").forEach(steps::add);
+        job.path("steps").forEach(steps::add);
         return steps;
     }
 
-    /** The position of a step of the one job, found by its name, never by its index. */
+    /** The position of a step of a job (or of the one job of a workflow), found by its name, never by its index. */
     static int stepIndex(JsonNode workflow, String name) {
         List<JsonNode> steps = steps(workflow);
         for (int i = 0; i < steps.size(); i++) {

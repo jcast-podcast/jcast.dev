@@ -151,8 +151,9 @@ Alles loopt via GitHub Actions. Handmatig deployen is niet meer nodig.
 
 | Workflow | Wanneer | Wat |
 |---|---|---|
-| `check.yml` | pull request naar `trunk` | front matter check, `./mvnw verify` + Roq-generatie, de image scripts, de linkcheck tegen de live sitemap, en een dry run van IndexNow: welke adressen de deploy zou doorgeven, en waarom |
-| `deploy.yml` | push naar `trunk` of handmatig | front matter check, `./mvnw verify` + Roq-generatie, image scripts, linkcheck, `aws s3 sync` van `target/roq/` naar S3, daarna IndexNow voor de gewijzigde content |
+| `build.yml` | opgeroepen door `check.yml` en `deploy.yml` | de build en zijn checks, één keer gedefinieerd: front matter check, `./mvnw verify` + Roq-generatie, de image scripts en de linkcheck tegen de live sitemap. Geeft de gebouwde site door als artifact `site`; faalt er een check, dan blijven de testrapporten en per falende browsertest een screenshot en een Playwright-trace 5 dagen bewaard (artifact `failure`) |
+| `check.yml` | pull request naar `trunk` | `build.yml`, daarna een dry run van IndexNow op die build: welke adressen de deploy zou doorgeven, en waarom |
+| `deploy.yml` | push naar `trunk` of handmatig | `build.yml` → **deploy**: `aws s3 sync` van de gecontroleerde site (de enige job met de AWS-sleutels, environment `production`) → **verify**: `scripts/verify-live.sh` wacht tot jcast.dev elke pagina van de build serveert → **notify**: IndexNow, pas als de lezers de wijziging zien |
 | `terraform.yml` | push naar `trunk` die `terraform/**` raakt | `terraform init`, `plan` en `apply` |
 | `auto-release-episode.yml` | elke eerste maandag van de maand om 08:00 (Europe/Brussels), of handmatig | draait `scripts/release/release-episode.sh`: bewaakt de eerste maandag vanaf 08:00 (handmatig slaat dat over), rebaset de branch `feat/sXXeXX` (of `feature/sXXeXX`) op `trunk`, controleert de front matter, zet `trunk` erop (fast-forward, geen merge commit), verwijdert die branch en start `deploy.yml` |
 | `publish-due.yml` | elke ochtend om 05:30 UTC, of handmatig | vergelijkt de afleveringen en artikels op `trunk` waarvan de datum gekomen is met de live sitemap, en start `deploy.yml` als er een ontbreekt |

@@ -1,8 +1,9 @@
 name: Check content
 
-# The front matter and the build of every pull request to trunk. Only on the pull
-# request, not also on the push to its branch, so each push is checked once. An
-# episode branch is checked once more by auto-release-episode.yml before it merges.
+# Every pull request to trunk: the build and its checks, then a preview of what
+# its deploy would share with IndexNow. Only on the pull request, not also on
+# the push to its branch, so each push is checked once. An episode branch is
+# checked once more by auto-release-episode.yml before it merges.
 on:
   pull_request:
     branches:
@@ -12,78 +13,30 @@ permissions:
   contents: read
 
 jobs:
-  check:
-    name: Front matter and build
-    runs-on: ubuntu-latest
+  build:
+    uses: ./.github/workflows/build.yml
 
+  # What the deploy of this pull request would share with IndexNow, and why, on
+  # the run's summary page. Nothing is sent and nothing recorded. It compares
+  # the built site with the live sitemap the build was checked against.
+  preview:
+    name: IndexNow preview
+    needs: build
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout the scripts
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          # Full history, as in deploy.yml: the sitemap dates every page at the
-          # last change its readers can see (UC-007 BR-009), so the IndexNow
-          # preview below shows what the deploy would share. A shallow clone
-          # would date every page at its one commit.
-          fetch-depth: 0
+          sparse-checkout: scripts
 
-      # Java 25 for the build; JBang runs on it too. The Maven cache also keeps
-      # the dependencies the validation script declares in //DEPS.
-      - name: Set up Java
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      - name: Take the built site
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          distribution: temurin
-          java-version: "25"
-          cache: maven
+          name: site
+          path: target
 
-      - name: Set up JBang
-        uses: jbangdev/setup-jbang@2b1b465a7b75f4222b81426f23a01e013aa7b95c # v0.1.1
-
-      # Keyed on the scripts, whose //DEPS and //JAVA lines name what they download.
-      - name: Cache JBang and its dependencies
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.jbang
-          key: jbang-${{ runner.os }}-${{ hashFiles('scripts/validate/*.java') }}
-          restore-keys: jbang-${{ runner.os }}-
-
-      - name: Check the front matter
-        run: jbang scripts/validate/Frontmatter.java
-
-      # The browser tests download Chromium on first use; Playwright keeps it here.
-      # Keyed on the Playwright version in pom.xml.
-      - name: Cache the Playwright browser
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('pom.xml') }}
-          restore-keys: playwright-${{ runner.os }}-
-
-      - name: Test and generate site with Roq
-        run: ./mvnw -B verify quarkus:run -Dquarkus.roq.generator.batch=true
-
-      - name: Export legacy image paths
-        run: sh scripts/export-legacy-images.sh
-
-      - name: Verify image output
-        run: sh scripts/verify-image-output.sh
-
-      # Every link, image, script and player the templates emit must point at a
-      # file in target/roq/. A link typed in an article is only a warning.
-      # The live site's addresses too (UC-007 BR-012): a pull request that moves
-      # a page without an alias fails here, before it reaches trunk. A failed
-      # fetch leaves an empty file, and the link check skips that part.
-      - name: Keep the live sitemap
-        run: |
-          curl -fsS --max-time 30 https://jcast.dev/sitemap.xml -o "$RUNNER_TEMP/live-sitemap.xml" \
-            || : > "$RUNNER_TEMP/live-sitemap.xml"
-
-      - name: Check the links in the built site
-        run: jbang scripts/validate/BuiltSite.java target/roq "$RUNNER_TEMP/live-sitemap.xml"
-
-      # What the deploy of this pull request would share with IndexNow, and
-      # why, on the run's summary page. Nothing is sent and nothing recorded.
       - name: Preview the IndexNow submission
         env:
           DRY_RUN: "true"
-          PREVIOUS_SITEMAP: ${{ runner.temp }}/live-sitemap.xml
+          PREVIOUS_SITEMAP: target/live-sitemap.xml
         run: bash scripts/submit-indexnow.sh
