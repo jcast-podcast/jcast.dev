@@ -170,7 +170,8 @@ stop the publication.
 ### BR-009: Last Change Date
 
 The sitemap dates every page at the last committed change of its content (text or images), never before its own
-date; an overview or topic page is dated at the newest item it shows.
+date; an overview or topic page is dated at the newest item it shows. Of an overview that spans several pages, the
+sitemap lists the first page only: the next pages shift at every release and hold nothing it does not name already.
 
 ### BR-010: One Publication At A Time
 

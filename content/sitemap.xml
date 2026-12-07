@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 {! Roq's sitemap, with lastmod from LastModified: the last commit that changed a page rather than the build time. !}
+{! Of a paginated overview only the first page (UC-007 BR-009): the next pages shift at every release and list
+   nothing the sitemap does not already name. !}
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 {#for collection in site.collectionsByName}
 {#if !collection.hidden && !collection.derived}
@@ -14,7 +16,7 @@
 {/if}
 {/for}
 {#for p in site.pages}
-{#if p.source.isTargetHtml && p.sitemap}
+{#if p.source.isTargetHtml && p.sitemap && (p.paginator == null || p.paginator.isFirst)}
     <url>
         <loc>{=p.url.absolute}</loc>
         {#let lastmod=p.sitemapLastmod}{#if lastmod}<lastmod>{=lastmod}</lastmod>{/if}{/let}

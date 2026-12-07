@@ -193,6 +193,21 @@ class UC007PublishContentTest {
     }
 
     @Test
+    @DisplayName("BR-009: of an overview that spans several pages the sitemap lists the first page only, every episode and article itself")
+    void sitemapListsTheFirstPageOfAnOverview() {
+        String sitemap = get("/sitemap.xml");
+        get("/episodes/page/2/"); // the next pages exist, for readers and crawlers that follow the links
+        get("/blog/page/2/");
+        assertThat(sitemap).contains("<loc>https://jcast.dev/episodes/</loc>").contains("<loc>https://jcast.dev/blog/</loc>")
+                .doesNotContain("/page/");
+        for (String section : List.of("episodes", "blog")) {
+            for (Item item : released(section)) {
+                assertThat(sitemap).contains("<loc>https://jcast.dev" + item.path() + "</loc>");
+            }
+        }
+    }
+
+    @Test
     @DisplayName("BR-009: no page of the sitemap is dated at the build: it says when the page really changed")
     void sitemapDatesComeFromTheHistoryNotTheBuild() throws Exception {
         String sitemap = get("/sitemap.xml");
