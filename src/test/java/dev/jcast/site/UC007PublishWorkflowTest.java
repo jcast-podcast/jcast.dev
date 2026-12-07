@@ -76,4 +76,16 @@ class UC007PublishWorkflowTest {
         assertThat(step(deploy, "Submit URLs to IndexNow").path("env").path("PREVIOUS_SITEMAP").asText())
                 .isEqualTo("${{ runner.temp }}/live-sitemap.xml");
     }
+
+    @Test
+    @DisplayName("Step 9: every pull request previews what its deploy would tell the Search Engine, without sending it")
+    void pullRequestPreviewsTheNotification() {
+        JsonNode check = workflow("check.yml");
+        JsonNode preview = step(check, "Preview the IndexNow submission");
+        assertThat(preview.path("run").asText()).contains("scripts/submit-indexnow.sh");
+        assertThat(preview.at("/env/DRY_RUN").asText()).isEqualTo("true");
+        assertThat(preview.at("/env/PREVIOUS_SITEMAP").asText()).isEqualTo("${{ runner.temp }}/live-sitemap.xml");
+        assertThat(stepIndex(check, "Keep the live sitemap")).isLessThan(stepIndex(check, "Preview the IndexNow submission"));
+        assertThat(step(deploy, "Submit URLs to IndexNow").path("env").has("DRY_RUN")).as("the deploy sends").isFalse();
+    }
 }

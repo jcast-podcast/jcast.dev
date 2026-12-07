@@ -32,6 +32,7 @@
    addresses left it because their page moved; a page changed when its date in the sitemap moved (BR-009). Without
    the live sitemap, the pages of the content files changed since the live build are told instead. System reports
    every address it told, with the reason, and every address it left out, on the summary of the publication.
+   Every change delivered for review shows the same report beforehand, without telling the Search Engine.
 
 ## Alternative Flows
 
