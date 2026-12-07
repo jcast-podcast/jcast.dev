@@ -30,7 +30,8 @@
 8. System replaces the live site with the new build.
 9. System tells the Search Engine which pages changed, which pages are new since the live sitemap, and which
    addresses left it because their page moved; a page changed when its date in the sitemap moved (BR-009). Without
-   the live sitemap, the pages of the content files changed since the live build are told instead.
+   the live sitemap, the pages of the content files changed since the live build are told instead. System reports
+   every address it told, with the reason, and every address it left out, on the summary of the publication.
 
 ## Alternative Flows
 

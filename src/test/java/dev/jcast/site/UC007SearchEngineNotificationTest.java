@@ -68,7 +68,7 @@ class UC007SearchEngineNotificationTest {
                 case "$url" in */sitemap.xml) cat "$LIVE_SITEMAP"; exit 0;; esac
                 printf '%s\\n' "$body" >> "$REQUESTS"
                 echo '{}' > "$out"
-                printf 200
+                printf "${ANSWER:-200}"
                 """);
         curl.toFile().setExecutable(true);
         // The built site has a page for the episode and the article.
@@ -259,6 +259,71 @@ class UC007SearchEngineNotificationTest {
         assertThat(result.out()).contains("Pages that left the sitemap but are no redirect (not notified):")
                 .contains("  - https://jcast.dev/episodes/page/2/");
         assertThat(sent()).isEmpty();
+    }
+
+    private Path summary() {
+        return repository.resolveSibling(repository.getFileName() + "-summary.md");
+    }
+
+    @Test
+    @DisplayName("Step 9: the run's summary page lists every address shared with the Search Engine and why, and what was not shared")
+    void summaryListsWhatWasShared() throws Exception {
+        write(repository.resolve("out/oud/index.html"),
+                "<meta http-equiv=\"refresh\" content=\"0; url=https://jcast.dev/blog/2026-01-02-artikel/\">");
+        write(repository.resolve("out/episodes/page/2/index.html"), "x");
+        Path previous = repository.resolveSibling(repository.getFileName() + "-live-sitemap.xml");
+        Files.writeString(previous, dated("/=2026-01-01", "/oud/=2026-01-01", "/episodes/page/2/=2026-01-01",
+                "/episodes/s01e01-eerste/=2026-01-01"));
+        write(repository.resolve("out/sitemap.xml"), dated("/=2026-02-01", "/blog/2026-01-02-artikel/=2026-01-02",
+                "/episodes/s01e01-eerste/=2026-02-01"));
+        long now = System.currentTimeMillis() / 1000;
+        Files.writeString(state, "{\"https://jcast.dev/episodes/s01e01-eerste/\": " + (now - 60) + "}");
+        ScriptRunner.Result result = notify(Map.of("PREVIOUS_SITEMAP", previous.toString(),
+                "GITHUB_STEP_SUMMARY", summary().toString()));
+        assertThat(result.exitCode()).as(result.out()).isZero();
+        assertThat(Files.readString(summary()))
+                .contains("### IndexNow")
+                .contains("Compared with the live sitemap, fetched before the sync.")
+                .contains("Submitted 3 address(es); IndexNow answered 200.")
+                .contains("| https://jcast.dev/ | changed for its readers: lastmod 2026-01-01 -> 2026-02-01 |")
+                .contains("| https://jcast.dev/blog/2026-01-02-artikel/ | new: not in the live sitemap |")
+                .contains("| https://jcast.dev/oud/ | moved: now a redirect to its new address |")
+                .contains("Not submitted:")
+                .contains("| https://jcast.dev/episodes/page/2/ | left the sitemap and is no redirect |")
+                .containsPattern("\\| https://jcast.dev/episodes/s01e01-eerste/ \\| submitted \\d+s ago, less than 300s");
+    }
+
+    @Test
+    @DisplayName("Step 9: without the live sitemap the summary names the changed file behind every address")
+    void summaryNamesTheChangedFile() throws Exception {
+        commit(EPISODE, "---\ntitle: a2\n---\n");
+        ScriptRunner.Result result = notify(Map.of("GITHUB_STEP_SUMMARY", summary().toString()));
+        assertThat(result.exitCode()).as(result.out()).isZero();
+        assertThat(Files.readString(summary())).contains("Compared with nothing: the live sitemap could not be read")
+                .contains("| https://jcast.dev/episodes/s01e01-eerste/ | changed file: " + EPISODE + " |");
+    }
+
+    @Test
+    @DisplayName("A3: when nothing changed for readers, the summary says nothing was shared")
+    void summaryWhenNothingChanged() throws Exception {
+        Path previous = repository.resolveSibling(repository.getFileName() + "-live-sitemap.xml");
+        Files.writeString(previous, dated("/=2026-01-01"));
+        write(repository.resolve("out/sitemap.xml"), dated("/=2026-01-01"));
+        notify(Map.of("PREVIOUS_SITEMAP", previous.toString(), "GITHUB_STEP_SUMMARY", summary().toString()));
+        assertThat(Files.readString(summary())).contains("Nothing submitted: no page changed for its readers.")
+                .doesNotContain("| Address |");
+    }
+
+    @Test
+    @DisplayName("Step 9: when the Search Engine refuses, the run fails and the summary says so, with the addresses it tried")
+    void summaryWhenRefused() throws Exception {
+        commit(EPISODE, "---\ntitle: a2\n---\n");
+        ScriptRunner.Result result = notify(Map.of("GITHUB_STEP_SUMMARY", summary().toString(), "ANSWER", "403"));
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(Files.readString(summary())).contains("Submitting 1 address(es) failed: IndexNow answered 403.")
+                .contains("| https://jcast.dev/episodes/s01e01-eerste/ |");
+        assertThat(Files.readString(state)).as("nothing recorded, so the next run tries again")
+                .doesNotContain("s01e01-eerste");
     }
 
     @Test

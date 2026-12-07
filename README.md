@@ -366,6 +366,7 @@ aliases:
   serveert `/oud/adres` en `/oud/adres/` uit `oud/adres/index.html`.
 * Vergeet je een alias, dan houdt de deploy de publicatie tegen: elk adres uit de live sitemap moet in de build zitten.
 * IndexNow krijgt het nieuwe adres en het oude, zodat zoekmachines de verhuis zien.
+  Welke adressen IndexNow kreeg en waarom, staat op de samenvattingspagina van elke deploy-run.
 * Pas ook de links in de tekst aan naar het nieuwe adres: de linkcheck meldt elke link naar een oud adres.
 * De reacties (Giscus) hangen aan de titel, niet aan het adres: die verhuizen mee zolang de titel blijft.
 * De RSS-feeds gebruiken het adres als id: een verhuisde pagina staat in een feedlezer één keer opnieuw als nieuw.
