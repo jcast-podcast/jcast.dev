@@ -7,21 +7,20 @@
 # with its HTTP response code.
 #
 # How it works:
-#   1. Diffs `content/` between BEFORE_SHA and AFTER_SHA (the commit the live
-#      site was built from and the current one) to find which content files
-#      actually changed.
-#      Changes to layouts/, assets/css/, etc. are intentionally ignored - a
-#      CSS tweak shouldn't trigger a reindex of every page on the site.
-#   2. Maps each changed content file to its real rendered URL by checking
-#      the `target/roq/` directory Roq already generated in this workflow run
-#      (rather than guessing slug conventions by hand). A content file that
-#      didn't produce output (draft, future-dated, etc.) is skipped.
-#   2b. Adds the pages in this build's sitemap that PREVIOUS_SITEMAP (the live
-#      sitemap, fetched before the sync) does not list: a post whose date came
-#      without any file changing, or the content of a push whose own deploy was
-#      skipped while another one ran. It also adds the addresses
-#      PREVIOUS_SITEMAP lists and this build's sitemap does not: a page that
-#      moved, whose old address is now the redirect of an alias (UC-007 BR-012).
+#   1. Compares this build's sitemap with PREVIOUS_SITEMAP (the live sitemap,
+#      fetched before the sync). A page whose lastmod differs changed for its
+#      readers: lastmod only moves with a change a reader sees (UC-007
+#      BR-009), so a key only the build reads, a renamed folder or a layout
+#      tweak notifies nothing, and an overview or topic page is notified when
+#      the newest item it shows changed. A page the live sitemap lacks is new
+#      (a post whose date came, the content of a deploy that was skipped). An
+#      address that left the sitemap moved, and is now the redirect of an
+#      alias (UC-007 BR-012).
+#   2. Without a usable live sitemap: diffs `content/` between BEFORE_SHA and
+#      AFTER_SHA (the commit the live site was built from and the current one)
+#      and maps each changed content file to the page Roq rendered for it in
+#      `target/roq/`. A content file without output (draft, future-dated) is
+#      skipped.
 #   3. Filters out URLs already submitted in the last DEBOUNCE_SECONDS,
 #      tracked in a small state file (.indexnow-state.json) that the CI
 #      workflow caches between runs.
@@ -30,8 +29,8 @@
 #
 # Env vars:
 #   BEFORE_SHA          Previous commit SHA to diff from (CI sets this from
-#                        the last successful deploy). Without it only new pages
-#                        from PREVIOUS_SITEMAP are submitted.
+#                        the last successful deploy), used only when there is
+#                        no live sitemap to compare with.
 #   AFTER_SHA            Commit SHA to diff to. Defaults to HEAD.
 #   INDEXNOW_FULL         Optional. Set to "true" to fall back to the old
 #                        behavior (submit every URL in sitemap.xml) - useful
@@ -119,92 +118,116 @@ if [ "$INDEXNOW_FULL" = "true" ]; then
   exit $?
 fi
 
-# --- Change-detection path (default, used by CI): UC-007 step 9, A3 ---------
-CHANGED_FILES=""
-if [ -z "${BEFORE_SHA:-}" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
-  log "No previous commit to diff against; only pages new in the sitemap are submitted."
-elif ! git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
-  log "BEFORE_SHA (${BEFORE_SHA}) is not available locally - checkout probably used a shallow clone."
-  log "Only pages new in the sitemap are submitted, rather than guessing what changed."
-else
-  CHANGED_FILES=$(git diff --name-only "$BEFORE_SHA" "$AFTER_SHA" -- content/ || true)
-  if [ -z "$CHANGED_FILES" ]; then
-    log "No changes under content/ since ${BEFORE_SHA:0:7}."
-    log "(Layout, CSS, and other non-content changes are intentionally ignored.)"
-  else
-    log "Changed content files (${BEFORE_SHA:0:7}..${AFTER_SHA:0:7}):"
-    printf '%s\n' "$CHANGED_FILES" | sed 's/^/  - /'
-  fi
-fi
-
+# --- Change detection (default, used by CI): UC-007 step 9, A3 -------------
+# With the live sitemap: the sitemaps say it all. A page whose lastmod moved is
+# a page whose readers see something new (BR-009: a change only the build
+# reads leaves lastmod alone); a page the live sitemap lacks is new; an address
+# that left the sitemap moved and is now the redirect of an alias (BR-012). A
+# layout change moves no lastmod, so it notifies nothing (A3).
 CANDIDATE_URLS=""
-while IFS= read -r file; do
-  [ -n "$file" ] || continue
-
-  dir="$(dirname "$file")"
-  base="$(basename "$file")"
-
-  case "$base" in
-    _index.md|index.md)
-      url_path="$dir"
-      [ "$url_path" = "content" ] && url_path=""
-      url_path="${url_path#content/}"
-      ;;
-    index.html)
-      url_path=""
-      ;;
-    *.md|*.html)
-      slug="${base%.*}"
-      url_path="${dir#content/}"
-      [ "$url_path" = "content" ] && url_path=""
-      if [ -n "$url_path" ]; then
-        url_path="${url_path}/${slug}"
-      else
-        url_path="$slug"
-      fi
-      ;;
-    *)
-      # Non-markdown file inside a page bundle (image, etc.) - the bundle's
-      # own index.md change (if any) already covers it; nothing to derive here.
-      continue
-      ;;
-  esac
-
-  # Roq lowercases episode addresses (s02e02-...-Frankrijk -> ...-frankrijk).
-  url_path="$(printf '%s' "$url_path" | tr '[:upper:]' '[:lower:]')"
-  public_index="${OUTPUT_DIR}/${url_path}/index.html"
-  [ -z "$url_path" ] && public_index="${OUTPUT_DIR}/index.html"
-
-  if [ -f "$public_index" ]; then
-    CANDIDATE_URLS="${CANDIDATE_URLS}${BASE_URL}/${url_path:+${url_path}/}
-"
-  else
-    log "  (skipping ${file}: no rendered output at ${public_index} - draft, future-dated, or deleted)"
-  fi
-done <<< "$CHANGED_FILES"
-
-# Pages this build adds to the sitemap. Both sitemaps list absolute addresses.
-sitemap_locs() { grep -o '<loc>[^<]*' | sed 's/^<loc>//' | sort -u; }
 if [ -n "${PREVIOUS_SITEMAP:-}" ] && [ -s "$PREVIOUS_SITEMAP" ] && [ -f "${OUTPUT_DIR}/sitemap.xml" ]; then
-  NEW_PAGES=$(comm -13 <(sitemap_locs < "$PREVIOUS_SITEMAP") <(sitemap_locs < "${OUTPUT_DIR}/sitemap.xml"))
-  if [ -n "$NEW_PAGES" ]; then
-    log "Pages new since the live sitemap:"
-    printf '%s\n' "$NEW_PAGES" | sed 's/^/  - /'
-    CANDIDATE_URLS="${CANDIDATE_URLS}${NEW_PAGES}
-"
+  CHANGES=$(python3 - "$PREVIOUS_SITEMAP" "${OUTPUT_DIR}/sitemap.xml" "$OUTPUT_DIR" "$BASE_URL" <<'PY'
+import os, re, sys
+def read(path):
+    xml = open(path, encoding="utf-8").read()
+    return {m.group(1).strip(): (m.group(2) or "").strip() for m in re.finditer(
+        r"<url>\s*<loc>([^<]+)</loc>(?:\s*<lastmod>([^<]+)</lastmod>)?", xml)}
+live, build = read(sys.argv[1]), read(sys.argv[2])
+for url in sorted(build):
+    if url not in live:
+        print("new\t" + url)
+    elif build[url] != live[url]:
+        print("changed\t" + url)
+for url in sorted(set(live) - set(build)):
+    # moved only when the build answers the old address with the redirect of an alias
+    page = os.path.join(sys.argv[3], url[len(sys.argv[4]):].strip("/"), "index.html")
+    redirect = os.path.isfile(page) and 'http-equiv="refresh"' in open(page, encoding="utf-8").read()
+    print(("moved" if redirect else "left") + "\t" + url)
+PY
+)
+  LEFT=$(printf '%s\n' "$CHANGES" | awk -F'\t' '$1 == "left" { print $2 }')
+  if [ -n "$LEFT" ]; then
+    log "Pages that left the sitemap but are no redirect (not notified):"
+    printf '%s\n' "$LEFT" | sed 's/^/  - /'
   fi
-  # UC-007 BR-012: an address that left the sitemap moved and is now the
-  # redirect of an alias (the link check stops a build that lost one), so the
-  # Search Engine learns where the page went.
-  MOVED_PAGES=$(comm -23 <(sitemap_locs < "$PREVIOUS_SITEMAP") <(sitemap_locs < "${OUTPUT_DIR}/sitemap.xml"))
-  if [ -n "$MOVED_PAGES" ]; then
-    log "Pages that left the sitemap (moved, now a redirect):"
-    printf '%s\n' "$MOVED_PAGES" | sed 's/^/  - /'
-    CANDIDATE_URLS="${CANDIDATE_URLS}${MOVED_PAGES}
+  for kind in changed new moved; do
+    URLS=$(printf '%s\n' "$CHANGES" | awk -F'\t' -v k="$kind" '$1 == k { print $2 }')
+    [ -n "$URLS" ] || continue
+    case "$kind" in
+      changed) log "Pages whose last visible change is newer than the live sitemap says:" ;;
+      new) log "Pages new since the live sitemap:" ;;
+      moved) log "Pages that left the sitemap (moved, now a redirect):" ;;
+    esac
+    printf '%s\n' "$URLS" | sed 's/^/  - /'
+    CANDIDATE_URLS="${CANDIDATE_URLS}${URLS}
 "
-  fi
+  done
 else
-  log "No live sitemap to compare with; new pages are only found through changed content."
+  # Without the live sitemap: the content files changed since the commit the
+  # live site was built from, each mapped to the page Roq rendered for it.
+  log "No live sitemap to compare with; changed pages are found through changed content."
+  CHANGED_FILES=""
+  if [ -z "${BEFORE_SHA:-}" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
+    log "No previous commit to diff against either; no changed page can be found."
+  elif ! git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+    log "BEFORE_SHA (${BEFORE_SHA}) is not available locally - checkout probably used a shallow clone."
+    log "No changed page can be found, rather than guessing what changed."
+  else
+    CHANGED_FILES=$(git diff --name-only "$BEFORE_SHA" "$AFTER_SHA" -- content/ || true)
+    if [ -z "$CHANGED_FILES" ]; then
+      log "No changes under content/ since ${BEFORE_SHA:0:7}."
+      log "(Layout, CSS, and other non-content changes are intentionally ignored.)"
+    else
+      log "Changed content files (${BEFORE_SHA:0:7}..${AFTER_SHA:0:7}):"
+      printf '%s\n' "$CHANGED_FILES" | sed 's/^/  - /'
+    fi
+  fi
+
+  CANDIDATE_URLS=""
+  while IFS= read -r file; do
+    [ -n "$file" ] || continue
+
+    dir="$(dirname "$file")"
+    base="$(basename "$file")"
+
+    case "$base" in
+      _index.md|index.md)
+        url_path="$dir"
+        [ "$url_path" = "content" ] && url_path=""
+        url_path="${url_path#content/}"
+        ;;
+      index.html)
+        url_path=""
+        ;;
+      *.md|*.html)
+        slug="${base%.*}"
+        url_path="${dir#content/}"
+        [ "$url_path" = "content" ] && url_path=""
+        if [ -n "$url_path" ]; then
+          url_path="${url_path}/${slug}"
+        else
+          url_path="$slug"
+        fi
+        ;;
+      *)
+        # Non-markdown file inside a page bundle (image, etc.) - the bundle's
+        # own index.md change (if any) already covers it; nothing to derive here.
+        continue
+        ;;
+    esac
+
+    # Roq lowercases episode addresses (s02e02-...-Frankrijk -> ...-frankrijk).
+    url_path="$(printf '%s' "$url_path" | tr '[:upper:]' '[:lower:]')"
+    public_index="${OUTPUT_DIR}/${url_path}/index.html"
+    [ -z "$url_path" ] && public_index="${OUTPUT_DIR}/index.html"
+
+    if [ -f "$public_index" ]; then
+      CANDIDATE_URLS="${CANDIDATE_URLS}${BASE_URL}/${url_path:+${url_path}/}
+"
+    else
+      log "  (skipping ${file}: no rendered output at ${public_index} - draft, future-dated, or deleted)"
+    fi
+  done <<< "$CHANGED_FILES"
 fi
 
 # Dedupe (a page bundle can have multiple changed files, e.g. index.md + image)

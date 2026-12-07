@@ -206,6 +206,61 @@ class UC007SearchEngineNotificationTest {
                 .doesNotContain("https://jcast.dev/blog/2026-01-02-artikel/");
     }
 
+    /** A sitemap with a lastmod per address: "/path/=2026-01-01". */
+    private static String dated(String... entries) {
+        StringBuilder xml = new StringBuilder("<?xml version=\"1.0\"?>\n<urlset>\n");
+        for (String entry : entries) {
+            String[] parts = entry.split("=");
+            xml.append("<url><loc>https://jcast.dev").append(parts[0]).append("</loc><lastmod>").append(parts[1])
+                    .append("T00:00:00+01:00</lastmod></url>\n");
+        }
+        return xml.append("</urlset>\n").toString();
+    }
+
+    @Test
+    @DisplayName("Step 9, BR-009: with the live sitemap, a page is notified when its last visible change moved, also an overview without a changed file")
+    void pageWhoseLastmodMovedIsNotified() throws Exception {
+        Path previous = repository.resolveSibling(repository.getFileName() + "-live-sitemap.xml");
+        Files.writeString(previous, dated("/=2026-01-01", "/episodes/=2026-01-01", "/episodes/s01e01-eerste/=2026-01-01",
+                "/blog/2026-01-02-artikel/=2026-01-02"));
+        write(repository.resolve("out/sitemap.xml"), dated("/=2026-02-01", "/episodes/=2026-02-01",
+                "/episodes/s01e01-eerste/=2026-02-01", "/blog/2026-01-02-artikel/=2026-01-02"));
+        ScriptRunner.Result result = notify(Map.of("PREVIOUS_SITEMAP", previous.toString()));
+        assertThat(result.exitCode()).as(result.out()).isZero();
+        assertThat(result.out()).contains("Pages whose last visible change is newer than the live sitemap says:");
+        assertThat(sent()).contains("\"https://jcast.dev/\"").contains("\"https://jcast.dev/episodes/\"")
+                .contains("\"https://jcast.dev/episodes/s01e01-eerste/\"")
+                .doesNotContain("https://jcast.dev/blog/2026-01-02-artikel/");
+    }
+
+    @Test
+    @DisplayName("A3, BR-009: with the live sitemap, a changed file that leaves the last visible change alone notifies nothing")
+    void changedFileWithTheSameLastmodIsNotNotified() throws Exception {
+        commit(ARTICLE, "---\ntitle: b\nslug: \"2026-01-02-artikel\"\n---\n"); // a key only the build reads
+        Path previous = repository.resolveSibling(repository.getFileName() + "-live-sitemap.xml");
+        String same = dated("/=2026-01-02", "/blog/2026-01-02-artikel/=2026-01-02");
+        Files.writeString(previous, same);
+        write(repository.resolve("out/sitemap.xml"), same);
+        ScriptRunner.Result result = notify(Map.of("PREVIOUS_SITEMAP", previous.toString()));
+        assertThat(result.exitCode()).as(result.out()).isZero();
+        assertThat(result.out()).contains("No changed or new page - nothing to submit.");
+        assertThat(sent()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Step 9, BR-012: an address that left the sitemap but is no redirect, such as a page no longer listed, is not notified as moved")
+    void addressThatLeftWithoutRedirectIsNotNotified() throws Exception {
+        write(repository.resolve("out/episodes/page/2/index.html"), "<html>tweede pagina</html>");
+        Path previous = repository.resolveSibling(repository.getFileName() + "-live-sitemap.xml");
+        Files.writeString(previous, dated("/=2026-01-01", "/episodes/page/2/=2026-01-01"));
+        write(repository.resolve("out/sitemap.xml"), dated("/=2026-01-01"));
+        ScriptRunner.Result result = notify(Map.of("PREVIOUS_SITEMAP", previous.toString()));
+        assertThat(result.exitCode()).as(result.out()).isZero();
+        assertThat(result.out()).contains("Pages that left the sitemap but are no redirect (not notified):")
+                .contains("  - https://jcast.dev/episodes/page/2/");
+        assertThat(sent()).isEmpty();
+    }
+
     @Test
     @DisplayName("A8: notifying every page sends every address of the live sitemap, without change detection or debounce")
     void notifyEveryPage() throws Exception {

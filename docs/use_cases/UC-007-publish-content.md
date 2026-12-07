@@ -29,7 +29,8 @@
    (BR-012).
 8. System replaces the live site with the new build.
 9. System tells the Search Engine which pages changed, which pages are new since the live sitemap, and which
-   addresses left it because their page moved.
+   addresses left it because their page moved; a page changed when its date in the sitemap moved (BR-009). Without
+   the live sitemap, the pages of the content files changed since the live build are told instead.
 
 ## Alternative Flows
 
@@ -169,7 +170,10 @@ stop the publication.
 
 ### BR-009: Last Change Date
 
-The sitemap dates every page at the last committed change of its content (text or images), never before its own
+The sitemap dates every episode and article at the last committed change a reader can see: its text (show notes
+included), the front matter it shows (such as its title, date, summary, topics and people) or an image it shows. A
+change only the build reads (such as its slug or aliases), white space, an image written another way, a moved or
+renamed file, or a source file the page does not show leaves the date as it is. A page is never dated before its own
 date; an overview or topic page is dated at the newest item it shows. Of an overview that spans several pages, the
 sitemap lists the first page only: the next pages shift at every release and hold nothing it does not name already.
 

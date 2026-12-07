@@ -24,9 +24,10 @@ import java.util.stream.Stream;
  * <p>
  * Roq takes the page date, or the time of the build for a page without one, and on a fresh checkout every file is as
  * new as the checkout. A sitemap where every page changed at every deploy tells search engines nothing. Here the date
- * is the last commit that touched the page:
+ * is the last commit that changed the page:
  * <ul>
- * <li>an episode or article: the last commit in its bundle (text or images), never before its own date;</li>
+ * <li>an episode or article: the last commit that changed what a reader sees of it ({@link VisibleChanges}), never
+ * before its own date; a commit that only touched its files, such as a key only the build reads, does not count;</li>
  * <li>a topic page, the home page and the lists: the newest episode or article they show;</li>
  * <li>any other page: the last commit of its source file.</li>
  * </ul>
@@ -37,6 +38,7 @@ import java.util.stream.Stream;
 public final class LastModified {
 
     private static final Map<Path, Map<String, ZonedDateTime>> HISTORY = new ConcurrentHashMap<>();
+    private static final Map<Path, Map<String, ZonedDateTime>> VISIBLE = new ConcurrentHashMap<>();
 
     private LastModified() {
     }
@@ -68,8 +70,15 @@ public final class LastModified {
 
     private static ZonedDateTime document(Page page) {
         SourceFile source = page.source().file();
-        String bundle = Path.of(source.relativePath()).getParent().toString().replace('\\', '/') + "/";
-        ZonedDateTime commit = lastCommit(Path.of(source.siteDirPath()), bundle);
+        String file = source.relativePath().replace('\\', '/');
+        // a bundle is its folder; a page that is one file is that file
+        String bundle = file.endsWith("/index.md") ? file.substring(0, file.length() - "index.md".length()) : file;
+        Path siteDir = Path.of(source.siteDirPath());
+        ZonedDateTime commit = VISIBLE.computeIfAbsent(siteDir, VisibleChanges::read).get(bundle);
+        if (commit == null) {
+            // no usable history for the page: the last commit of its files, as before
+            commit = lastCommit(siteDir, bundle);
+        }
         ZonedDateTime date = page.date();
         if (commit == null || (date != null && date.isAfter(commit))) {
             return date;
