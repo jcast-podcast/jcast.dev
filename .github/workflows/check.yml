@@ -19,6 +19,12 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # Full history, as in deploy.yml: the sitemap dates every page at the
+          # last change its readers can see (UC-007 BR-009), so the IndexNow
+          # preview below shows what the deploy would share. A shallow clone
+          # would date every page at its one commit.
+          fetch-depth: 0
 
       # Java 25 for the build; JBang runs on it too. The Maven cache also keeps
       # the dependencies the validation script declares in //DEPS.
