@@ -20,14 +20,21 @@
         <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
         <quarkus.platform.version>4.0.1</quarkus.platform.version>
         <quarkus-roq.version>2.2.1</quarkus-roq.version>
+        <quarkus-web-bundler.version>4.0.0</quarkus-web-bundler.version>
         <webp-imageio.version>0.11.0</webp-imageio.version>
         <assertj.version>3.27.7</assertj.version>
-        <!-- 2.5.0 is built on Quarkus 3.40; 4.0.0 needs Quarkus 4. -->
-        <quarkus-playwright.version>2.5.0</quarkus-playwright.version>
+        <!-- Keep Playwright on the same Quarkus major as the platform. -->
+        <quarkus-playwright.version>4.0.1</quarkus-playwright.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
+            <!-- Roq 2.2.1 brings Web Bundler 3; Quarkus 4 needs its migrated Dev Services. -->
+            <dependency>
+                <groupId>io.quarkiverse.web-bundler</groupId>
+                <artifactId>quarkus-web-bundler</artifactId>
+                <version>${quarkus-web-bundler.version}</version>
+            </dependency>
             <dependency>
                 <groupId>${quarkus.platform.group-id}</groupId>
                 <artifactId>${quarkus.platform.artifact-id}</artifactId>
