@@ -18,7 +18,7 @@
         <jar-plugin.version>3.5.1</jar-plugin.version>
         <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
         <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
-        <quarkus.platform.version>3.40.2</quarkus.platform.version>
+        <quarkus.platform.version>4.0.1</quarkus.platform.version>
         <quarkus-roq.version>2.2.1</quarkus-roq.version>
         <webp-imageio.version>0.11.0</webp-imageio.version>
         <assertj.version>3.27.7</assertj.version>
