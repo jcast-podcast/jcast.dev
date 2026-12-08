@@ -1,4 +1,14 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:best-practices"]
+  "extends": ["config:best-practices"],
+  "packageRules": [
+    {
+      "description": "Update the Quarkus platform and its extensions together",
+      "matchManagers": ["maven"],
+      "matchPackageNames": ["io.quarkus.platform:*", "io.quarkiverse.*:*"],
+      "groupName": "Quarkus",
+      "groupSlug": "quarkus",
+      "separateMajorMinor": false
+    }
+  ]
 }
