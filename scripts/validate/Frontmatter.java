@@ -61,6 +61,10 @@ public class Frontmatter {
     static final Set<String> BLOG_KEYS = Set.of("slug", "title", "date", "description", "summary", "authors", "image",
             "image_alt", "social_image", "topics", "draft", "aliases");
 
+    /** Every key a person profile may carry (UC-007 BR-013). */
+    static final Set<String> PERSON_KEYS = Set.of("name", "id", "url", "image", "thumbnail", "bio", "about_blurb", "description",
+            "socials", "sameAs");
+
     private final Path root;
     private final Report report = new Report();
     private Map<String, Object> topics = Map.of();
@@ -132,7 +136,7 @@ public class Frontmatter {
         return list;
     }
 
-    /** UC-007 BR-011: one file per person, with a name and an image that exists. */
+    /** UC-007 BR-011 and BR-013: one file per person, named after the slug of the name, with an image that exists. */
     private Set<String> checkPeople() throws IOException {
         Set<String> ids = new HashSet<>();
         Path folder = root.resolve("data/people");
@@ -143,8 +147,11 @@ public class Frontmatter {
                 report.error(where, "person '" + id + "' has both a .yml and a .yaml file");
             }
             Map<String, Object> person = yamlMap(file);
+            closedKeys(where, person, PERSON_KEYS);
             if (blank(person.get("name"))) {
                 report.error(where, "no name");
+            } else {
+                checkPersonNaming(where, file, slug(person.get("name").toString()), person);
             }
             Object image = person.get("image");
             if (blank(image)) {
@@ -161,6 +168,26 @@ public class Frontmatter {
             }
         }
         return ids;
+    }
+
+    /**
+     * UC-007 BR-013: the file, the portrait and a jcast.dev identifier carry the slug of the name, the guest slug the
+     * studio uses, so a profile the studio delivers replaces this one instead of adding a second.
+     */
+    private void checkPersonNaming(String where, Path file, String slug, Map<String, Object> person) {
+        if (!file.getFileName().toString().equals(slug + ".yml")) {
+            report.error(where, "a person profile is named after the slug of the name: must be data/people/" + slug
+                    + ".yml");
+        }
+        Object image = person.get("image");
+        if (!blank(image) && !image.toString().matches(Pattern.quote("/images/avatars/" + slug + "-avatar") + "\\.[a-z]+")) {
+            report.error(where, "image " + image + " must be /images/avatars/" + slug + "-avatar with its extension");
+        }
+        Object id = person.get("id");
+        String jcastId = "https://jcast.dev/#person-" + slug;
+        if (!blank(id) && id.toString().startsWith("https://jcast.dev/") && !id.toString().equals(jcastId)) {
+            report.error(where, "id " + id + " must be " + jcastId + " (or a host's id on their own website)");
+        }
     }
 
     private void checkSeasonHosts() throws IOException {
