@@ -68,6 +68,20 @@ class SiteTest {
         }
     }
 
+    @Test
+    @DisplayName("UC-007 BR-013: a guest with social links but without a sameAs list has no sameAs")
+    void socialLinksDoNotStandInForSameAs() {
+        JsonNode profile = person("kevin-dubois");
+        assertThat(profile.path("socials").size()).as("Kevin Dubois has social links").isPositive();
+        assertThat(profile.has("sameAs")).as("Kevin Dubois has no sameAs list").isFalse();
+        JsonObject episode = podcastEpisode("/episodes/s02-special-quarkus-ai-en-waarom-java-nog-lang-niet-klaar-is/");
+        JsonObject kevin = episode.getJsonArray("actor").stream().map(JsonObject.class::cast)
+                .map(role -> role.getJsonObject("actor"))
+                .filter(p -> "Kevin Dubois".equals(p.getString("name")))
+                .findFirst().orElseThrow(() -> new AssertionError("no actor Kevin Dubois"));
+        assertThat(kevin.containsKey("sameAs")).as(kevin.encode()).isFalse();
+    }
+
     /** A person's role on an episode, as the structured data names it. */
     private record Role(String name, String person) {
     }
