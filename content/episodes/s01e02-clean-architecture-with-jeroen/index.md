@@ -13,7 +13,7 @@ social_image: "social.png"
 player: "https://share.transistor.fm/e/39accfc1"
 section: episodes
 guests:
-  - id: "jeroen_bastijns"
+  - id: "jeroen-bastijns"
 ---
 
 Deze aflevering krijgen we gezelschap van Jeroen Bastijns, software-architect bij Sopra Steria met maar liefst 14 jaar ervaring in de sector. Jeroen werkt voornamelijk voor klanten in de gezondheidssector en houdt zich bezig met het technische ontwerp van softwaresystemen. Hij legt al snel uit dat zijn rol niet alleen gaat over code schrijven, maar over structuur aanbrengen, technologiekeuzes maken en teams begeleiden in de richting die het product op moet.

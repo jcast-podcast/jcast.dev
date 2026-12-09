@@ -13,7 +13,7 @@ social_image: "social.png"
 player: "https://share.transistor.fm/e/ffa35c7d"
 section: episodes
 guests:
-  - id: "bjorn_de_craemer"
+  - id: "bjorn-de-craemer"
 ---
 In deze aflevering starten we vanuit Java als onze vertrouwde basis, maar ontdekken we dat soft skills minstens zo bepalend zijn voor succes.  
 We hebben het over de eerste keer dat Java je écht pakt, de sprong van solo-code naar teamwork, en de momenten waarop communicatie belangrijker wordt dan techniek.

@@ -161,12 +161,12 @@ class UC007PublishContentTest {
     @DisplayName("BR-007: a portrait is published in 96, 192 and 320 pixels wide, as WebP and as JPEG")
     void portraitWidths() {
         assertThat(get("/blog/2026-05-08-genereren-van-afbeeldingen/")).contains(
-                "<source type=\"image/webp\" srcset=\"" + webpSet("/images/avatars/maarten-avatar", 96, 192, 320) + "\"",
-                "srcset=\"" + jpgSet("/images/avatars/maarten-avatar", 96, 192, 320) + "\"");
+                "<source type=\"image/webp\" srcset=\"" + webpSet("/images/avatars/maarten-casteels-avatar", 96, 192, 320) + "\"",
+                "srcset=\"" + jpgSet("/images/avatars/maarten-casteels-avatar", 96, 192, 320) + "\"");
         for (int width : List.of(96, 192, 320)) {
-            assertThat(size("/images/avatars/maarten-avatar-" + width + "w.webp", "image/webp"))
+            assertThat(size("/images/avatars/maarten-casteels-avatar-" + width + "w.webp", "image/webp"))
                     .isEqualTo(new Size(width, width));
-            assertThat(size("/images/avatars/maarten-avatar-" + width + "w.jpg", "image/jpeg").width())
+            assertThat(size("/images/avatars/maarten-casteels-avatar-" + width + "w.jpg", "image/jpeg").width())
                     .isEqualTo(width);
         }
     }

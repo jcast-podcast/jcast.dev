@@ -3,7 +3,7 @@ slug: "2026-12-11-jcast-dev-draait-op-quarkus-roq"
 title: "jcast.dev draait nu op Quarkus Roq: van Hugo naar Java"
 date: 2026-12-11
 authors:
-  - id: "maarten_casteels"
+  - id: "maarten-casteels"
 summary: "We zijn Java-developers met een website in Go-templates. Dat klopte niet. Daarom draait jcast.dev nu op Quarkus Roq: waarom we migreerden, hoe AI Unified Process ons eerst een kaart gaf, en wat we bij foojay.io gingen afkijken om onze build te bewaken."
 image: "thumbnail.webp"
 image_alt: "Het JCast-logo met de tekst: van Hugo naar Quarkus Roq, jcast.dev draait nu op Java"

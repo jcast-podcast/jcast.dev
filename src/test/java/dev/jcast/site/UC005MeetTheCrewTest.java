@@ -160,17 +160,17 @@ class UC005MeetTheCrewTest {
     @DisplayName("BR-002: a link that is not filled in is not shown, and no other profile is shown")
     void hostShowsNoLinksThatAreNotFilledIn() {
         // Viktor has a website and LinkedIn but no Instagram; Maarten and Oumaima also have GitHub, which is not shown.
-        JsonNode viktor = person("viktor_van_steenweghen");
+        JsonNode viktor = person("viktor-van-steenweghen");
         assertThat(viktor.path("socials").has("instagram")).isFalse();
         Crew shown = crew().stream().filter(c -> c.name().equals(viktor.get("name").asText())).findFirst().orElseThrow();
         assertThat(shown.links()).noneMatch(l -> l.contains("instagram"));
-        for (String id : List.of("maarten_casteels", "oumaima_zerouali")) {
+        for (String id : List.of("maarten-casteels", "oumaima-zerouali")) {
             JsonNode host = person(id);
             assertThat(host.path("socials").get("github")).as("%s has GitHub in the data", id).isNotNull();
             Crew crew = crew().stream().filter(c -> c.name().equals(host.get("name").asText())).findFirst().orElseThrow();
             assertThat(crew.links()).as("links of %s", id).noneMatch(l -> l.contains("github.com"));
         }
-        JsonNode maarten = person("maarten_casteels");
+        JsonNode maarten = person("maarten-casteels");
         assertThat(maarten.path("socials").has("instagram")).isFalse();
         assertThat(crew().stream().filter(c -> c.name().equals(maarten.get("name").asText())).findFirst().orElseThrow()
                 .links()).noneMatch(l -> l.contains("instagram"));

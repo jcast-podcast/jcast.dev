@@ -13,7 +13,7 @@ social_image: "social.png"
 player: "https://share.transistor.fm/e/776fea02"
 section: episodes
 guests:
-  - id: "barbara_cleeren"
+  - id: "barbara-cleeren"
 ---
 
 In deze aflevering van JCast schuiven we aan bij Babs, iemand die al meer dan twintig jaar meedraait bij Sopra Steria en vandaag de rol van Capacity Manager opneemt.

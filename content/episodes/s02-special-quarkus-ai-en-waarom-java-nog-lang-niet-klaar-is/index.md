@@ -13,7 +13,7 @@ special_number: 1
 aliases:
   - "/episodes/s02e20-quarkus-ai-en-waarom-java-nog-lang-niet-klaar-is/"
 guests:
-  - id: "kevin_dubois"
+  - id: "kevin-dubois"
 topics:
   - "AI"
   - "Java"

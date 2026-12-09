@@ -13,7 +13,7 @@ social_image: "social.png"
 player: "https://share.transistor.fm/e/1c195e1a"
 section: episodes
 guests:
-  - id: "frank_delporte"
+  - id: "frank-delporte"
 ---
 
 Frank Delporte is niet het typische voorbeeld van iemand die zijn hele leven al wist dat hij in de IT zou belanden. Hij studeerde aan de filmschool in Vorst, experimenteerde met analoge tv-technologie en werkte als zelfstandig monteur voordat hij via omwegen bij Java terechtkwam. Die achtergrond maakt hem tot een bijzondere gast: iemand die technologie altijd benadert vanuit de vraag hoe je het kunt uitleggen en bereikbaar maken voor anderen.

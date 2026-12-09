@@ -10,7 +10,7 @@ player: "https://share.transistor.fm/e/f27f94fe"
 transistor_id: "3685919"
 section: episodes
 guests:
-  - id: "benjamin_claes"
+  - id: "benjamin-claes"
 topics:
   - "Software Engineering"
   - "AI"

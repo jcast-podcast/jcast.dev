@@ -56,7 +56,7 @@ class SiteTest {
     void personsListTheirProfilesAsSameAs() {
         JsonObject episode = podcastEpisode(
                 "/episodes/s02e01-van-commodore-64-tot-java-champion-code-begrijpelijk-maken/");
-        for (String id : List.of("maarten_casteels", "frank_delporte")) {
+        for (String id : List.of("maarten-casteels", "frank-delporte")) {
             JsonNode profile = person(id);
             Set<String> expected = new LinkedHashSet<>();
             profile.path("sameAs").forEach(link -> expected.add(link.asText()));

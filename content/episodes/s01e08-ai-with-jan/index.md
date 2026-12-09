@@ -13,7 +13,7 @@ social_image: "social.png"
 player: "https://share.transistor.fm/e/798ef0f6"
 section: episodes
 guests:
-  - id: "jan_van_wassenhove"
+  - id: "jan-van-wassenhove"
 ---
 In deze aflevering verwelkomen we Jan Van Wassenhove, een ervaren developer, consultant en conferentiespreker op onder meer Devoxx en Techorama. We duiken mee in zijn weg van PHP en C# naar Java, hoe zijn passie voor spreken ontstond, en waarom kennis delen voor hem zo’n belangrijk onderdeel van het vak is.
 

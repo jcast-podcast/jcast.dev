@@ -3,7 +3,7 @@ slug: "2026-06-03-jcast-studio"
 title: "JCast Studio: hoe wij onze podcast-pipeline automatiseerden"
 date: 2026-06-03
 authors:
-  - id: "maarten_casteels"
+  - id: "maarten-casteels"
 image: "thumbnail.webp"
 social_image: "social.png"
 summary: "Wat begon als een paar losse scripts groeide uit tot JCast Studio: een tool die een ruwe opname omzet in een volledige podcastaflevering, inclusief artwork, avatars en social posts."
