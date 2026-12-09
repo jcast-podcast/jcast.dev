@@ -14,6 +14,25 @@ topics:
   - "Developer Life"
 ---
 
+Je plant je dag alsof je acht uur hebt, maar waar gaan die uren eigenlijk naartoe? Oumaima, Viktor en Maarten babbelen over overvolle agenda's, context switches, een vat dat af is en die ene vraag die in elke online meeting terugkomt: camera aan of uit?
+
+## In deze aflevering
+
+- Waar je werkdag naartoe gaat: dailies, syncs en "heb je vijf minuutjes?"
+- Hoeveel uur we echt werken: Eurostat, de Belgen en de zelfstandigen
+- Context switches als je in meerdere teams tegelijk zit
+- Wanneer een meeting beter een mail was, en waarom vier man vaak beter werkt dan twintig
+- Stress, de voedselketen en een deployment waar niemand van doodgaat
+- Een vat dat af is: mentaal moe thuiskomen na een dag vol sociale contacten
+- Thuis of op kantoor werken, en hoe je je dag afsluit
+- Gisteren, vandaag en morgen: een intermezzo over een laattijdige podcast
+- Beslissingen die na de meeting in de chat vallen
+- Hulp vragen: wachten op de daily of meteen, en asynchroon werken
+- Wat doe je terwijl je AI-agent aan het werk is?
+- Camera aan of uit?
+
+## Het gesprek
+
 Een werkdag van 8 uur voelt al snel aan als 800 uur. Meetings, dailies, syncs, ad-hocbelletjes en die ene collega die even snel iets wil bespreken. Voor je het weet is het halfvijf en vraag je je af wat je vandaag nu eigenlijk gedaan hebt. Precies daar trapt Oumaima deze aflevering mee af, en ze raakt meteen een snaar.
 
 Viktor gooit er meteen een feitje tegenaan: Eurostat deed vorig jaar een bevraging over hoeveel uren mensen effectief werken in een 38-urenwerkweek. Het antwoord? Gemiddeld 36 uur over heel Europa. En de Belgen? Die doen het met 34,3 uur. Koffiebreaks, sociale babbels en de vraag wat nu eigenlijk telt als werken komen uitgebreid aan bod. Is een meeting werken? Is trainen werken? En wat doe je met de tijd die je verliest aan context switchen als je op meerdere projecten tegelijk zit?
@@ -25,3 +44,24 @@ Er is ook ruimte voor een vrolijk intermezzo over tijdelijke verwarring. Viktor 
 De aflevering sluit af met een snelle quickfire ronde en een discussie die veel developers zal aanspreken: camera aan of uit tijdens een meeting? Maarten is duidelijk: zet die camera aan. Niet als controlemiddel, maar omdat je mensen kunt lezen, omdat je samen aanwezig bent, en omdat een stilzwijgend groepje van drie zonder beeld gewoon een kleine hel is. Viktor deelt de pijn van trainingen waar niemand reageert en niemand zichtbaar is, en Oumaima nuanceert: het hangt sterk af van de teamcultuur.
 
 Een herkenbare en openhartige aflevering die je uitnodigt om eens eerlijk te kijken naar hoe jij je dag inricht, waar je energie naartoe gaat en of die camera nu echt zo moeilijk aan kan.
+
+
+## Show notes
+
+### Bronnen
+
+- [Eurostat: Average work week nearly 36 hours in the EU in 2025](https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20260527-1)
+
+### Zijsporen
+
+- [Bart Peeters](https://nl.wikipedia.org/wiki/Bart_Peeters)
+
+### Quick fire
+
+| Wie | Vraag | Antwoord |
+|---|---|---|
+| Viktor | Een dag vol meetings of een dag vol tickets? | Tickets |
+| Viktor | Iemand die je onderbreekt met een vraag, of iemand die een dag vastzit en het zelf uitzoekt? | Iemand die een vraag komt stellen, al hangt het ervan af |
+| Viktor | 4 uur focus of 8 uur beschikbaar zijn? | Eerst "beide", dan toch 8 uur beschikbaar |
+| Maarten | Een meeting van een uur of 5 berichten? | 5 berichten |
+| Maarten | Vroeg beginnen of laat doorgaan? | Vroeg beginnen |
