@@ -26,7 +26,7 @@ Alle afleveringen van juni tot half oktober komen aan bod. Hier vind je ze terug
 * **S02E03:** [Wie is er eigenlijk in charge: jij of je agent?](https://jcast.dev/episodes/s02e03-wie-is-er-eigenlijk-in-charge-jij-of-je-agent/) met Jeroen Bastijns
 * **S02E04:** [Het werkt... maar is het goed?](https://jcast.dev/episodes/s02e04-het-werkt-maar-is-het-goed/)
 * **S02E05:** [AWS is Lego, Azure is Playmobil](https://jcast.dev/episodes/s02e05-aws-is-lego-azure-is-playmobil/) met Pieter Vincken
-* **Special:** [Quarkus, AI en waarom Java nog lang niet klaar is](https://jcast.dev/episodes/s02e20-quarkus-ai-en-waarom-java-nog-lang-niet-klaar-is/) met Kevin Dubois
+* **Special:** [Quarkus, AI en waarom Java nog lang niet klaar is](https://jcast.dev/episodes/s02-special-quarkus-ai-en-waarom-java-nog-lang-niet-klaar-is/) met Kevin Dubois
 * **S02E06:** [Meetings, context switches en een vat dat af is](https://jcast.dev/episodes/s02e06-meetings-context-switches-en-een-vat-dat-af-is/)
 
 ## Waarom in het Engels?

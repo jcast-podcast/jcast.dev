@@ -32,7 +32,7 @@ Voor 2027 hebben de drie plannen voor meer coole gasten, waarvan er al een paar 
 
 - [Why Documentation Won't Write Itself, and AI Won't Save You door Christian Heitzmann](https://www.youtube.com/watch?v=A8TBUalnfdc)
 - [S02E01 met Frank Delporte](/episodes/s02e01-van-commodore-64-tot-java-champion-code-begrijpelijk-maken/)
-- [S02E20 met Kevin Dubois](/episodes/s02e20-quarkus-ai-en-waarom-java-nog-lang-niet-klaar-is/)
+- [Special met Kevin Dubois](/episodes/s02-special-quarkus-ai-en-waarom-java-nog-lang-niet-klaar-is/)
 - [CoderDojo Belgium](https://coderdojobelgium.be/nl/)
 - [CoderDojo 4Girlz](https://coderdojobelgium.be/nl/events/4girlz)
 - [JCast merch](/blog/2026-01-25-jcast-merch/)

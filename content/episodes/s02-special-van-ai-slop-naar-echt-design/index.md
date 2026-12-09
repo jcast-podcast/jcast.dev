@@ -10,6 +10,8 @@ transistor_id: "3753703"
 section: episodes
 special: true
 special_number: 2
+aliases:
+  - "/episodes/s02e21-van-ai-slop-naar-echt-design/"
 topics:
   - "Design"
   - "AI"
