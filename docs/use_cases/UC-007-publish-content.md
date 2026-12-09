@@ -220,6 +220,6 @@ person's name: lower case, accents dropped, words joined by hyphens (`bjorn-de-c
 slug is the identifier episodes, articles and seasons refer to the person by, and the same guest slug the production
 studio gives the guest, so a profile the studio delivers replaces the one on the site instead of adding a second one.
 The portrait is `/images/avatars/<slug>-avatar` with its image extension. A profile carries only the known keys:
-`name`, `id`, `url`, `image`, `bio`, `about_blurb`, `description`, `socials` and `sameAs`, the last only for a profile
-the site shows no icon for. A guest's identifier for structured data is `https://jcast.dev/#person-<slug>`; a host
-with a website of their own may keep an identifier on that website.
+`name`, `id`, `url`, `image`, `thumbnail` (UC-002 BR-004), `bio`, `about_blurb`, `description`, `socials` and
+`sameAs`, the last only for a profile the site shows no icon for. A guest's identifier for structured data is
+`https://jcast.dev/#person-<slug>`; a host with a website of their own may keep an identifier on that website.
