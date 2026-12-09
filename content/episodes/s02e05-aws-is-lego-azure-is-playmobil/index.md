@@ -21,20 +21,23 @@ Wat is de cloud nu eigenlijk, wanneer is ze goedkoper dan je eigen serverruimte,
 
 ## In deze aflevering
 
-- Hoe Pieter via een startup in Geel, en een server op zolder die Iejoor heette, in de cloud belandde
-- Wat is cloud eigenlijk? IJzer plus automatisatie, en waarom hardware vandaag mag falen
-- Infrastructuur als code met Terraform en OpenTofu, en de droom van cloud-agnostische code
-- Eén cloud of meerdere, back-ups buiten je cloudprovider en exitplannen
-- Belgische cloudproviders en datasoevereiniteit
-- Wanneer cloud geen goed idee is: lage latency en enorme datastromen
-- Kosten: stabiele workloads, 's nachts afzetten en datatransfer
-- Logs: zo goed als gratis op je eigen servers, duur in de cloud
-- Is de cloud veilig?
-- Baseline security: de best practices van je provider en CIS-benchmarks
-- Laat je AI je infrastructuurcode schrijven?
-- AWS is Lego, Azure is Playmobil, en Google Cloud dat snel deprecateert
-- Welke cloud voor welke use case, en waar je best begint
-- Het Nexus-oorlogsverhaal en een postmortem zonder schuldigen
+- **01:22** Hoe Pieter via een startup in Geel, en een server op zolder die Iejoor heette, in de cloud belandde
+- **05:12** Wat is cloud eigenlijk? IJzer plus automatisatie, en waarom hardware vandaag mag falen
+- **10:32** Infrastructuur als code met Terraform en OpenTofu, en de droom van cloud-agnostische code
+- **15:24** Eén cloud of meerdere, back-ups buiten je cloudprovider en exitplannen
+- **20:58** Belgische cloudproviders en datasoevereiniteit
+- **25:10** Wanneer cloud geen goed idee is: lage latency en enorme datastromen
+- **27:51** Kosten: stabiele workloads, 's nachts afzetten en datatransfer
+- **31:21** Logs: zo goed als gratis op je eigen servers, duur in de cloud
+- **35:05** Is de cloud veilig?
+- **38:25** Baseline security: de best practices van je provider en CIS-benchmarks
+- **39:33** Laat je AI je infrastructuurcode schrijven?
+- **42:08** Quick fire
+- **42:39** AWS is Lego, Azure is Playmobil, en Google Cloud dat snel deprecateert
+- **48:37** Welke cloud voor welke use case, en waar je best begint
+- **51:56** Het Nexus-oorlogsverhaal en een postmortem zonder schuldigen
+
+*De tijden komen uit het automatische transcript en kunnen een paar seconden afwijken.*
 
 ## Het gesprek
 

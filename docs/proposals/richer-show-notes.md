@@ -67,8 +67,9 @@ player without a change to the layout (see departures below).
 Same approach. Transcript `~/JCast/studio/episodes/s02e05-…/transcript.json`, 3362.6 s against 3363 s in the public
 feed, so the times hold here too. The recap stays word for word.
 
-**No timestamps.** S02E05 has a plain topic list (14 items) and no timestamps: Maarten finds the S02E07 timetable
-not worth its place. Timestamps stay optional in the data contract below.
+**Timestamp variant.** S02E07 lists its moments in a separate table. S02E05 puts the time in front of each item of
+"In deze aflevering" (15 items), so the topic list doubles as chapters. S02E06 has no timestamps at all. The three
+pages show the three options side by side; the crew picks one. Timestamps stay optional in the data contract below.
 
 Resources are grouped the same way: infrastructure as code (Terraform, OpenTofu, Ansible, Kubernetes), costs and
 security (Azure Monitor pricing, AWS Foundational Security Best Practices, CIS Benchmarks), regulation and Belgian cloud
