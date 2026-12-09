@@ -221,5 +221,6 @@ slug is the identifier episodes, articles and seasons refer to the person by, an
 studio gives the guest, so a profile the studio delivers replaces the one on the site instead of adding a second one.
 The portrait is `/images/avatars/<slug>-avatar` with its image extension. A profile carries only the known keys:
 `name`, `id`, `url`, `image`, `thumbnail` (UC-002 BR-004), `bio`, `about_blurb`, `description`, `socials` and
-`sameAs`, the last only for a profile the site shows no icon for. A guest's identifier for structured data is
+`sameAs`. The `socials` are the links the site shows, of any kind; `sameAs` is the canonical list of the person's
+identities for search engines (JSON-LD), kept apart from them. A guest's identifier for structured data is
 `https://jcast.dev/#person-<slug>`; a host with a website of their own may keep an identifier on that website.

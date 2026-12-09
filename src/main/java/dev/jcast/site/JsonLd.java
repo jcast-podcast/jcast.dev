@@ -275,19 +275,21 @@ public final class JsonLd {
         if (present(data.url())) {
             person.put("url", data.url());
         }
-        // UC-007 BR-013: the social profiles, and the profiles the site shows no icon for, of hosts and guests alike.
-        Set<String> sameAs = new LinkedHashSet<>();
-        if (data.sameAs() != null) {
-            data.sameAs().stream().filter(JsonLd::present).map(String::trim).forEach(sameAs::add);
+        List<String> sameAs = data.sameAs();
+        if ((sameAs == null || sameAs.isEmpty()) && !data.socialLinks().isEmpty() && "guest".equals(kind(fallbackId))) {
+            sameAs = data.socialLinks().values().stream().filter(JsonLd::present).toList();
         }
-        data.socialLinks().values().stream().filter(JsonLd::present).map(String::trim).forEach(sameAs::add);
-        if (!sameAs.isEmpty()) {
+        if (sameAs != null && !sameAs.isEmpty()) {
             person.put("sameAs", new JsonArray(new ArrayList<>(sameAs)));
         }
         if (present(data.portrait())) {
             person.put("image", Images.absolute(page, data.portrait()));
         }
         return person;
+    }
+
+    private static String kind(String fallbackId) {
+        return fallbackId != null && fallbackId.startsWith("guest-") ? "guest" : "other";
     }
 
     private String spotify() {

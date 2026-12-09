@@ -124,7 +124,7 @@ A host, guest or author, kept once and referred to by identifier from episodes, 
 | bio         | One-line bio, used for authors                                  | String    | -                | Optional         |
 | about_blurb | Introduction on the about page, used for hosts                  | String    | -                | Optional         |
 | description | Longer description, used for guests                             | String    | -                | Optional         |
-| same_as     | Profiles for search engines that the site shows no icon for (`sameAs`) | List of String | -   | Optional, Format: URL |
+| same_as     | Canonical identities of the person for search engines (JSON-LD `sameAs`), apart from the social links the site shows | List of String | - | Optional, Format: URL |
 
 ### SOCIAL_PROFILE
 
