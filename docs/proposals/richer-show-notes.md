@@ -1,4 +1,4 @@
-# Proposal: Richer Show Notes (experiment on S02E07)
+# Proposal: Richer Show Notes (experiment on S02E07 and S02E05)
 
 **Status:** Proposal, experiment on branch `experiment/s02e07-richer-show-notes`. Not a decision: nothing here changes
 a use case, the episode layout or the front matter rules yet.
@@ -61,6 +61,35 @@ Every link returned HTTP 200 on 2026-12-09, and its content was checked against 
 The times are the start of a transcript paragraph, written mm:ss. They can be a few seconds early or late, and the page
 says so. They are plain text: the Transistor embed is a cross-origin iframe, so a time cannot be made to seek the
 player without a change to the layout (see departures below).
+
+## Second episode: S02E05 (Pieter Vincken)
+
+Same approach. Transcript `~/JCast/studio/episodes/s02e05-…/transcript.json`, 3362.6 s against 3363 s in the public
+feed, so the times hold here too. The recap stays word for word.
+
+**No timestamps.** S02E05 has a plain topic list (14 items) and no timestamps: Maarten finds the S02E07 timetable
+not worth its place. Timestamps stay optional in the data contract below.
+
+Resources are grouped the same way: infrastructure as code (Terraform, OpenTofu, Ansible, Kubernetes), costs and
+security (Azure Monitor pricing, AWS Foundational Security Best Practices, CIS Benchmarks), regulation and Belgian cloud
+(DORA, G-Cloud, Cegeka), side topics (Killed by Google, BigQuery, Nexus Repository, and S02E07, which quotes this
+episode). EUR-Lex shows bots a challenge page; the DORA link is its official ELI address (Regulation (EU) 2022/2554).
+
+Quick Fire: OpenTofu, multicloud yes, AWS (42:08–42:34). The transcript puts the answers in the host's paragraph, but
+the recap gives the same answers.
+
+### Claims in the episode that differ from the public record (left off the page)
+
+- **UniSuper / Google Cloud** (18:30). Pieter says the Australian pension fund lost its data because there was no
+  backup outside Google. In May 2024 UniSuper restored its services from a backup it held with another provider.
+- **Nine PBS** (16:16). Pieter says the provider went bankrupt, its hardware was sold and the data is gone for good.
+  Reporting (2026) says the St. Louis station lost access to about 50 TB when its storage vendor stopped, and went to
+  court to get it back; nothing says the hardware was sold.
+- **ECB and DORA** (17:40). DORA is an EU regulation, not an ECB rule. The page links DORA without restating the claim.
+- **200 km (ECB) and 16 km (NBB)** between data centres (24:13–24:37): Pieter is unsure himself; not on the page.
+
+The page links none of these incidents, because a link would either back a wrong statement or correct the guest. Whether
+show notes may carry a correction is an editorial decision for the crew.
 
 ## Departures from the current use cases, to discuss
 
