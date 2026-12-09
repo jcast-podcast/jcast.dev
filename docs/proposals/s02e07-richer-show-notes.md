@@ -1,0 +1,128 @@
+# Proposal: Richer Show Notes (experiment on S02E07)
+
+**Status:** Proposal, experiment on branch `experiment/s02e07-richer-show-notes`. Not a decision: nothing here changes
+a use case, the episode layout or the front matter rules yet.
+
+## Why this episode
+
+S02E07 "Audit trails, AI en avocado's" (Benjamin Claes) has:
+
+- a transcript with word and paragraph timestamps (`~/JCast/studio/episodes/s02e07-…/transcript.json`, Deepgram);
+- a source recording whose length (3337.3 s) matches the published audio in the public feed (`<itunes:duration>`
+  3338), so transcript times hold for listeners within about a second;
+- a Quick Fire round that is clearly audible in the transcript;
+- many named standards, bodies and tools that can be linked to their official sources;
+- a hand-written narrative recap on the site, which the experiment keeps word for word.
+
+No Transistor account was used: only the public feed and the local studio workspace.
+
+## What the experiment adds
+
+All in the Markdown body of the episode. No new front matter key, no change to a layout, a partial or the CSS.
+
+| Part | Where | Source of evidence |
+|---|---|---|
+| Short introduction (2 sentences) | top of the body | transcript intro (0:16–0:54) and recap |
+| `## In deze aflevering`: 8 topics | after the introduction | transcript; each topic has a timestamp below |
+| `## Het gesprek` | heading above the existing recap | recap unchanged |
+| `## Show notes` → `### …` link groups | end of the body (UC-002 BR-007) | each link names something said in the episode |
+| `### Quick fire` | inside the show notes | transcript 47:14–47:44 |
+| `### Tijdstempels`: 23 moments | inside the show notes | start of a transcript paragraph |
+
+### Resources and how they were checked
+
+Every link returned HTTP 200 on 2026-12-09, and its content was checked against what was said.
+
+| Link | Said in the episode | Note |
+|---|---|---|
+| FDA, EMA | 8:37, 9:06 | home pages |
+| 21 CFR Part 11 (eCFR) | 13:23 | eCFR blocks scripted requests; the path is confirmed by the eCFR API |
+| FDA guidance "Data Integrity and Compliance With Drug CGMP" | ALCOA named at 31:09–31:43 | **editorial choice**: the guidance defines ALCOA but is not named in the episode |
+| ETSI EN 319 142-1 (PAdES), EN 319 132-1 (XAdES) | 15:00 (Maarten) | the latest version, V1.3.1 |
+| Microsoft Learn: GxP offering | 28:36 "publiceren heel veel … over hun systeem documentatie" | **editorial choice**: Benjamin does not name a specific page |
+| S02E05 (internal) | 28:53 | also appears under related content |
+| Softenon (nl.wikipedia, Thalidomide) | 10:43–11:57 | |
+| imec, TensorFlow | 35:49, 40:57 | |
+| Killed by Google | 45:49 "Google graveyard" (Maarten) | |
+
+### Left out on purpose (uncertain or unsupported)
+
+- The Israeli study on avocado ripeness (37:40): no author or title, so it cannot be found reliably.
+- The imec research on GST phase-change material and moving holograms (44:13–45:35): the transcript garbles the
+  material's name; no source was verified.
+- The year Microsoft was audited ("in 2015 denk ik", 28:22): Benjamin is unsure himself.
+- Databricks (27:39): a sharp opinion on a vendor, not a resource.
+- Speaker attribution: the transcript's diarization is unreliable (S1 is sometimes Maarten, sometimes Benjamin).
+  The Quick Fire answers are unambiguous, but no other quote is attributed on the page beyond what the recap already did.
+- "4021" (40:44) is read as 2021, as the recap already does.
+
+### Timestamps
+
+The times are the start of a transcript paragraph, written mm:ss. They can be a few seconds early or late, and the page
+says so. They are plain text: the Transistor embed is a cross-origin iframe, so a time cannot be made to seek the
+player without a change to the layout (see departures below).
+
+## Departures from the current use cases, to discuss
+
+1. **UC-002 step 4 / BR-007.** The use case knows the episode text and a `## Show notes` section at its end. The
+   experiment adds structure inside the text (an introduction, a topic list, a `## Het gesprek` heading) and inside the
+   show notes (Quick Fire, timestamps). This fits BR-007 as written, but the use case does not describe it, so a test
+   cannot hold it. If the team keeps it, BR-007 (or a new rule) should name the parts and their order.
+2. **The player comes after the body** (`templates/layouts/episode.html`). With timestamps the listener scrolls past
+   23 moments before finding the player. Options: move the player above the body, or repeat it near the timestamps.
+   This is a shared-template change, not part of the experiment.
+3. **The introduction overlaps the front matter `description`.** BR-007 hides the description on the page. The
+   description is already a good introduction (written for search engines). Either show it as the introduction
+   (changes BR-007) or keep writing a separate, shorter introduction.
+4. **The introduction overlaps the recap's first paragraph.** Both introduce Benjamin. If the team keeps the
+   introduction, the recap could start at its second paragraph in future episodes.
+5. **Chapters in the feed.** The public feed has no `<podcast:chapters>` and no `<podcast:transcript>`. Timestamps on
+   the site and chapters in podcast apps could come from the same data. That concerns Transistor, outside this site.
+
+## What JCast Studio would need to supply later (proposed data contract)
+
+This is a proposal only. The experiment was assembled by hand to judge whether it is worth automating.
+
+The validator keeps front matter keys closed (UC-007 BR-006), so structured data would need new keys and a layout that
+reads them. Two options:
+
+**Option A, Markdown only (no contract change).** Studio writes the extra sections into `index.md` the way this
+experiment does. Cheap and allowed today, but the site cannot render timestamps as player links and tests can only look
+for headings.
+
+**Option B, structured front matter (contract change).** For example:
+
+```yaml
+intro: "Wat als 'het werkt' niet genoeg is…"      # or: reuse description
+highlights:                                         # "In deze aflevering"
+  - "Wat GxP is, en hoe …"
+quickfire:
+  - { question: "Python of Excel?", answer: "Python", at: "47:35" }
+chapters:                                           # timestamps, mm:ss or h:mm:ss
+  - { at: "02:30", title: "Benjamin stelt zich voor" }
+resources:
+  - { group: "Regelgeving en toezicht", title: "21 CFR Part 11", url: "https://…", at: "13:23", verified: 2026-12-09 }
+```
+
+Production steps Studio would need:
+
+1. **Timestamped segments.** Keep the Deepgram paragraphs (start time, text) next to `transcript.txt`; they already exist
+   in `transcript.json`.
+2. **Offset check.** Compare the source length with the published length (public feed `<itunes:duration>`, or the
+   Auphonic output) and fail or shift when they differ by more than a few seconds, for example after an added intro
+   jingle.
+3. **Draft extraction (LLM).** From the timestamped transcript: highlights, chapter candidates, Quick Fire Q&A and named
+   entities (standards, tools, bodies, people, earlier episodes). Every item carries the timestamp it is based on.
+4. **Link resolution with verification.** For each named entity, propose an official URL, fetch it, and keep it only
+   when it answers 200 and its title matches. Mark an item as `editorial` when the episode names the topic but not that
+   page. Never invent a link for an item without a clear name (like the avocado study).
+5. **Human review step.** A Crew Member accepts, edits or drops each item before sync. Diarization is too unreliable
+   to attribute quotes automatically.
+6. **Sync.** `sync-to-website.sh` writes the accepted items (option A: Markdown sections; option B: front matter keys).
+7. **Optional:** export the same chapters to Transistor (`podcast:chapters`) so podcast apps show them too.
+
+## How to judge the experiment
+
+- Does a listener find the Quick Fire and the resources faster than in the recap alone?
+- Are the timestamps useful without a clickable player, or only after departure 2?
+- Is the review effort per episode (step 5) acceptable for the crew?
