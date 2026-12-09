@@ -51,11 +51,17 @@ class UC007FrontMatterCheckTest {
                   name: "Testen"
                   description: "Over testen."
                 """);
-        write(site.resolve("data/people/oumaima.yml"), "name: \"Oumaima\"\nimage: \"/images/avatars/o.webp\"\n");
-        write(site.resolve("data/people/gast.yml"), "name: \"Gast\"\nimage: \"/images/avatars/o.webp\"\n");
-        write(site.resolve("public/images/avatars/o.webp"), "x");
+        person("oumaima", "Oumaima");
+        person("gast", "Gast");
         episode("s01e01-eerste", episodeText("2026-01-05", "season: 1\nepisode: 1\n", "  - \"AI\"\n"));
         article("2026-01-02-artikel", articleText("2026-01-02", "2026-01-02-artikel", "  - \"Java\"\n"));
+    }
+
+    /** A person profile as UC-007 BR-013 wants it: named after the slug of the name, with the avatar named alike. */
+    private void person(String slug, String name) throws IOException {
+        write(site.resolve("data/people/" + slug + ".yml"),
+                "name: \"" + name + "\"\nimage: \"/images/avatars/" + slug + "-avatar.webp\"\n");
+        write(site.resolve("public/images/avatars/" + slug + "-avatar.webp"), "x");
     }
 
     private static String episodeText(String date, String numbering, String topics) {
@@ -370,7 +376,7 @@ class UC007FrontMatterCheckTest {
     @Test
     @DisplayName("A5, BR-011: a person profile without an image stops the publication")
     void personWithoutImage() throws Exception {
-        edit(GUEST, "image: \"/images/avatars/o.webp\"\n", "");
+        edit(GUEST, "image: \"/images/avatars/gast-avatar.webp\"\n", "");
         ScriptRunner.Result result = check();
         assertThat(result.exitCode()).isEqualTo(1);
         assertThat(result.out()).contains("error: " + GUEST).contains("no image");
@@ -379,7 +385,7 @@ class UC007FrontMatterCheckTest {
     @Test
     @DisplayName("A5, BR-011: a person profile whose image does not exist stops the publication")
     void personImageMustExist() throws Exception {
-        edit(GUEST, "/images/avatars/o.webp", "/images/avatars/weg.webp");
+        edit(GUEST, "/images/avatars/gast-avatar.webp", "/images/avatars/weg.webp");
         ScriptRunner.Result result = check();
         assertThat(result.exitCode()).isEqualTo(1);
         assertThat(result.out()).contains("error: " + GUEST).contains("/images/avatars/weg.webp");
@@ -394,6 +400,70 @@ class UC007FrontMatterCheckTest {
         assertThat(result.exitCode()).as(result.out()).isZero();
         assertThat(result.out()).contains("warning: " + GUEST).contains("socials.linkedin is not an https address")
                 .contains("0 error(s)");
+    }
+
+    // ---------------------------------------------------------------------------------------- BR-013 person profile
+
+    @Test
+    @DisplayName("BR-013: a profile named after the slug of the name passes, accents dropped, also with a host's own id")
+    void profileNamedAfterTheSlugOfTheName() throws Exception {
+        person("bjorn-de-craemer", "Björn De Craemer");
+        Files.writeString(site.resolve("data/people/bjorn-de-craemer.yml"),
+                Files.readString(site.resolve("data/people/bjorn-de-craemer.yml"))
+                        + "id: \"https://jcast.dev/#person-bjorn-de-craemer\"\n");
+        edit("data/people/oumaima.yml", "name:", "id: \"https://oumaima.example/#me\"\nname:");
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).as(result.out()).isZero();
+        assertThat(result.out()).contains("0 error(s)");
+    }
+
+    @Test
+    @DisplayName("A5, BR-013: a profile whose file name is not the slug of the name stops the publication")
+    void profileNotNamedAfterTheSlug() throws Exception {
+        write(site.resolve("data/people/gast_twee.yml"),
+                "name: \"Gast Twee\"\nimage: \"/images/avatars/gast-avatar.webp\"\n");
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("error: data/people/gast_twee.yml")
+                .contains("must be data/people/gast-twee.yml");
+    }
+
+    @Test
+    @DisplayName("A5, BR-013: a profile in a .yaml file stops the publication")
+    void profileInAYamlFile() throws Exception {
+        Files.move(site.resolve(GUEST), site.resolve("data/people/gast.yaml"));
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("error: data/people/gast.yaml").contains("must be data/people/gast.yml");
+    }
+
+    @Test
+    @DisplayName("A5, BR-013: a portrait not named after the slug stops the publication")
+    void portraitNotNamedAfterTheSlug() throws Exception {
+        write(site.resolve("public/images/avatars/g.webp"), "x");
+        edit(GUEST, "/images/avatars/gast-avatar.webp", "/images/avatars/g.webp");
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("error: " + GUEST).contains("/images/avatars/gast-avatar");
+    }
+
+    @Test
+    @DisplayName("A5, BR-013: a key a profile does not know, such as gender, stops the publication")
+    void unknownProfileKey() throws Exception {
+        Files.writeString(site.resolve(GUEST), Files.readString(site.resolve(GUEST)) + "gender: \"man\"\n");
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("error: " + GUEST).contains("unknown key 'gender'");
+    }
+
+    @Test
+    @DisplayName("A5, BR-013: a jcast.dev identifier that is not #person-<slug> stops the publication")
+    void jcastIdentifierNotAfterTheSlug() throws Exception {
+        Files.writeString(site.resolve(GUEST), Files.readString(site.resolve(GUEST))
+                + "id: \"https://jcast.dev/#person-gast_oud\"\n");
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("error: " + GUEST).contains("https://jcast.dev/#person-gast");
     }
 
     // ---------------------------------------------------------------------------------------- BR-012 aliases
