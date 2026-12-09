@@ -1,6 +1,6 @@
-# Proposal: Richer Show Notes (experiment on S02E07 and S02E05)
+# Proposal: Richer Show Notes (experiment on S02E07, S02E05 and S02E06)
 
-**Status:** Proposal, experiment on branch `experiment/s02e07-richer-show-notes`. Not a decision: nothing here changes
+**Status:** Proposal, experiment on branch `experiment/richer-show-notes`. Not a decision: nothing here changes
 a use case, the episode layout or the front matter rules yet.
 
 ## Why this episode
@@ -90,6 +90,28 @@ the recap gives the same answers.
 
 The page links none of these incidents, because a link would either back a wrong statement or correct the guest. Whether
 show notes may carry a correction is an editorial decision for the crew.
+
+## Third episode: S02E06 (crew only)
+
+Same approach, no timestamps. Transcript 3223.1 s against 3224 s in the public feed. The recap stays word for word.
+Speakers follow from the transcript: the host who opens is Oumaima, the Quick Fire starts with "bij jou beginnen,
+Victor", and the other host is Maarten.
+
+**Resources.** Viktor promises the Eurostat article for the show notes (4:19). The Eurostat news item of 27 May 2026
+matches what is said: an actual working week of 35.9 hours for ages 20–64, and 42.0 hours for skilled agricultural,
+forestry and fishery workers. Belgium's 34.3 hours is in its dataset (`lfsa_ewhan2`), not in the text. The 45 hours of
+the self-employed (8:46) is not in that article; it is said, not linked. Bart Peeters (31:58) is the only side topic
+with a clear name.
+
+**Quick Fire.** Two people answer: Viktor (three questions) and Maarten (two). The table gets a "Wie" column.
+Left out or flagged:
+
+- Maarten's first question (49:02): the transcript reads "Kan je dat aan of kan je uit? Aan.", most likely "camera aan
+  of uit?". The question is not certain, so the row is left out; the recap covers the camera discussion.
+- Viktor answers "beide" before choosing 8 hours available (48:56); the page says so.
+
+**Left out:** the podcast where someone predicts that everything is automated within 50 years (11:47) and the podcast
+of a doctor about ADD (26:30): neither is named.
 
 ## Departures from the current use cases, to discuss
 
