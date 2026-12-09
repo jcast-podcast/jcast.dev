@@ -71,7 +71,7 @@
 
 ### A5: Front Matter Invalid
 
-**Trigger:** The front matter breaks a rule of BR-006 (step 4)  
+**Trigger:** The front matter or a person profile breaks a rule of BR-006, BR-011 or BR-013 (step 4)  
 **Flow:**
 
 1. System stops the publication and reports each error with the file it is in.
@@ -200,8 +200,8 @@ publications waiting, only the newest is kept, as it builds the newest main line
 Besides BR-004 to BR-006: a special carries a special number, unique among the specials, and only a special does; an
 episode bundle holds its `thumbnail.webp`; the player is an `https` address, and an episode broadcast without a player
 is a warning. The topic list gives every topic an id that is its address (UC-004 BR-001), a name and a description,
-each id once; a topic no page uses is a warning. A person profile is one file (not both a `.yml` and a `.yaml`) with a
-name and an image that exists; a social profile that is not an `https` address is a warning. Values have their form:
+each id once; a topic no page uses is a warning. A person profile has a name and an image that exists (BR-013); a
+social profile that is not an `https` address is a warning. Values have their form:
 `special` and `draft` are true or false, a date is `yyyy-mm-dd`, and an episode's `section` is `episodes`.
 
 ### BR-012: Moved Page Keeps Its Address
@@ -212,3 +212,14 @@ alias is a path of this site without a file extension, is not the address of a p
 another key for it (such as `redirect_from`) is not used. The alias of a draft or of content dated in the future
 redirects only once the page is published. A link on the site to an earlier address works, and is reported as a warning
 that names the new address.
+
+### BR-013: Person Profile
+
+A person profile, of a host, guest or author, is the file `data/people/<slug>.yml`, where the slug is the slug of the
+person's name: lower case, accents dropped, words joined by hyphens (`bjorn-de-craemer` for Björn De Craemer). The
+slug is the identifier episodes, articles and seasons refer to the person by, and the same guest slug the production
+studio gives the guest, so a profile the studio delivers replaces the one on the site instead of adding a second one.
+The portrait is `/images/avatars/<slug>-avatar` with its image extension. A profile carries only the known keys:
+`name`, `id`, `url`, `image`, `bio`, `about_blurb`, `description`, `socials` and `sameAs`, the last only for a profile
+the site shows no icon for. A guest's identifier for structured data is `https://jcast.dev/#person-<slug>`; a host
+with a website of their own may keep an identifier on that website.

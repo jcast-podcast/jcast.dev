@@ -2,7 +2,7 @@
 
 The site has no database: entities live as files. Episodes and blog articles are Markdown page bundles with YAML
 front matter (`content/episodes/`, `content/blog/`), people are YAML files in `data/people/` (the file name is the
-identifier), topic descriptions are `data/topics.yaml`, and podcast and season data is `data/podcast.yml`. Lists in
+identifier, the slug of the person's name), topic descriptions are `data/topics.yaml`, and podcast and season data is `data/podcast.yml`. Lists in
 front matter (`guests`, `authors`, `topics`, `hosts`) are modelled as join entities.
 
 ## Entity Relationship Diagram
@@ -116,15 +116,15 @@ A host, guest or author, kept once and referred to by identifier from episodes, 
 
 | Attribute   | Description                                                     | Data Type | Length/Precision | Validation Rules |
 |-------------|-----------------------------------------------------------------|-----------|------------------|------------------|
-| id          | File name of the profile (`maarten_casteels`)                   | String    | -                | Primary Key      |
+| id          | Slug of the name, also the file name `data/people/<id>.yml` (`maarten-casteels`) (UC-007 BR-013) | String | - | Primary Key, Format: lower case letters, digits and hyphens |
 | name        | Full name                                                       | String    | -                | Not Null         |
-| schema_id   | Stable identifier for structured data (`https://…#person-…`)    | String    | -                | Optional, Format: URL |
+| schema_id   | Stable identifier for structured data: `https://jcast.dev/#person-<id>`, or for a host an identifier on their own website | String | - | Optional, Format: URL |
 | url         | Personal website                                                | String    | -                | Optional, Format: URL |
-| image       | Portrait                                                        | String    | -                | Optional         |
+| image       | Portrait, `/images/avatars/<id>-avatar` with its image extension | String   | -                | Not Null         |
 | bio         | One-line bio, used for authors                                  | String    | -                | Optional         |
 | about_blurb | Introduction on the about page, used for hosts                  | String    | -                | Optional         |
 | description | Longer description, used for guests                             | String    | -                | Optional         |
-| gender      | Gender, used by the production tooling                          | String    | -                | Optional         |
+| same_as     | Profiles for search engines that the site shows no icon for (`sameAs`) | List of String | -   | Optional, Format: URL |
 
 ### SOCIAL_PROFILE
 
