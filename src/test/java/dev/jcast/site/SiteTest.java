@@ -1,11 +1,16 @@
 package dev.jcast.site;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import io.quarkiverse.roq.testing.RoqAndRoll;
 import io.quarkus.test.junit.QuarkusTest;
 import io.vertx.core.json.JsonObject;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -44,6 +49,25 @@ class SiteTest {
                 new Role(JsonLd.HOST, "Oumaima Zerouali"),
                 new Role(JsonLd.HOST, "Viktor Van Steenweghen"),
                 new Role(JsonLd.HOST, "Maarten Casteels"));
+    }
+
+    @Test
+    @DisplayName("UC-007 BR-013: hosts and guests alike list their social profiles and their other profiles as sameAs")
+    void personsListTheirProfilesAsSameAs() {
+        JsonObject episode = podcastEpisode(
+                "/episodes/s02e01-van-commodore-64-tot-java-champion-code-begrijpelijk-maken/");
+        for (String id : List.of("maarten_casteels", "frank_delporte")) {
+            JsonNode profile = person(id);
+            Set<String> expected = new LinkedHashSet<>();
+            profile.path("sameAs").forEach(link -> expected.add(link.asText()));
+            profile.path("socials").forEach(link -> expected.add(link.asText()));
+            JsonObject actor = episode.getJsonArray("actor").stream().map(JsonObject.class::cast)
+                    .map(role -> role.getJsonObject("actor"))
+                    .filter(p -> profile.get("name").asText().equals(p.getString("name")))
+                    .findFirst().orElseThrow(() -> new AssertionError("no actor " + id));
+            assertThat(new ArrayList<>(actor.getJsonArray("sameAs").getList())).as("sameAs of %s", id)
+                    .containsExactlyInAnyOrderElementsOf(expected);
+        }
     }
 
     /** A person's role on an episode, as the structured data names it. */
