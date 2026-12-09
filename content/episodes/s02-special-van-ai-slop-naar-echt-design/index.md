@@ -17,7 +17,7 @@ topics:
   - "AI"
   - "Tooling"
 guests:
-  - id: "tom_van_humbeek"
+  - id: "tom-van-humbeek"
 ---
 
 Tom Van Humbeek stapte letterlijk van het podium af en schoof meteen aan bij Oumaima, Viktor en Maarten voor een spontane aflevering vanuit de conferentiezaal van Sopra Steria. Zijn sessie 'From Discovery to Delivery' was nog maar net afgelopen, maar de energie om verder te praten was er meer dan genoeg. Een ongewone setting, een volle zaal op de achtergrond en een gesprek dat alle kanten opgaat: precies zoals we het graag hebben bij JCast.

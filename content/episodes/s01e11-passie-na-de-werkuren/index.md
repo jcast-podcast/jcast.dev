@@ -13,7 +13,7 @@ social_image: "social.png"
 player: "https://share.transistor.fm/e/a8cf82bc"
 section: episodes
 guests:
-  - id: "sigriet_van_breusegem"
+  - id: "sigriet-van-breusegem"
 ---
 
 In deze aflevering van JCast schuiven we aan bij Sigriet, een collega met een indrukwekkende lijst hobby’s en vooral een aanstekelijk enthousiasme wanneer ze erover vertelt.

@@ -3,7 +3,7 @@ slug: "2026-10-26-jcast-roundup-op-foojay"
 title: "JCast is terug op foojay.io"
 date: 2026-10-26
 authors:
-    - id: "oumaima_zerouali"
+    - id: "oumaima-zerouali"
 image: "thumbnail.webp"
 social_image: "social.png"
 summary:  "Zes afleveringen van seizoen 2, in het Engels samengevat op foojay.io. Vanaf nu brengen we daar om de paar maanden een update."

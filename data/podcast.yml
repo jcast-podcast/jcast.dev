@@ -9,11 +9,11 @@ sameAs:
 seasons:
   - number: 1
     hosts:
-      - "oumaima_zerouali"
-      - "viktor_van_steenweghen"
-      - "maarten_casteels"
+      - "oumaima-zerouali"
+      - "viktor-van-steenweghen"
+      - "maarten-casteels"
   - number: 2
     hosts:
-      - "oumaima_zerouali"
-      - "viktor_van_steenweghen"
-      - "maarten_casteels"
+      - "oumaima-zerouali"
+      - "viktor-van-steenweghen"
+      - "maarten-casteels"

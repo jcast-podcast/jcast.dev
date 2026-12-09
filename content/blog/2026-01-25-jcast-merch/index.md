@@ -3,7 +3,7 @@ slug: "2026-01-25-jcast-merch"
 title: "JCast-merch ontwerpen (zonder enige designervaring)"
 date: 2026-01-25
 authors:
-    - id: "oumaima_zerouali"
+    - id: "oumaima-zerouali"
 summary: "Hoe ik, zonder enige designervaring, JCast-merch ontwierp en liet drukken. Een verhaal over creativiteit, experimenteren en het onverwachte plezier van iets tastbaars maken."
 image: "/images/blog/logo.png"
 topics:

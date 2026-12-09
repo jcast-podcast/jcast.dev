@@ -13,10 +13,10 @@ social_image: "social.png"
 player: "https://share.transistor.fm/e/5ec11365"
 section: episodes
 hosts:
-  - "oumaima_zerouali"
-  - "viktor_van_steenweghen"
+  - "oumaima-zerouali"
+  - "viktor-van-steenweghen"
 guests:
-  - id: "risa_somers"
+  - id: "risa-somers"
 ---
 
 In deze aflevering verwelkomen Oumaima en Viktor een bijzondere gast: Risa Somers, UX/UI designer en people manager bij Sopra Steria. Maarten is er deze keer niet bij, maar Risa vult die lege stoel meer dan prima op. Ze zit bijna zeven jaar bij Sopra Steria en combineert haar passie voor design met een stevige technische achtergrond, want ze studeerde oorspronkelijk interactief multimediadesign, waarbij zowel design als front- en backend development aan bod kwamen.

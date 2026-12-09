@@ -3,7 +3,7 @@ name: "Host Bio"
 id: "https://jcast.dev/#person-host_bio"
 bio: "BIO-TEXT of host bio."
 description: "DESCRIPTION-TEXT of host bio."
-image: "/images/avatars/oumaima-avatar.webp"
+image: "/images/avatars/oumaima-zerouali-avatar.webp"
 # UC-005 BR-002: the contrast case, a website and LinkedIn that are filled in.
 url: "https://host-bio.example/"
 socials:

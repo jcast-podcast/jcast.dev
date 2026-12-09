@@ -10,7 +10,7 @@ player: "https://share.transistor.fm/e/2a5d4bcf"
 transistor_id: "3513922"
 section: episodes
 guests:
-  - id: "pieter_vincken"
+  - id: "pieter-vincken"
 topics:
   - "Architectuur"
   - "Tooling"

@@ -110,7 +110,7 @@ class UC007ImageCheckTest {
         write(build.resolve("index.html"), "<html></html>");
         ScriptRunner.Result result = verify(build);
         assertThat(result.exitCode()).isEqualTo(1);
-        assertThat(result.err()).contains("missing expected file: " + build.resolve("images/avatars/maarten-avatar.webp"));
+        assertThat(result.err()).contains("missing expected file: " + build.resolve("images/avatars/maarten-casteels-avatar.webp"));
     }
 
     @Test

@@ -14,7 +14,7 @@ player: "https://share.transistor.fm/e/77b9598c"
 transistor_id: "3325914"
 section: episodes
 guests:
-  - id: "jeroen_bastijns"
+  - id: "jeroen-bastijns"
 ---
 
 Jeroen Bastijns is geen onbekende voor de JCast-luisteraars: de software architect bij Sopra Steria is voor de tweede keer te gast en dat merkte je meteen aan het vlotte gesprek dat op gang kwam. Deze keer duiken Oumaima, Maarten en Viktor samen met hem in de wereld van AI-agents, prompt engineering en de vraag hoe je dat allemaal op een gezonde manier integreert in je dagelijkse werk als developer of architect. Want AI is niet meer weg te denken, maar hoe je er goed mee samenwerkt, dat is nog lang niet voor iedereen even duidelijk.

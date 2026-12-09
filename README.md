@@ -238,8 +238,8 @@ slug: "2026-12-01-mijn-artikel-titel"   # verplicht: gelijk aan de foldernaam
 title: "Titel van het artikel"
 date: 2026-12-01
 authors:
-  - id: "oumaima_zerouali"
-  - id: "maarten_casteels"
+  - id: "oumaima-zerouali"
+  - id: "maarten-casteels"
 image: "thumbnail.webp"
 social_image: "social.png"
 summary: "Korte samenvatting voor in de lijst en op social media"
@@ -288,29 +288,34 @@ Gebruik je een nieuw onderwerp, voeg het dan toe aan `data/topics.yaml`, met een
 
 Alle mensen (hosts, gasten, blog-auteurs) worden gedefinieerd in `data/people/`.
 
-1. Voeg een `.yml` bestand toe met een slug als bestandsnaam (bijvoorbeeld `jeroen_bastijns.yml`).
+1. Voeg `data/people/<slug>.yml` toe. De slug is die van de naam: kleine letters, accenten weg, woorden met
+   koppeltekens (`Björn De Craemer` wordt `bjorn-de-craemer`). Dat is dezelfde slug die jcast-studio een gast geeft,
+   zodat een profiel uit de studio het bestaande vervangt in plaats van er een tweede naast te zetten. De
+   front matter-check weigert een andere bestandsnaam, een `.yaml`-bestand en sleutels die de site niet kent.
+   Het portret staat in `public/images/avatars/<slug>-avatar.webp`.
 
 2. Voorbeeld:
 
 ```yaml
 name: "Jeroen Bastijns"
-id: "https://jcast.dev/#person-jeroen_bastijns"
+id: "https://jcast.dev/#person-jeroen-bastijns"
 url: "https://jeroenbastijns.com"
-sameAs:
-  - "https://github.com/jeroen"
-  - "https://www.linkedin.com/in/jeroenbastijns/"
-bio: "Software architect en clean code evangelist"
-image: "/images/avatars/jeroen-avatar.png"
+image: "/images/avatars/jeroen-bastijns-avatar.webp"
+description: "Softwarearchitect met een hart voor eenvoud en samenwerking."
 socials:
   linkedin: "https://www.linkedin.com/in/jeroenbastijns/"
   github: "https://github.com/jeroen"
 ```
 
+   De `socials` verschijnen als icoontjes op de site en, voor zoekmachines, in de structured data (`sameAs`). Een
+   profiel waarvoor de site geen icoon heeft, zet je onder `sameAs`. Een host met een eigen website mag daar ook zijn
+   `id` houden; een gast heeft `https://jcast.dev/#person-<slug>`.
+
 3. Verwijs ernaar vanuit een aflevering (`guests`) of blogpost (`authors`):
 
 ```yaml
 guests:
-  - id: "jeroen_bastijns"
+  - id: "jeroen-bastijns"
 ```
 
 **Note**: De oude `guest: "slug"` syntax (één string) werkt nog, maar is deprecated. Gebruik de `guests` array.
@@ -319,9 +324,9 @@ guests:
 
 Bios en sociale links van Oumaima, Viktor en Maarten staan op de **/about** pagina. De drie vaste co-hosts staan in:
 
-- `data/people/oumaima_zerouali.yml`
-- `data/people/viktor_van_steenweghen.yml`
-- `data/people/maarten_casteels.yml`
+- `data/people/oumaima-zerouali.yml`
+- `data/people/viktor-van-steenweghen.yml`
+- `data/people/maarten-casteels.yml`
 
 Ze worden per seizoen gerefereerd in `data/podcast.yml` onder `seasons[].hosts`. Avatars staan in `public/images/avatars/`.
 

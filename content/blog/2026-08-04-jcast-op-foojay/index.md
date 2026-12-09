@@ -3,7 +3,7 @@ slug: "2026-08-04-jcast-op-foojay"
 title: "Hoe JCast op foojay.io belandde"
 date: 2026-08-04
 authors:
-    - id: "oumaima_zerouali"
+    - id: "oumaima-zerouali"
 image: "thumbnail.webp"
 social_image: "social.png"
 summary:  "Over een toevallige babbel op een BeJUG-avond, een uitnodiging voor onze seizoensopener, en hoe ik plots zelf een stuk mocht schrijven voor foojay.io."
