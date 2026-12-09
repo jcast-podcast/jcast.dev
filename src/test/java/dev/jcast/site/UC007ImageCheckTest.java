@@ -138,6 +138,19 @@ class UC007ImageCheckTest {
     }
 
     @Test
+    @DisplayName("Step 6, BR-012: the redirect page at the alias of a moved episode is no episode and has no images")
+    void aliasRedirectIsNoEpisode() throws Exception {
+        saveSite(build);
+        write(build.resolve("episodes/s01e99-old-name/index.html"), """
+                <!DOCTYPE html><html><head>
+                <meta http-equiv="refresh" content="0; url=https://jcast.dev/episodes/s01e01-professional-developer-what/">
+                </head></html>
+                """);
+        ScriptRunner.Result result = verify(build);
+        assertThat(result.exitCode()).as(result.out() + result.err()).isZero();
+    }
+
+    @Test
     @DisplayName("Step 6: the site as generated has every expected image and the right social media images")
     void generatedSitePasses() throws Exception {
         saveSite(build);

@@ -46,9 +46,13 @@ require_file "$out/images/logo-without-bg.png"
 require_file "$out/images/logo-240.webp"
 
 # Every episode in the build has its thumbnail in every width, WebP and JPEG (UC-007 BR-007, BR-011).
+# The redirect page at an alias (BR-012) is no episode and has no images.
 episodes=0
 for page in "$out"/episodes/*/index.html; do
   [ -f "$page" ] || continue
+  if grep -q 'http-equiv="refresh"' "$page"; then
+    continue
+  fi
   bundle="$(dirname -- "$page")"
   episodes=$((episodes + 1))
   for width in 320 640 1024; do
