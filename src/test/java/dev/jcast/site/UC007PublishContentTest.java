@@ -101,7 +101,7 @@ class UC007PublishContentTest {
     @Test
     @DisplayName("BR-001: the files that are not source files of an episode are still published")
     void otherBundleFilesArePublished() {
-        when().get("/episodes/s02e20-quarkus-ai-en-waarom-java-nog-lang-niet-klaar-is/social.png").then()
+        when().get("/episodes/s02-special-quarkus-ai-en-waarom-java-nog-lang-niet-klaar-is/social.png").then()
                 .statusCode(200);
     }
 

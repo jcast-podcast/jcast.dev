@@ -10,6 +10,8 @@ transistor_id: "3243966"
 section: episodes
 special: true
 special_number: 1
+aliases:
+  - "/episodes/s02e20-quarkus-ai-en-waarom-java-nog-lang-niet-klaar-is/"
 guests:
   - id: "kevin_dubois"
 topics:
