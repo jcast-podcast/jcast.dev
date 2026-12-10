@@ -46,10 +46,6 @@ Hoe werk je goed samen met AI, en wie houdt er dan nog de touwtjes in handen? So
 - [Gas Town](https://github.com/gastownhall/gastown): een omgeving waarin een zwerm agents samenwerkt
 - [Zen Browser](https://zen-browser.app/): de rustige, op Firefox gebaseerde browser van Maarten
 
-### Luister ook
-
-- [S02E04: Het werkt... maar is het goed?](/episodes/s02e04-het-werkt-maar-is-het-goed/): Maarten werkt daar het idee uit dat elke taak eigenlijk een taak voor twee personen is
-
 ### Quick fire
 
 Vanaf 43:58 in de aflevering.
