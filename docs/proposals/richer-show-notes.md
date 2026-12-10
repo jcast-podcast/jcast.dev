@@ -1,7 +1,10 @@
-# Proposal: Richer Show Notes (experiment on S02E07, S02E05 and S02E06)
+# Proposal: Richer Show Notes (experiment on S02E07, S02E05, S02E06, S02E03 and S02E04)
 
 **Status:** Proposal, experiment on branch `experiment/richer-show-notes`. Not a decision: nothing here changes
 a use case, the episode layout or the front matter rules yet.
+
+**Scope:** the episode page on this site only. Transistor and JCast Studio are out of scope for now; what they would
+need later is collected at the end of this document, apart from the experiment.
 
 ## Why this episode
 
@@ -114,6 +117,61 @@ Left out or flagged:
 **Left out:** the podcast where someone predicts that everything is automated within 50 years (11:47) and the podcast
 of a doctor about ADD (26:30): neither is named.
 
+## Fourth variant: S02E03 (with a guest) and S02E04 (crew only)
+
+These two pages follow the page order that came out of two outside reviews of the experiment (a ChatGPT conversation
+about what show notes are, and a Codex plan): show notes first, the recap after them as the long version. S02E03 has a
+guest (Jeroen Bastijns), S02E04 is the crew only. Both recaps stay word for word.
+
+| Part | S02E07, S02E05, S02E06 | S02E03, S02E04 |
+|---|---|---|
+| Introduction | 2 sentences, no heading | the same |
+| Topics | `## In deze aflevering`, before the recap | `### Wat komt aan bod?` inside the show notes |
+| Show notes | `## Show notes` after the recap | `## Show notes` **before** the recap |
+| Resources | links in groups by theme, name only | one flat list, `### Tools en bronnen`, each link with one line on why it is there |
+| Related episodes | mixed in with the resources | `### Luister ook`, each with a reason, never one that the automatic related content already shows |
+| Quick Fire | a table | a table with a "Wie" column, and one timestamp: where the round starts |
+| Timestamps | a separate table (S02E07), in the topic list (S02E05), none (S02E06) | only the start of the Quick Fire |
+| Recap heading | `## Het gesprek` | `## Het gesprek in detail` |
+
+**Timing.** The transcripts match the public feed: S02E03 3582.6 s against 3583 s, S02E04 3434.2 s against 3435 s.
+
+**Resources.** Every link returned HTTP 200 on 2026-12-10, and its content was checked against what was said.
+
+| Link | Said in the episode | Note |
+|---|---|---|
+| Harness engineering for coding agent users (Birgitta Böckeler, martinfowler.com) | S02E03 14:26–18:09 | the article names guides and sensors, computational and inferential, as Jeroen explains |
+| martinfowler.com, Thoughtworks Technology Podcast | S02E03 14:04–14:11 | |
+| ArchUnit, SonarQube | S02E03 18:48, 16:07 | examples of sensors in the episode |
+| Model Context Protocol | S02E03 35:34 | |
+| Qwen Code | S02E03 11:51 | the transcript reads "QQN code … Quen"; read as Qwen Code |
+| Gas Town | S02E03 31:56 | the repository moved to `gastownhall/gastown`; the quote about reading is not attributed on the page |
+| Zen Browser | S02E03 42:20 | |
+| JEP 431 (`getFirst()`) | S02E04 12:30 | the transcript garbles the context; `get(0)` against `getFirst` is clear |
+| JEP 512 (instance main methods) | S02E04 12:39 | **reading**: Oumaima says "public static … niet meer nodig" without naming a Java version |
+| JUnit: test classes and methods | S02E04 12:51 | the page says they need not be `public` |
+| Trunk-based development | S02E04 20:17 | |
+| Broken windows theory (nl.wikipedia) | S02E04 24:33 | |
+| On Pair Programming (martinfowler.com) | S02E04 27:05–29:17 | **editorial choice**: pair programming is discussed, this article is not named |
+
+**Luister ook.** S02E03 and S02E04 point to each other: in both, Maarten argues that a task is really a task for two
+people (S02E03 48:51, S02E04 27:05). S01E02 (Jeroen's first visit, and Jeroen's view of clean code in S02E04 2:54) and
+the JCast Studio blog post (S02E03 28:21) are left out because the automatic related content already shows them.
+
+**Quick Fire.** S02E03 from 43:58: Jeroen one question, Viktor three. S02E04 from 45:41: Viktor two, Maarten three.
+
+**Left out:**
+
+- S02E03, Jeroen's first Quick Fire question (44:06–44:33): the answer is garbled ("misschien eerst eens met de AI" …
+  "maar liever het 2e") and the transcript seems to miss a question in between.
+- S02E03, the Martin Fowler article on over-engineering skills (29:38) and the token analyzer article (37:21): not
+  named, no source found reliably. The links Jeroen promised to send are not known yet.
+- S02E03, the Azure service for local models (12:25) and the "OAS plug-in" (17:20, probably OWASP): too vague.
+- S02E04, "Refactoren of herschrijven?" (46:01): the answer drifts into naming. "Clean code of werkende code op vrijdag
+  om 5 uur?" (47:06): Oumaima does not answer it clearly.
+- S02E04, "postkamer gevoel" (17:42, probably the boy scout rule) and "editors config" and "printer conflict file"
+  (18:19–18:49, probably EditorConfig and Prettier): the transcript is too garbled to link.
+
 ## Departures from the current use cases, to discuss
 
 1. **UC-002 step 4 / BR-007.** The use case knows the episode text and a `## Show notes` section at its end. The
@@ -128,12 +186,19 @@ of a doctor about ADD (26:30): neither is named.
    (changes BR-007) or keep writing a separate, shorter introduction.
 4. **The introduction overlaps the recap's first paragraph.** Both introduce Benjamin. If the team keeps the
    introduction, the recap could start at its second paragraph in future episodes.
-5. **Chapters in the feed.** The public feed has no `<podcast:chapters>` and no `<podcast:transcript>`. Timestamps on
-   the site and chapters in podcast apps could come from the same data. That concerns Transistor, outside this site.
+5. **Chapters in the feed.** The public feed has no `<podcast:chapters>` and no `<podcast:transcript>`. That concerns
+   Transistor, outside the scope of this experiment.
+6. **Show notes before the recap (S02E03, S02E04).** BR-007 puts the `## Show notes` section at the end of the
+   episode text. If the team prefers the S02E03 order, BR-007 changes.
+7. **Two "related" lists.** The page already shows "Verder lezen of luisteren" with related episodes and blog posts.
+   A hand-picked list in the show notes is only useful with a reason and without the episodes the automatic list
+   already shows. Its heading must not repeat the automatic one ("Gerelateerde afleveringen"), so S02E03 and S02E04
+   use "Luister ook".
 
-## What JCast Studio would need to supply later (proposed data contract)
+## Later, not now: JCast Studio and Transistor (proposed data contract)
 
-This is a proposal only. The experiment was assembled by hand to judge whether it is worth automating.
+Out of scope for this round: the crew judges the episode page first. This is a proposal only. The experiment was
+assembled by hand to judge whether it is worth automating.
 
 The validator keeps front matter keys closed (UC-007 BR-006), so structured data would need new keys and a layout that
 reads them. Two options:
@@ -156,6 +221,10 @@ resources:
   - { group: "Regelgeving en toezicht", title: "21 CFR Part 11", url: "https://…", at: "13:23", verified: 2026-12-09 }
 ```
 
+The Codex plan proposes the same data under one optional, versioned block (`listener_notes:` with `discussed_topics`,
+`resources` with a relevance note, `related_episodes` with a reason, `quick_fire`, `moments`, `transcript`), which
+keeps the new keys apart from `topics` and from Studio's `showNotes` and needs one validator change.
+
 Production steps Studio would need:
 
 1. **Timestamped segments.** Keep the Deepgram paragraphs (start time, text) next to `transcript.txt`; they already exist
@@ -171,10 +240,13 @@ Production steps Studio would need:
 5. **Human review step.** A Crew Member accepts, edits or drops each item before sync. Diarization is too unreliable
    to attribute quotes automatically.
 6. **Sync.** `sync-to-website.sh` writes the accepted items (option A: Markdown sections; option B: front matter keys).
-7. **Optional:** export the same chapters to Transistor (`podcast:chapters`) so podcast apps show them too.
+7. **Optional:** export the same chapters to Transistor so podcast apps show them too. Unverified: the Transistor API
+   documents `summary`, `description` and `transcript_text`, but no field to write chapters.
 
 ## How to judge the experiment
 
 - Does a listener find the Quick Fire and the resources faster than in the recap alone?
 - Are the timestamps useful without a clickable player, or only after departure 2?
 - Is the review effort per episode (step 5) acceptable for the crew?
+- Show notes before the recap (S02E03, S02E04) or after it (S02E05, S02E06, S02E07)?
+- Do the one-line notes on each link help, or are bare names enough?
