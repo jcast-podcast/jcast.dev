@@ -44,10 +44,6 @@ Wanneer is code clean, en wanneer is het gewoon perfectionisme? Oumaima, Viktor 
 - [Broken windows theory](https://nl.wikipedia.org/wiki/Broken_windows_theory): de theorie van de gebroken ruiten die Viktor aanhaalt
 - [On Pair Programming](https://martinfowler.com/articles/on-pair-programming.html): Birgitta Böckeler en Nina Siessegger over de voor- en nadelen van samen programmeren
 
-### Luister ook
-
-- [S02E03: Wie is er eigenlijk in charge: jij of je agent?](/episodes/s02e03-wie-is-er-eigenlijk-in-charge-jij-of-je-agent/): Maarten komt daar terug op het idee dat een taak eigenlijk voor twee personen is
-
 ### Quick fire
 
 Vanaf 45:41 in de aflevering.

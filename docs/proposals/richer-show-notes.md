@@ -129,7 +129,7 @@ guest (Jeroen Bastijns), S02E04 is the crew only. Both recaps stay word for word
 | Topics | `## In deze aflevering`, before the recap | `### Wat komt aan bod?` inside the show notes |
 | Show notes | `## Show notes` after the recap | `## Show notes` **before** the recap |
 | Resources | links in groups by theme, name only | one flat list, `### Tools en bronnen`, each link with one line on why it is there |
-| Related episodes | mixed in with the resources | `### Luister ook`, each with a reason, never one that the automatic related content already shows |
+| Related episodes | mixed in with the resources | none: the automatic "Verder lezen of luisteren" covers them |
 | Quick Fire | a table | a table with a "Wie" column, and one timestamp: where the round starts |
 | Timestamps | a separate table (S02E07), in the topic list (S02E05), none (S02E06) | only the start of the Quick Fire |
 | Recap heading | `## Het gesprek` | `## Het gesprek in detail` |
@@ -154,9 +154,13 @@ guest (Jeroen Bastijns), S02E04 is the crew only. Both recaps stay word for word
 | Broken windows theory (nl.wikipedia) | S02E04 24:33 | |
 | On Pair Programming (martinfowler.com) | S02E04 27:05–29:17 | **editorial choice**: pair programming is discussed, this article is not named |
 
-**Luister ook.** S02E03 and S02E04 point to each other: in both, Maarten argues that a task is really a task for two
-people (S02E03 48:51, S02E04 27:05). S01E02 (Jeroen's first visit, and Jeroen's view of clean code in S02E04 2:54) and
-the JCast Studio blog post (S02E03 28:21) are left out because the automatic related content already shows them.
+**Related episodes.** A first version had a hand-picked `### Luister ook` list (S02E03 and S02E04 pointing to each
+other). It was dropped: the page already has "Verder lezen of luisteren", and a second related list on the same page
+reads as a duplicate.
+
+**Layout fix.** The site CSS laid out every list after an `h3` as a two-column grid whose items were flex rows, made for
+bare links. A link followed by a note, or inline code, fell apart into narrow columns. `web/app/styles.css` now lets
+those items flow as text; lists of bare links (S02E05, S02E07 and older episodes) look the same as before.
 
 **Quick Fire.** S02E03 from 43:58: Jeroen one question, Viktor three. S02E04 from 45:41: Viktor two, Maarten three.
 
@@ -190,10 +194,8 @@ the JCast Studio blog post (S02E03 28:21) are left out because the automatic rel
    Transistor, outside the scope of this experiment.
 6. **Show notes before the recap (S02E03, S02E04).** BR-007 puts the `## Show notes` section at the end of the
    episode text. If the team prefers the S02E03 order, BR-007 changes.
-7. **Two "related" lists.** The page already shows "Verder lezen of luisteren" with related episodes and blog posts.
-   A hand-picked list in the show notes is only useful with a reason and without the episodes the automatic list
-   already shows. Its heading must not repeat the automatic one ("Gerelateerde afleveringen"), so S02E03 and S02E04
-   use "Luister ook".
+7. **No hand-picked related episodes.** The page already shows "Verder lezen of luisteren". Related episodes stay
+   out of the show notes; if one is worth a reason, the recap can name it.
 
 ## Later, not now: JCast Studio and Transistor (proposed data contract)
 
