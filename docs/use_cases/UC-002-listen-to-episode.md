@@ -45,7 +45,8 @@
 
 ### A3: Episode Without Show Notes
 
-**Trigger:** No show notes were written for the episode (step 4)  
+**Trigger:** No show notes were written for the episode (step 4); the publication refuses such an episode (UC-007
+BR-014), so this only happens to a page built outside it  
 **Flow:**
 
 1. System shows only the episode text.
@@ -106,5 +107,14 @@ Dates are written in Dutch, as day, full month name and year ("2 november 2026")
 
 ### BR-007: Episode Text And Description
 
-The episode text is the body of the episode, its show notes a `## Show notes` section at its end. The short description
+The episode text is the body of the episode: a short introduction, then a `## Show notes` section that holds, as `###`
+headings in this order:
+
+1. `Wat komt aan bod?`: at least three topics as a list, without timestamps;
+2. `Het gesprek`: the story of the episode;
+3. `Tools en bronnen`: the links that came up, each `[name](address): why it came up`;
+4. `Quick fire`: only when the episode has a quick fire round; first `Vanaf mm:ss in de aflevering.`, then one list
+   item per question, `question? **Name:** answer`.
+
+The text has no other headings and no tables: a table does not fit on a phone. The short description
 in the episode's front matter is not shown on the page; it is the description shown to search engines and social media.

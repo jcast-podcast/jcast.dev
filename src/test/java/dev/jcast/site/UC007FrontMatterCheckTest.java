@@ -67,8 +67,37 @@ class UC007FrontMatterCheckTest {
     private static String episodeText(String date, String numbering, String topics) {
         return "---\ntitle: \"Een aflevering\"\ndescription: \"Beschrijving\"\ndate: " + date + "\n" + numbering
                 + "thumbnail: \"thumbnail.webp\"\nplayer: \"https://share.transistor.fm/e/abc\"\nsection: episodes\n"
-                + "guests:\n  - id: \"gast\"\nhosts:\n  - \"oumaima\"\ntopics:\n" + topics + "---\n\nTekst.\n";
+                + "guests:\n  - id: \"gast\"\nhosts:\n  - \"oumaima\"\ntopics:\n" + topics + "---\n\n" + SHOW_NOTES;
     }
+
+    /** An episode text as UC-002 BR-007 wants it, with a quick fire round. */
+    private static final String SHOW_NOTES = """
+            Een inleiding van twee zinnen. Met een gast.
+
+            ## Show notes
+
+            ### Wat komt aan bod?
+
+            - Een eerste onderwerp
+            - Een tweede onderwerp
+            - Een derde onderwerp
+
+            ### Het gesprek
+
+            Het verhaal van de aflevering.
+
+            ### Tools en bronnen
+
+            - [Java](https://dev.java/): de taal waarover het gaat
+            - [Een andere aflevering](/episodes/s01e01-eerste/): waar het eerder over ging
+
+            ### Quick fire
+
+            Vanaf 41:05 in de aflevering.
+
+            - Koffie of thee? **Gast:** Koffie
+            - Tabs of spaties? **Oumaima en Gast:** Spaties
+            """;
 
     private static String articleText(String date, String slug, String topics) {
         return "---\nslug: \"" + slug + "\"\ntitle: \"Een artikel\"\ndate: " + date + "\nimage: \"thumbnail.webp\"\n"
@@ -579,5 +608,98 @@ class UC007FrontMatterCheckTest {
         assertThat(result.exitCode()).isEqualTo(1);
         assertThat(result.out()).contains("alias /oud/ is also").contains("2026-01-03-concept")
                 .contains("1 error(s)");
+    }
+    @Test
+    @DisplayName("BR-014: an episode without a quick fire round passes the check")
+    void episodeWithoutQuickFire() throws Exception {
+        String text = Files.readString(site.resolve(EP));
+        Files.writeString(site.resolve(EP), text.substring(0, text.indexOf("### Quick fire")));
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).as(result.out()).isZero();
+    }
+
+    @Test
+    @DisplayName("A5, BR-014: an episode without show notes stops the publication")
+    void episodeWithoutShowNotes() throws Exception {
+        String text = Files.readString(site.resolve(EP));
+        Files.writeString(site.resolve(EP), text.substring(0, text.indexOf("## Show notes")));
+        assertFails("no ## Show notes section");
+    }
+
+    @Test
+    @DisplayName("A5, BR-014: an episode without introduction stops the publication")
+    void episodeWithoutIntroduction() throws Exception {
+        edit(EP, "Een inleiding van twee zinnen. Met een gast.\n", "");
+        assertFails("no introduction before ## Show notes");
+    }
+
+    @Test
+    @DisplayName("A5, BR-014: the parts of the show notes in another order stop the publication")
+    void partsInAnotherOrder() throws Exception {
+        edit(EP, "### Het gesprek\n\nHet verhaal van de aflevering.\n\n", "");
+        edit(EP, "### Quick fire", "### Het gesprek\n\nHet verhaal van de aflevering.\n\n### Quick fire");
+        assertFails("the show notes have [Wat komt aan bod?, Tools en bronnen, Het gesprek, Quick fire]");
+    }
+
+    @Test
+    @DisplayName("A5, BR-014: a missing part of the show notes stops the publication")
+    void missingPart() throws Exception {
+        edit(EP, "### Tools en bronnen\n", "");
+        assertFails("the show notes have [Wat komt aan bod?, Het gesprek, Quick fire]");
+    }
+
+    @Test
+    @DisplayName("A5, BR-014: another heading stops the publication")
+    void otherHeading() throws Exception {
+        edit(EP, "### Tools en bronnen", "### Zijsporen\n\n- [Iets](https://example.org/): uitleg\n\n### Tools en bronnen");
+        assertFails("heading '### Zijsporen' is not one of the show notes");
+    }
+
+    @Test
+    @DisplayName("A5, BR-014: a timestamp in front of a topic stops the publication")
+    void topicWithTimestamp() throws Exception {
+        edit(EP, "- Een eerste onderwerp", "- **03:27** Een eerste onderwerp");
+        assertFails("a topic has no timestamp");
+    }
+
+    @Test
+    @DisplayName("A5, BR-014: fewer than three topics stop the publication")
+    void tooFewTopics() throws Exception {
+        edit(EP, "- Een derde onderwerp\n", "");
+        assertFails("Wat komt aan bod? lists 2 topics, at least 3");
+    }
+
+    @Test
+    @DisplayName("A5, BR-014: a link without a note on why it came up stops the publication")
+    void resourceWithoutNote() throws Exception {
+        edit(EP, "- [Java](https://dev.java/): de taal waarover het gaat", "- [Java](https://dev.java/)");
+        assertFails("a resource is '- [name](https://...): why it came up'");
+    }
+
+    @Test
+    @DisplayName("A5, BR-014: a quick fire round without its start time stops the publication")
+    void quickFireWithoutStart() throws Exception {
+        edit(EP, "Vanaf 41:05 in de aflevering.\n", "");
+        assertFails("Quick fire starts with 'Vanaf mm:ss in de aflevering.'");
+    }
+
+    @Test
+    @DisplayName("A5, BR-014: a quick fire answer without who gave it stops the publication")
+    void quickFireAnswerWithoutName() throws Exception {
+        edit(EP, "- Koffie of thee? **Gast:** Koffie", "- Koffie of thee? Koffie");
+        assertFails("a quick fire question is '- question? **Name:** answer'");
+    }
+
+    @Test
+    @DisplayName("A5, BR-014: a table stops the publication, as it does not fit on a phone")
+    void table() throws Exception {
+        edit(EP, "- Koffie of thee? **Gast:** Koffie", "| Vraag | Gast |\n|---|---|\n| Koffie of thee? | Koffie |");
+        assertFails("a table in the text");
+    }
+
+    private void assertFails(String message) throws Exception {
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).as(result.out()).isEqualTo(1);
+        assertThat(result.out()).contains("error: " + EP).contains(message);
     }
 }
