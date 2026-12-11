@@ -14,6 +14,27 @@ topics:
   - "Developer Life"
 ---
 
+Oumaima, Viktor en Maarten gaan eerlijk door 2026: ups en downs, gemiste kansen en halfafgewerkte projectjes, van een homelab en een tool die documentatie genereert tot trainingen over AI en CoderDojo voor meisjes.
+
+## Show notes
+
+### Wat komt aan bod?
+
+- AI in 2026: van veel naar alles, of bij een klant waar het niet welkom is
+- Maartens homelab: Proxmox, Kubernetes en GitOps
+- DocGen: een eerste versie van documentatie voor een codebase
+- Een logging dashboard op Archon om te zien wat je agent doet
+- Een OpenAPI-contract via een lokale MCP-server
+- Terugblik op de gasten van het seizoen
+- AI Unified Process en een Bash-CLI die naar Java verhuist
+- Trainingen geven over AI, en je aanpassen aan je publiek
+- CoderDojo voor meisjes: als ze het niet snappen, ligt het aan je uitleg
+- Code van een agent is maar zo goed als de codebase die er al staat
+- Stand-ups in een wereld met AI-agents
+- Plannen voor 2027
+
+### Het gesprek
+
 In deze jaareindaflevering gaan Oumaima, Viktor en Maarten eerlijk het jaar 2026 door. Geen LinkedIn-posts vol dankbaarheid, maar een open babbel over ups en downs, gemiste kansen en de dingen die ze toch maar beter anders hadden gedaan. De kerstborrel staat in de agenda en ergens in de backlog sluimert nog dat ene ticket van februari dat bijna klaar is.
 
 AI is dit jaar voor alle drie een constante geweest, al verschilt de verhouding ermee sterk. Viktor is geëvolueerd van veel naar alles met AI doen, wat hem enorm veel ideeën opleverde maar ook een stapel halfafgewerkte projectjes. Oumaima werkte bij een klant waar AI voorlopig niet welkom is, wat ze omschrijft als een paar gemiste kansen. Maarten heeft zijn homelab eindelijk gerealiseerd en er zelfs een blogpost over geschreven, te lezen op [casteels.dev](https://casteels.dev).
@@ -28,19 +49,27 @@ Oumaima deed dit jaar ook mee aan [Coderdojo for Girls](https://coderdojobelgium
 
 Voor 2027 hebben de drie plannen voor meer coole gasten, waarvan er al een paar in de pipeline zitten, en hopen ze rustig maar gestaag verder te groeien. Er liggen ook open source releases in het verschiet, waaronder de huidige versie van Agent World, het creatieve project van Oumaima dat voorlopig enkel met lokale LLM werkt. Zin gekregen om zelf een jaar te reflecteren of gewoon mee te luisteren naar wat er volgend jaar allemaal komen gaat? Abonneer je en blijf op de hoogte.
 
-## Show notes
+### Tools en bronnen
 
-- [Why Documentation Won't Write Itself, and AI Won't Save You door Christian Heitzmann](https://www.youtube.com/watch?v=A8TBUalnfdc)
-- [S02E01 met Frank Delporte](/episodes/s02e01-van-commodore-64-tot-java-champion-code-begrijpelijk-maken/)
-- [Special met Kevin Dubois](/episodes/s02-special-quarkus-ai-en-waarom-java-nog-lang-niet-klaar-is/)
-- [CoderDojo Belgium](https://coderdojobelgium.be/nl/)
-- [CoderDojo 4Girlz](https://coderdojobelgium.be/nl/events/4girlz)
-- [JCast merch](/blog/2026-01-25-jcast-merch/)
-- [Mijn GitOps homelab op casteels.dev](https://casteels.dev/posts/202609-mijn-gitops-homelab/)
-- [BeJUG](https://bejug.github.io/)
-- [AI Unified Process door Simon Martinelli](https://unifiedprocess.ai/)
-- [Hugo](https://gohugo.io/)
-- [Quarkus](https://quarkus.io/)
-- [Agentic development is fundamentally changing: de getuigenis van Viktor bij Sopra Steria](https://careers.soprasteria.be/testimonial/2026-6/agentic-development-is-fundamentally-changing)
-- [Archon](https://archon.diy)
-- [Model Context Protocol](https://modelcontextprotocol.io/)
+- [Why Documentation Won't Write Itself, and AI Won't Save You](https://www.youtube.com/watch?v=A8TBUalnfdc): de Devoxx-talk van Christian Heitzmann die Oumaima inspireerde voor DocGen
+- [Mijn GitOps homelab](https://casteels.dev/posts/202609-mijn-gitops-homelab/): Maartens blogpost over zijn homelab
+- [Archon](https://archon.diy): het CLI-hulpmiddel met workflows waarop Viktor zijn logging dashboard bouwde
+- [Model Context Protocol](https://modelcontextprotocol.io/): de standaard achter de MCP-calls en de lokale MCP-server van Viktor
+- [Agentic development is fundamentally changing](https://careers.soprasteria.be/testimonial/2026-6/agentic-development-is-fundamentally-changing): Viktors getuigenis bij Sopra Steria
+- [AI Unified Process](https://unifiedprocess.ai/): de aanpak van Simon Martinelli waarmee Maarten de Bash-CLI naar Java vertaalt
+- [Quarkus](https://quarkus.io/): wat Viktor sinds de aflevering met Kevin Dubois nog enkel gebruikt, en waar de website naartoe moet
+- [Hugo](https://gohugo.io/): waar de website op het moment van opname nog op draaide
+- [CoderDojo Belgium](https://coderdojobelgium.be/nl/): waar kinderen leren programmeren
+- [CoderDojo 4Girlz](https://coderdojobelgium.be/nl/events/4girlz): het evenement waar Oumaima 65 meisjes Arduino en Scratch zag ontdekken
+- [JCast-merch](/blog/2026-01-25-jcast-merch/): de T-shirts, en intussen ook koffietassen
+
+### Quick fire
+
+Vanaf 44:31 in de aflevering.
+
+- Een code review door een mens of door AI? **Maarten:** Door beide
+- Een ochtendmens of een nachtbraker? **Maarten:** Een ochtendmens
+- Is Java nog altijd de beste keuze? **Maarten:** Absoluut
+- Vibe coding, ja of nee? **Viktor:** Nee: agentic development
+- De stand-up houden of afschaffen? **Viktor:** Houden, al zou hij hem willen veranderen
+- Liever thuis werken of op kantoor? **Viktor:** Op kantoor, als er volk zit

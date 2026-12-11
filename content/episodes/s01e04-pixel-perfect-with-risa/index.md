@@ -19,6 +19,24 @@ guests:
   - id: "risa-somers"
 ---
 
+Is design meer dan kleurtjes kiezen en pixels juist zetten? **Risa Somers**, UX/UI designer en people manager bij Sopra Steria, neemt Oumaima en Viktor mee in haar vak: van gebruikersinterviews tot accessibility, vijf dagen voor de Europese toegankelijkheidswet ingaat.
+
+## Show notes
+
+### Wat komt aan bod?
+
+- Wat een UX/UI designer doet: workshops, interviews en concepten
+- Waarom een designer met wat kennis van HTML en CSS beter samenwerkt met front-enders
+- Een designer die pas na de oplevering bij het project komt
+- Accessibility: niet alleen voor mensen met een handicap
+- De Europese toegankelijkheidswet, en wie eronder valt
+- Is een digitale toepassing ooit af?
+- Gouden regels in design, en wanneer ze niet werken
+- AI in design: wireframes, design systems en deskresearch
+- Kiezen tussen design en development in je opleiding
+
+### Het gesprek
+
 In deze aflevering verwelkomen Oumaima en Viktor een bijzondere gast: Risa Somers, UX/UI designer en people manager bij Sopra Steria. Maarten is er deze keer niet bij, maar Risa vult die lege stoel meer dan prima op. Ze zit bijna zeven jaar bij Sopra Steria en combineert haar passie voor design met een stevige technische achtergrond, want ze studeerde oorspronkelijk interactief multimediadesign, waarbij zowel design als front- en backend development aan bod kwamen.
 
 Het gesprek start met een vraag die veel developers wel herkennen: is design niet gewoon wat kleurtjes kiezen en pixels juist zetten? Risa legt geduldig maar duidelijk uit dat er veel meer achter schuilgaat. Van verkennende workshops en gebruikersinterviews, over het uitwerken van concepten, tot het samenwerken met developers in sprints: het designproces loopt van begin tot einde van een project mee. Die samenwerking met developers is voor haar dan ook cruciaal, en ze rekruteert bewust UI designers met minstens een basiskennis van HTML en CSS, zodat ze op gelijke voet kunnen discussiëren met de front-enders.
@@ -28,3 +46,22 @@ Een belangrijk thema in deze aflevering is accessibility, en dat is geen toeval.
 Oumaima en Viktor laten zich ook niet onbetuigd. Ze herkennen allebei de situatie waarin een designer halverwege of pas na de oplevering bij een project komt, wat bijna altijd leidt tot dure aanpassingen of een herstart. Risa bevestigt dat dit een hardnekkige misvatting bij klanten is: ze zien design als iets eenmaligs, terwijl een digitale toepassing eigenlijk nooit echt af is. Continu verbeteren op basis van kwalitatief en kwantitatief onderzoek hoort er gewoon bij, ook lang na de eerste lancering.
 
 Tot slot gaat het over AI en de toekomst van design. Risa is nuchter maar eerlijk: AI gaat de manier van werken fundamenteel veranderen, en wie daar de ogen voor sluit, maakt een vergissing. Wireframes laten genereren, designsystems automatisch laten opbouwen, deskresearch versnellen: het kan al vandaag. Maar het menselijke aspect, empathie, validatie, ethisch oordelen en echt begrijpen wat een klant nodig heeft, dat blijft voorlopig mensenwerk. De quickfire vragen aan het einde onthullen ook nog een designwaarheid voor de eeuwigheid: 8 pixels border radius is de sweet spot, en Comic Sans is een hard nee. Luister zeker mee, want je leert er gegarandeerd iets van.
+
+### Tools en bronnen
+
+- [European Accessibility Act](https://eur-lex.europa.eu/eli/dir/2019/882/oj): de Europese richtlijn rond digitale toegankelijkheid die vijf dagen na de opname ingaat
+- [IAAP](https://www.accessibilityassociation.org/): de internationale vereniging die accessibility-professionals certificeert
+- [Figma](https://www.figma.com/): de designtool waarin je volgens Risa al een geschetste wireframe met AI digitaal laat maken
+
+### Quick fire
+
+Vanaf 22:48 in de aflevering.
+
+- Rounded corners of scherpe hoeken? **Risa:** Rounded corners, maar niet te rounded: 8 pixels
+- Eerst design, dan tech, of eerst tech, dan design? **Risa:** Eerst design
+- Dark mode of light mode? **Risa:** Dark mode
+- Altijd pixel perfect opleveren of alleen bij grote projecten? **Risa:** Pixel perfect, en met AI wordt dat makkelijker
+- Comic Sans, ja of nee? **Risa:** Nee
+- Mobile first of desktop first? **Viktor:** Mobile
+- Echte gebruikerstesten of gewoon aannames doen? **Viktor:** Echte gebruikerstesten
+- Animaties in een UI of niet? **Viktor:** Niet te veel
