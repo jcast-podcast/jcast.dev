@@ -28,6 +28,13 @@ What changed on the earlier variants to get there:
   luisteren" already covers them. The recap of S02E07 still links to S02E05 in its text.
 - **Ansible is dropped from S02E05:** it is not mentioned in the transcript, so there was no note to write.
 
+Since then the layout is on all 22 episodes and is a rule: UC-002 BR-007 names the parts, and the front matter check
+refuses an episode that breaks it (UC-007 BR-014). The other 17 episodes were written from their Studio transcripts;
+S01E01, S01E02 and S01E12 have no quick fire round, so they have no Quick fire section.
+
+**Consequence for Studio:** the show notes Studio generates today do not have this layout, so a synced episode now
+stops the publication until its text is reworked. Teaching Studio the layout is the next step, outside this PR.
+
 The sections below describe the variants as they were tried, before this choice.
 
 ## Why this episode
