@@ -27,6 +27,8 @@ Wat is de cloud nu eigenlijk, wanneer is ze goedkoper dan je eigen serverruimte,
 - Wat is cloud eigenlijk? IJzer plus automatisatie, en waarom hardware vandaag mag falen
 - Infrastructuur als code met Terraform en OpenTofu, en de droom van cloud-agnostische code
 - Eén cloud of meerdere, back-ups buiten je cloudprovider en exitplannen
+- Twee verhalen die Pieter aanhaalt: een Amerikaanse PBS-omroep die zijn data kwijtspeelde toen zijn provider ermee stopte, en een Australisch pensioenfonds dat bij Google Cloud gegevens verloor
+- Hoe ver je datacenters uit elkaar liggen: volgens Pieter iets in de orde van 200 kilometer in een Europese regel, en 16 kilometer in België
 - Belgische cloudproviders en datasoevereiniteit
 - Wanneer cloud geen goed idee is: lage latency en enorme datastromen
 - Kosten: stabiele workloads, 's nachts afzetten en datatransfer
@@ -57,13 +59,14 @@ Pieter sluit af met een eerlijk oorlogsverhaal over een script dat per ongeluk a
 
 ### Tools en bronnen
 
+- [Ansible](https://www.ansible.com/): samen met PowerShell-scripts de manier om terugkerende taken te automatiseren, voor infrastructuur als code
 - [Terraform](https://developer.hashicorp.com/terraform): infrastructuur beschrijven als code, zodat je test- en productieomgeving op dezelfde manier opgebouwd worden
 - [OpenTofu](https://opentofu.org/): de open-source tak van Terraform, en Pieters keuze in de quick fire
 - [Kubernetes](https://kubernetes.io/): als Nexus wegvalt, moet een container die opnieuw opstart nog altijd ergens vandaan komen
 - [Azure Monitor: prijzen van Log Analytics](https://azure.microsoft.com/en-us/pricing/details/monitor/): Pieter schat zo'n 2,50 euro per gigabyte aan logs
 - [AWS Foundational Security Best Practices](https://docs.aws.amazon.com/securityhub/latest/userguide/fsbp-standard.html): een lijst van zo'n 200 aanbevelingen, voor Pieter het absolute minimum
 - [CIS Benchmarks](https://www.cisecurity.org/cis-benchmarks): de volgende stap, regels met technische checks die je tegen je cloudomgeving laat lopen
-- [DORA (Verordening (EU) 2022/2554)](https://eur-lex.europa.eu/eli/reg/2022/2554/oj): de Europese wetgeving voor de financiële sector, die een back-up buiten je primaire omgeving vraagt
+- [DORA (Verordening (EU) 2022/2554)](https://eur-lex.europa.eu/eli/reg/2022/2554/oj): de wetgeving voor de financiële sector, die een back-up buiten je primaire omgeving vraagt. Pieter koppelt ze aan de ECB, maar het is een Europese verordening
 - [G-Cloud](https://www.gcloud.belgium.be/): de Belgische overheidscloud, die niks met Google te maken heeft
 - [Cegeka](https://www.cegeka.com/): waar Pieter public cloud solution architect is
 - [Killed by Google](https://killedbygoogle.com/): het kerkhof van diensten die Google stopzette

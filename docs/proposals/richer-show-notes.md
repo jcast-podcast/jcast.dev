@@ -28,11 +28,30 @@ What changed on the earlier variants to get there:
 - **Themed link groups are merged** into one "Tools en bronnen" list with notes (S02E05, S02E06, S02E07).
 - **Episode links leave the show notes** (S02E05 → S02E07 and back), as on S02E03 and S02E04: "Verder lezen of
   luisteren" already covers them. The recap of S02E07 still links to S02E05 in its text.
-- **Ansible is dropped from S02E05:** it is not mentioned in the transcript, so there was no note to write.
+- **Ansible stays on S02E05.** It was first dropped because a search of the transcript did not find it, but
+  Deepgram writes it as "ansable" (11:06), next to PowerShell scripts for automating recurring tasks.
 
 Since then the layout is on all 22 episodes and is a rule: UC-002 BR-007 names the parts, and the front matter check
 refuses an episode that breaks it (UC-007 BR-014). The other 17 episodes were written from their Studio transcripts;
 S01E01, S01E02 and S01E12 have no quick fire round, so they have no Quick fire section.
+
+### Crew review of what was left out (2026-12-11)
+
+The crew went through everything the conversions left out or guessed, and decided:
+
+- **A guest's account stays as the guest told it.** S02E05 now names Pieter's two stories (the PBS broadcaster
+  and the Australian pension fund at Google Cloud) and the distances between data centres as he gave them ("in
+  the order of"). The page does not correct the guest. The one exception is DORA: its note says it is a European
+  regulation, which Pieter tied to the ECB.
+- **S02E07:** an article on an avocado laboratory in Israel stands in for the study Benjamin mentions. The imec
+  material, the year of the Microsoft audit and Databricks stay off the page.
+- **Quick fire:** the crew confirmed or corrected every answer that was guessed (the last three of S01E11 are
+  Maarten's), and gave the answers that were missing (S01E04 over-design, S01E09 sprint goal). The S01E08 pizza
+  question stays off: nobody finds it in the recording.
+- **BeJUG is back on S02E08:** Deepgram writes it as "Beejak" (9:00), where Maarten tells he gave his talk there.
+- **Recaps:** the S01E03 and S02E02 recaps now place the quick fire round where it is in the episode.
+- **Still to do:** the recaps ("Het gesprek") need a better structure; they differ a lot between episodes. That is
+  a separate change.
 
 **Consequence for Studio:** the show notes Studio generates today do not have this layout, so a synced episode now
 stops the publication until its text is reworked. Teaching Studio the layout is the next step, outside this PR.
