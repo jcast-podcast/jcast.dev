@@ -16,7 +16,9 @@ topics:
 
 Je plant je dag alsof je acht uur hebt, maar waar gaan die uren eigenlijk naartoe? Oumaima, Viktor en Maarten babbelen over overvolle agenda's, context switches, een vat dat af is en die ene vraag die in elke online meeting terugkomt: camera aan of uit?
 
-## In deze aflevering
+## Show notes
+
+### Wat komt aan bod?
 
 - Waar je werkdag naartoe gaat: dailies, syncs en "heb je vijf minuutjes?"
 - Hoeveel uur we echt werken: Eurostat, de Belgen en de zelfstandigen
@@ -31,7 +33,7 @@ Je plant je dag alsof je acht uur hebt, maar waar gaan die uren eigenlijk naarto
 - Wat doe je terwijl je AI-agent aan het werk is?
 - Camera aan of uit?
 
-## Het gesprek
+### Het gesprek
 
 Een werkdag van 8 uur voelt al snel aan als 800 uur. Meetings, dailies, syncs, ad-hocbelletjes en die ene collega die even snel iets wil bespreken. Voor je het weet is het halfvijf en vraag je je af wat je vandaag nu eigenlijk gedaan hebt. Precies daar trapt Oumaima deze aflevering mee af, en ze raakt meteen een snaar.
 
@@ -45,23 +47,17 @@ De aflevering sluit af met een snelle quickfire ronde en een discussie die veel 
 
 Een herkenbare en openhartige aflevering die je uitnodigt om eens eerlijk te kijken naar hoe jij je dag inricht, waar je energie naartoe gaat en of die camera nu echt zo moeilijk aan kan.
 
+### Tools en bronnen
 
-## Show notes
-
-### Bronnen
-
-- [Eurostat: Average work week nearly 36 hours in the EU in 2025](https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20260527-1)
-
-### Zijsporen
-
-- [Bart Peeters](https://nl.wikipedia.org/wiki/Bart_Peeters)
+- [Eurostat: Average work week nearly 36 hours in the EU in 2025](https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20260527-1): de cijfers die Viktor aanhaalt over hoeveel uur we echt werken
+- [Bart Peeters](https://nl.wikipedia.org/wiki/Bart_Peeters): de crew haalt hem aan als iemand die echt met woorden kan spelen, na het woordspel over gisteren en morgen
 
 ### Quick fire
 
-| Wie | Vraag | Antwoord |
-|---|---|---|
-| Viktor | Een dag vol meetings of een dag vol tickets? | Tickets |
-| Viktor | Iemand die je onderbreekt met een vraag, of iemand die een dag vastzit en het zelf uitzoekt? | Iemand die een vraag komt stellen, al hangt het ervan af |
-| Viktor | 4 uur focus of 8 uur beschikbaar zijn? | Eerst "beide", dan toch 8 uur beschikbaar |
-| Maarten | Een meeting van een uur of 5 berichten? | 5 berichten |
-| Maarten | Vroeg beginnen of laat doorgaan? | Vroeg beginnen |
+Vanaf 48:28 in de aflevering.
+
+- Een dag vol meetings of een dag vol tickets? **Viktor:** Tickets
+- Iemand die je onderbreekt met een vraag, of iemand die een dag vastzit en het zelf uitzoekt? **Viktor:** Iemand die een vraag komt stellen, al hangt het ervan af
+- 4 uur focus of 8 uur beschikbaar zijn? **Viktor:** Eerst "beide", dan toch 8 uur beschikbaar
+- Een meeting van een uur of 5 berichten? **Maarten:** 5 berichten
+- Vroeg beginnen of laat doorgaan? **Maarten:** Vroeg beginnen
