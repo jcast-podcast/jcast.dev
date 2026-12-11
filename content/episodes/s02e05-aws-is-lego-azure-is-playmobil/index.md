@@ -19,27 +19,27 @@ topics:
 
 Wat is de cloud nu eigenlijk, wanneer is ze goedkoper dan je eigen serverruimte, en wanneer net niet? **Pieter Vincken**, public cloud solution architect bij Cegeka, haalt de magie eraf: van infrastructuur als code en verborgen kosten tot security, soevereiniteit en een nachtje Nexus-recovery.
 
-## In deze aflevering
+## Show notes
 
-- **01:22** Hoe Pieter via een startup in Geel, en een server op zolder die Iejoor heette, in de cloud belandde
-- **05:12** Wat is cloud eigenlijk? IJzer plus automatisatie, en waarom hardware vandaag mag falen
-- **10:32** Infrastructuur als code met Terraform en OpenTofu, en de droom van cloud-agnostische code
-- **15:24** Eén cloud of meerdere, back-ups buiten je cloudprovider en exitplannen
-- **20:58** Belgische cloudproviders en datasoevereiniteit
-- **25:10** Wanneer cloud geen goed idee is: lage latency en enorme datastromen
-- **27:51** Kosten: stabiele workloads, 's nachts afzetten en datatransfer
-- **31:21** Logs: zo goed als gratis op je eigen servers, duur in de cloud
-- **35:05** Is de cloud veilig?
-- **38:25** Baseline security: de best practices van je provider en CIS-benchmarks
-- **39:33** Laat je AI je infrastructuurcode schrijven?
-- **42:08** Quick fire
-- **42:39** AWS is Lego, Azure is Playmobil, en Google Cloud dat snel deprecateert
-- **48:37** Welke cloud voor welke use case, en waar je best begint
-- **51:56** Het Nexus-oorlogsverhaal en een postmortem zonder schuldigen
+### Wat komt aan bod?
 
-*De tijden komen uit het automatische transcript en kunnen een paar seconden afwijken.*
+- Hoe Pieter via een startup in Geel, en een server op zolder die Iejoor heette, in de cloud belandde
+- Wat is cloud eigenlijk? IJzer plus automatisatie, en waarom hardware vandaag mag falen
+- Infrastructuur als code met Terraform en OpenTofu, en de droom van cloud-agnostische code
+- Eén cloud of meerdere, back-ups buiten je cloudprovider en exitplannen
+- Belgische cloudproviders en datasoevereiniteit
+- Wanneer cloud geen goed idee is: lage latency en enorme datastromen
+- Kosten: stabiele workloads, 's nachts afzetten en datatransfer
+- Logs: zo goed als gratis op je eigen servers, duur in de cloud
+- Is de cloud veilig?
+- Baseline security: de best practices van je provider en CIS-benchmarks
+- Laat je AI je infrastructuurcode schrijven?
+- Quick fire
+- AWS is Lego, Azure is Playmobil, en Google Cloud dat snel deprecateert
+- Welke cloud voor welke use case, en waar je best begint
+- Het Nexus-oorlogsverhaal en een postmortem zonder schuldigen
 
-## Het gesprek
+### Het gesprek
 
 In deze aflevering verwelkomen we **Pieter Vincken**, public cloud solution architect bij Cegeka. Pieter rolde de cloud in via een startup in Geel waar hij als enige technische medewerker al snel merkte dat een server op zolder bij de baas, liefkozend *Iejoor* gedoopt, nu eenmaal geen solide basis vormt voor klanten. Sindsdien heeft hij alle grote cloudproviders van binnenuit leren kennen en droomt hij nog van de dag dat iemand hem vraagt een Alibaba Cloud project te begeleiden.
 
@@ -55,39 +55,25 @@ In de **quick fire ronde** kiest Pieter voor OpenTofu boven Terraform, zegt hij 
 
 Pieter sluit af met een eerlijk oorlogsverhaal over een script dat per ongeluk alle interne Nexus-repositories wegveegde, en hoe een goed team tot halftwee 's nachts aan de slag ging om alles te reconstrueren op basis van een backup die *drie maanden* oud bleek te zijn. De les? Een goede **postmortem zonder schuldigen**, actieve backups die ook getest worden, en altijd goed nadenken over wat er gebeurt als een centraal systeem uitvalt. Want als je Nexus wegvalt en Kubernetes een container opnieuw wil inladen, moet die container ergens vandaan komen. Luister naar deze aflevering voor een gesprek dat je kijk op de cloud gegarandeerd wat scherper maakt.
 
+### Tools en bronnen
 
-## Show notes
-
-### Infrastructuur als code
-
-- [Terraform](https://developer.hashicorp.com/terraform)
-- [OpenTofu](https://opentofu.org/)
-- [Ansible](https://www.ansible.com/)
-- [Kubernetes](https://kubernetes.io/)
-
-### Kosten en security
-
-- [Azure Monitor: prijzen van Log Analytics](https://azure.microsoft.com/en-us/pricing/details/monitor/)
-- [AWS Foundational Security Best Practices](https://docs.aws.amazon.com/securityhub/latest/userguide/fsbp-standard.html)
-- [CIS Benchmarks](https://www.cisecurity.org/cis-benchmarks)
-
-### Regelgeving en Belgische cloud
-
-- [DORA (Verordening (EU) 2022/2554)](https://eur-lex.europa.eu/eli/reg/2022/2554/oj)
-- [G-Cloud](https://www.gcloud.belgium.be/)
-- [Cegeka](https://www.cegeka.com/)
-
-### Zijsporen
-
-- [Killed by Google](https://killedbygoogle.com/)
-- [BigQuery](https://cloud.google.com/bigquery)
-- [Sonatype Nexus Repository](https://www.sonatype.com/products/sonatype-nexus-repository)
-- [S02E07: Benjamin Claes haalt deze aflevering aan](/episodes/s02e07-audit-trails-ai-en-avocados-een-babbel-over-gereguleerde-software/)
+- [Terraform](https://developer.hashicorp.com/terraform): infrastructuur beschrijven als code, zodat je test- en productieomgeving op dezelfde manier opgebouwd worden
+- [OpenTofu](https://opentofu.org/): de open-source tak van Terraform, en Pieters keuze in de quick fire
+- [Kubernetes](https://kubernetes.io/): als Nexus wegvalt, moet een container die opnieuw opstart nog altijd ergens vandaan komen
+- [Azure Monitor: prijzen van Log Analytics](https://azure.microsoft.com/en-us/pricing/details/monitor/): Pieter schat zo'n 2,50 euro per gigabyte aan logs
+- [AWS Foundational Security Best Practices](https://docs.aws.amazon.com/securityhub/latest/userguide/fsbp-standard.html): een lijst van zo'n 200 aanbevelingen, voor Pieter het absolute minimum
+- [CIS Benchmarks](https://www.cisecurity.org/cis-benchmarks): de volgende stap, regels met technische checks die je tegen je cloudomgeving laat lopen
+- [DORA (Verordening (EU) 2022/2554)](https://eur-lex.europa.eu/eli/reg/2022/2554/oj): de Europese wetgeving voor de financiële sector, die een back-up buiten je primaire omgeving vraagt
+- [G-Cloud](https://www.gcloud.belgium.be/): de Belgische overheidscloud, die niks met Google te maken heeft
+- [Cegeka](https://www.cegeka.com/): waar Pieter public cloud solution architect is
+- [Killed by Google](https://killedbygoogle.com/): het kerkhof van diensten die Google stopzette
+- [BigQuery](https://cloud.google.com/bigquery): de big-data-dienst waarvoor Google Cloud nog altijd populair is
+- [Sonatype Nexus Repository](https://www.sonatype.com/products/sonatype-nexus-repository): de repository die in Pieters oorlogsverhaal per ongeluk leeggeveegd werd
 
 ### Quick fire
 
-| Vraag | Pieter |
-|---|---|
-| Terraform of OpenTofu? | OpenTofu |
-| Multicloud, ja of nee? | Ja |
-| AWS, Azure of Google Cloud? | AWS |
+Vanaf 42:08 in de aflevering.
+
+- Terraform of OpenTofu? **Pieter:** OpenTofu
+- Multicloud, ja of nee? **Pieter:** Ja
+- AWS, Azure of Google Cloud? **Pieter:** AWS

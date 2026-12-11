@@ -6,6 +6,30 @@ a use case, the episode layout or the front matter rules yet.
 **Scope:** the episode page on this site only. Transistor and JCast Studio are out of scope for now; what they would
 need later is collected at the end of this document, apart from the experiment.
 
+## Team choice (2026-12-11)
+
+The crew picked the S02E03 variant, in a slightly different order, and it now applies to all five episodes:
+
+1. a short introduction paragraph;
+2. `## Show notes`;
+3. `### Wat komt aan bod?`: topics as bullets, without timestamps;
+4. `### Het gesprek`: the recap, unchanged;
+5. `### Tools en bronnen`: one flat list, each link with a one-line note on why it came up;
+6. `### Quick fire`: the start time, then one bullet per question (`question **Name:** answer`).
+
+What changed on the earlier variants to get there:
+
+- **Quick fire is a list, not a table.** On a phone the three-column table squeezed each cell into a narrow,
+  tall column. A list wraps like normal text at any width.
+- **S02E05 and S02E07 lose their timestamps** (the timestamped topic list and the 23-row table). Only the
+  Quick fire start time stays, as on S02E03.
+- **Themed link groups are merged** into one "Tools en bronnen" list with notes (S02E05, S02E06, S02E07).
+- **Episode links leave the show notes** (S02E05 → S02E07 and back), as on S02E03 and S02E04: "Verder lezen of
+  luisteren" already covers them. The recap of S02E07 still links to S02E05 in its text.
+- **Ansible is dropped from S02E05:** it is not mentioned in the transcript, so there was no note to write.
+
+The sections below describe the variants as they were tried, before this choice.
+
 ## Why this episode
 
 S02E07 "Audit trails, AI en avocado's" (Benjamin Claes) has:
@@ -192,8 +216,9 @@ those items flow as text; lists of bare links (S02E05, S02E07 and older episodes
    introduction, the recap could start at its second paragraph in future episodes.
 5. **Chapters in the feed.** The public feed has no `<podcast:chapters>` and no `<podcast:transcript>`. That concerns
    Transistor, outside the scope of this experiment.
-6. **Show notes before the recap (S02E03, S02E04).** BR-007 puts the `## Show notes` section at the end of the
-   episode text. If the team prefers the S02E03 order, BR-007 changes.
+6. **Show notes before the recap.** BR-007 puts the `## Show notes` section at the end of the episode text. In the
+   order the team chose, `## Show notes` follows the introduction and holds the recap, so BR-007 changes: it should
+   name the six parts and their order (see "Team choice").
 7. **No hand-picked related episodes.** The page already shows "Verder lezen of luisteren". Related episodes stay
    out of the show notes; if one is worth a reason, the recap can name it.
 
