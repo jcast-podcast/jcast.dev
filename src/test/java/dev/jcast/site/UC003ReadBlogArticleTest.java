@@ -112,14 +112,32 @@ class UC003ReadBlogArticleTest {
     }
 
     @Test
-    @DisplayName("Step 2: each card shows the article's own summary")
+    @DisplayName("Step 2: each card shows the article's own summary, cut at 250 characters at a word boundary")
     void cardShowsTheOwnSummary() {
         List<Item> withSummary = articles.stream().filter(a -> a.text("summary") != null).toList();
         assertThat(withSummary).isNotEmpty();
         for (Item article : withSummary) {
             assertThat(cardOf(article).summary()).as("summary of %s", article.folder())
-                    .isEqualTo(normalized(article.text("summary")));
+                    .isEqualTo(cutAt250(normalized(article.text("summary"))));
         }
+    }
+
+    @Test
+    @DisplayName("Step 2: a summary of at most 250 characters stays whole, a longer one is cut at the last word that fits")
+    void summaryIsCutAt250CharactersAtAWordBoundary() {
+        String fits = "woord ".repeat(41) + "eind"; // 250 characters
+        assertThat(cutAt250(fits)).isEqualTo(fits);
+        String tooLong = "woord ".repeat(41) + "einde"; // 251 characters
+        assertThat(cutAt250(tooLong)).isEqualTo("woord ".repeat(41).strip() + "...");
+    }
+
+    /** UC-003 step 2, written from the specification: longer than 250 characters is cut at a word boundary + "...". */
+    private static String cutAt250(String summary) {
+        if (summary.length() <= 250) {
+            return summary;
+        }
+        String start = summary.substring(0, 251);
+        return start.substring(0, start.lastIndexOf(' ')).strip() + "...";
     }
 
     @Test
@@ -277,7 +295,7 @@ class UC003ReadBlogArticleTest {
         for (Item article : articles.stream().filter(a -> a.text("summary") != null).toList()) {
             assertThat(article.text("description")).as("%s has no description of its own", article.folder()).isNull();
             String html = get(article.path());
-            String expected = normalized(article.text("summary"));
+            String expected = cutAt250(normalized(article.text("summary")));
             assertThat(unescape(firstMatch(html, "<meta name=\"description\" content=\"([^\"]*)\"")))
                     .as("description of %s", article.folder()).isEqualTo(expected);
             assertThat(unescape(firstMatch(html, "<meta property=\"og:description\" content=\"([^\"]*)\"")))
