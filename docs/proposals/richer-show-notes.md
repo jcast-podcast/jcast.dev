@@ -1,10 +1,12 @@
-# Proposal: Richer Show Notes (experiment on S02E07, S02E05, S02E06, S02E03 and S02E04)
+# Richer Show Notes: how the episode layout was chosen
 
-**Status:** Proposal, experiment on branch `experiment/richer-show-notes`. Not a decision: nothing here changes
-a use case, the episode layout or the front matter rules yet.
+**Status:** Decided on 2026-12-11. The crew chose the layout described under "Team choice"; it is on every episode and
+is a rule: UC-002 BR-007 describes it, and the front matter check enforces it (UC-007 BR-014). The rest of this document
+records the experiment that led there (the variants tried on S02E07, S02E05, S02E06, S02E03 and S02E04), the links
+checked and what was left out, and the questions still open.
 
-**Scope:** the episode page on this site only. Transistor and JCast Studio are out of scope for now; what they would
-need later is collected at the end of this document, apart from the experiment.
+**Scope:** the episode page on this site only. What Transistor and JCast Studio would need is collected at the end of
+this document; Studio writing the layout is a separate change in jcast-studio.
 
 ## Team choice (2026-12-11)
 
