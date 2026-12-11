@@ -19,7 +19,8 @@
 1. Crew Member writes an episode or article, with its images, topics and the people involved.
 2. Crew Member adds or updates the person profile of each new guest or author.
 3. Crew Member delivers the change.
-4. System checks the front matter of every episode and article, and the topics and person profiles it refers to.
+4. System checks the front matter of every episode and article, the topics and person profiles it refers to, and the
+   show notes of every episode (BR-014).
 5. System builds the whole site and checks that every page renders and keeps its address; a page that moved keeps
    its earlier addresses as redirects to the new one (BR-012).
 6. System checks that every expected image was produced, in every width, at its legacy address too (BR-002), and that
@@ -71,7 +72,7 @@
 
 ### A5: Front Matter Invalid
 
-**Trigger:** The front matter or a person profile breaks a rule of BR-006, BR-011 or BR-013 (step 4)  
+**Trigger:** The front matter or a person profile breaks a rule of BR-006, BR-011, BR-013 or BR-014 (step 4)  
 **Flow:**
 
 1. System stops the publication and reports each error with the file it is in.
@@ -224,3 +225,9 @@ The portrait is `/images/avatars/<slug>-avatar` with its image extension. A prof
 `sameAs`. The `socials` are the links the site shows, of any kind; `sameAs` is the canonical list of the person's
 identities for search engines (JSON-LD), kept apart from them. A guest's identifier for structured data is
 `https://jcast.dev/#person-<slug>`; a host with a website of their own may keep an identifier on that website.
+
+### BR-014: Show Notes Of An Episode
+
+Every episode text follows UC-002 BR-007: an introduction, then `## Show notes` with `Wat komt aan bod?`,
+`Het gesprek`, `Tools en bronnen` and, when the episode has a quick fire round, `Quick fire`, each in its own form. A
+text that breaks it stops the publication, with every difference reported.

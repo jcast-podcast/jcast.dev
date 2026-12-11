@@ -89,6 +89,22 @@ class UC002ListenToEpisodeTest {
     }
 
     @Test
+    @DisplayName("BR-007: the text is an introduction, then the show notes with their parts in order, without tables")
+    void showNotesHaveTheirPartsInOrder() {
+        List<String> parts = List.of("h2 Show notes", "h3 Wat komt aan bod?", "h3 Het gesprek", "h3 Tools en bronnen");
+        for (Item episode : episodes) {
+            String body = firstMatch(get(episode.path()),
+                    "(?s)<div class=\"episode-body\">(.*?)<div class=\"episode-meta\">");
+            assertThat(body).as("text of %s", episode.folder()).isNotNull().doesNotContain("<table");
+            List<String> headings = java.util.regex.Pattern.compile("(?s)<(h[1-6])[^>]*>(.*?)</\\1>").matcher(body)
+                    .results().map(m -> m.group(1) + " " + text(m.group(2))).toList();
+            assertThat(headings).as("headings of %s", episode.folder())
+                    .isIn(parts, Stream.concat(parts.stream(), Stream.of("h3 Quick fire")).toList());
+            assertThat(body.strip()).as("%s starts with its introduction", episode.folder()).startsWith("<p>");
+        }
+    }
+
+    @Test
     @DisplayName("BR-006: dates are written in Dutch as day, full month name and year")
     void datesAreDutch() {
         assertThat(text(firstMatch(get(item("episodes", S02E07).path()), "(?s)<time [^>]*>(.*?)</time>")))
