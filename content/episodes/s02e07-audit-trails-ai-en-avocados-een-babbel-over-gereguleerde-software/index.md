@@ -65,6 +65,7 @@ Een farma-achtergrond heb je niet nodig om mee te zijn. Grote kans wel dat je na
 - [Microsoft over GxP in de cloud](https://learn.microsoft.com/en-us/compliance/regulatory/offering-gxp): hoe Microsoft farmabedrijven helpt met compliance, een reden waarom farma vooral op Azure draait
 - [Softenon (thalidomide)](https://nl.wikipedia.org/wiki/Thalidomide): de ramp van eind jaren vijftig die de controle op medicijnen strenger maakte
 - [imec](https://www.imec-int.com/): waar Benjamin voor zijn thesis de rijpheid van fruit mat met ultrasound
+- [Een avocadolab in Israël](https://israelagri.com/introducing-in-israel-an-avocado-laboratory-will-test-the-ripeness-of-the-fruit/): de rijpheid van avocado's van binnenuit meten, het Israëlische onderzoek waar Benjamin naar verwijst
 - [TensorFlow](https://www.tensorflow.org/): het framework achter zijn classifier voor rijpe tomaten
 - [Killed by Google](https://killedbygoogle.com/): de "Google graveyard" van diensten die al stopten voor ze goed vertrokken waren
 

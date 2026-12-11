@@ -63,5 +63,6 @@ Vanaf 22:48 in de aflevering.
 - Altijd pixel perfect opleveren of alleen bij grote projecten? **Risa:** Pixel perfect, en met AI wordt dat makkelijker
 - Comic Sans, ja of nee? **Risa:** Nee
 - Mobile first of desktop first? **Viktor:** Mobile
+- Over-design of under-design? **Viktor:** Over-design, beter te veel dan te weinig
 - Echte gebruikerstesten of gewoon aannames doen? **Viktor:** Echte gebruikerstesten
 - Animaties in een UI of niet? **Viktor:** Niet te veel

@@ -56,6 +56,7 @@ Voor 2027 hebben de drie plannen voor meer coole gasten, waarvan er al een paar 
 - [Archon](https://archon.diy): het CLI-hulpmiddel met workflows waarop Viktor zijn logging dashboard bouwde
 - [Model Context Protocol](https://modelcontextprotocol.io/): de standaard achter de MCP-calls en de lokale MCP-server van Viktor
 - [Agentic development is fundamentally changing](https://careers.soprasteria.be/testimonial/2026-6/agentic-development-is-fundamentally-changing): Viktors getuigenis bij Sopra Steria
+- [BeJUG](https://bejug.github.io/): de Belgische Java User Group, waar Maarten zoals voorgenomen een talk gaf
 - [AI Unified Process](https://unifiedprocess.ai/): de aanpak van Simon Martinelli waarmee Maarten de Bash-CLI naar Java vertaalt
 - [Quarkus](https://quarkus.io/): wat Viktor sinds de aflevering met Kevin Dubois nog enkel gebruikt, en waar de website naartoe moet
 - [Hugo](https://gohugo.io/): waar de website op het moment van opname nog op draaide

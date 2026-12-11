@@ -65,6 +65,7 @@ Vanaf 38:16 in de aflevering.
 
 - Stack Overflow of AI? **Viktor:** AI
 - 2025 deleten of toch maar mergen? **Viktor:** Mergen, 100 procent
+- Een sprintgoal halen of een bugvrij weekend? **Viktor:** Het sprintgoal halen
 - Een nieuwe laptop of een nieuwe mindset? **Maarten:** Een nieuwe laptop
 - Meer leren of meer rusten? **Maarten:** Meer leren
 - Goede voornemens of gewoon doen? **Maarten:** Gewoon doen

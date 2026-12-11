@@ -79,6 +79,6 @@ Vanaf 42:35 in de aflevering.
 - Buitenlucht of binnen cocoonen? **Viktor:** Binnen
 - Plannen of gewoon beginnen? **Viktor:** Gewoon beginnen
 - Een nieuwe hobby starten of een bestaande verdiepen? **Viktor:** Een bestaande verdiepen
-- Een lange wandeling of een korte sprint? **Sigriet:** Een lange wandeling
-- Productief voelen of ontspannen voelen? **Sigriet:** Productief
-- Offline of toch een beetje online? **Sigriet:** Eigenlijk offline, al is Pokémon GO online
+- Een lange wandeling of een korte sprint? **Maarten:** Een lange wandeling
+- Productief voelen of ontspannen voelen? **Maarten:** Productief
+- Offline of toch een beetje online? **Maarten:** Offline
