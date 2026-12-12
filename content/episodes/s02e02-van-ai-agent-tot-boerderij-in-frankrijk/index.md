@@ -11,6 +11,7 @@ topics:
 thumbnail: "/images/thumbnails/s02e02.webp"
 social_image: "social.png"
 player: "https://share.transistor.fm/e/3db7a207"
+transistor_id: "3286889"
 section: episodes
 ---
 

@@ -11,6 +11,7 @@ topics:
 thumbnail: "/images/thumbnails/s01e05.webp"
 social_image: "social.png"
 player: "https://share.transistor.fm/e/b0afff90"
+transistor_id: "2689820"
 section: episodes
 ---
 
