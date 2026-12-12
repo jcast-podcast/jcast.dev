@@ -252,7 +252,9 @@ public class Frontmatter {
     static final Pattern HEADING = Pattern.compile("(#+)\\s+(.*?)\\s*");
     static final Pattern TIMESTAMP = Pattern.compile("\\b\\d{1,2}:\\d{2}\\b");
     static final Pattern RESOURCE = Pattern.compile("- \\[[^\\]]+\\]\\((?:https://|/)[^)\\s]*\\): \\S.*");
-    static final Pattern QUICK_FIRE_START = Pattern.compile("Vanaf \\d{1,2}:\\d{2} in de aflevering\\.");
+    /** {@code Vanaf mm:ss in de aflevering.}, or {@code h:mm:ss} from one hour (UC-002 BR-007). */
+    static final Pattern QUICK_FIRE_START =
+            Pattern.compile("Vanaf (?:[1-9]\\d*:[0-5]\\d|[0-5]?\\d):[0-5]\\d in de aflevering\\.");
     static final Pattern QUICK_FIRE_ITEM = Pattern.compile("- \\S.*\\? \\*\\*[^*]+:\\*\\* \\S.*");
 
     /**
@@ -332,7 +334,8 @@ public class Frontmatter {
         List<String> quickFire = parts.get(QUICK_FIRE);
         if (quickFire != null) {
             if (quickFire.isEmpty() || !QUICK_FIRE_START.matcher(quickFire.getFirst()).matches()) {
-                report.error(where, "Quick fire starts with 'Vanaf mm:ss in de aflevering.'");
+                report.error(where, "Quick fire starts with 'Vanaf mm:ss in de aflevering.',"
+                        + " or 'Vanaf h:mm:ss in de aflevering.' from one hour");
             }
             if (quickFire.size() < 2) {
                 report.error(where, "Quick fire lists no questions");

@@ -680,7 +680,24 @@ class UC007FrontMatterCheckTest {
     @DisplayName("A5, BR-014: a quick fire round without its start time stops the publication")
     void quickFireWithoutStart() throws Exception {
         edit(EP, "Vanaf 41:05 in de aflevering.\n", "");
-        assertFails("Quick fire starts with 'Vanaf mm:ss in de aflevering.'");
+        assertFails("Quick fire starts with 'Vanaf mm:ss in de aflevering.', or 'Vanaf h:mm:ss in de aflevering.'"
+                + " from one hour");
+    }
+
+    @Test
+    @DisplayName("BR-014: a quick fire round that starts after one hour passes the check")
+    void quickFireAfterOneHour() throws Exception {
+        edit(EP, "Vanaf 41:05 in de aflevering.", "Vanaf 1:05:12 in de aflevering.");
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).as(result.out()).isZero();
+    }
+
+    @Test
+    @DisplayName("A5, BR-014: a quick fire start with minutes past 59 stops the publication")
+    void quickFireStartWithMinutesPastTheHour() throws Exception {
+        edit(EP, "Vanaf 41:05 in de aflevering.", "Vanaf 65:12 in de aflevering.");
+        assertFails("Quick fire starts with 'Vanaf mm:ss in de aflevering.', or 'Vanaf h:mm:ss in de aflevering.'"
+                + " from one hour");
     }
 
     @Test
