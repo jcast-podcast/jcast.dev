@@ -11,6 +11,7 @@ topics:
 thumbnail: "/images/thumbnails/s01e08.webp"
 social_image: "social.png"
 player: "https://share.transistor.fm/e/798ef0f6"
+transistor_id: "2870545"
 section: episodes
 guests:
   - id: "jan-van-wassenhove"

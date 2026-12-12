@@ -11,6 +11,7 @@ topics:
 thumbnail: "/images/thumbnails/s01e10.webp"
 social_image: "social.png"
 player: "https://share.transistor.fm/e/776fea02"
+transistor_id: "2992283"
 section: episodes
 guests:
   - id: "barbara-cleeren"
