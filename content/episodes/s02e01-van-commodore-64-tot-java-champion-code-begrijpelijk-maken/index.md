@@ -11,6 +11,7 @@ topics:
 thumbnail: "/images/thumbnails/s02e01.webp"
 social_image: "social.png"
 player: "https://share.transistor.fm/e/1c195e1a"
+transistor_id: "3206717"
 section: episodes
 guests:
   - id: "frank-delporte"

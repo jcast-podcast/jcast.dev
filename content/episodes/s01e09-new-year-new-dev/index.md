@@ -11,6 +11,7 @@ topics:
 thumbnail: "/images/thumbnails/s01e09.webp"
 social_image: "social.png"
 player: "https://share.transistor.fm/e/ff88cae3"
+transistor_id: "2927678"
 section: episodes
 ---
 
