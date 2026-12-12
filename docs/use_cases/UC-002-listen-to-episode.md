@@ -113,8 +113,8 @@ headings in this order:
 1. `Wat komt aan bod?`: at least three topics as a list, without timestamps;
 2. `Het gesprek`: the story of the episode;
 3. `Tools en bronnen`: the links that came up, each `[name](address): why it came up`;
-4. `Quick fire`: only when the episode has a quick fire round; first `Vanaf mm:ss in de aflevering.`, then one list
-   item per question, `question? **Name:** answer`.
+4. `Quick fire`: only when the episode has a quick fire round; first `Vanaf mm:ss in de aflevering.` (from one
+   hour `Vanaf h:mm:ss in de aflevering.`), then one list item per question, `question? **Name:** answer`.
 
 The text has no other headings and no tables: a table does not fit on a phone. The short description
 in the episode's front matter is not shown on the page; it is the description shown to search engines and social media.
