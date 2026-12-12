@@ -17,6 +17,25 @@ guests:
   - id: "jeroen-bastijns"
 ---
 
+Hoe werk je goed samen met AI, en wie houdt er dan nog de touwtjes in handen? Software architect **Jeroen Bastijns** schuift voor de tweede keer aan en praat met ons over agent-harnesses, skills, token-gebruik en waarom kritisch denken belangrijker wordt, niet minder.
+
+## Show notes
+
+### Wat komt aan bod?
+
+- Waarom organisaties nog worstelen met AI op teamniveau
+- AI als sparringpartner: referenties vragen, en opties in plaats van één antwoord
+- Eén orchestrator met subagents, of één agent met telkens een nieuwe context
+- Lokale en kleinere modellen voor specifieke taken
+- Harness engineering: guides die je agent sturen en sensors die feedback geven
+- Beginnen met skills in een project, en ze niet overengineeren
+- Lezen als belangrijkste skill, en een team dat zijn agents begrijpt
+- Token-gebruik, MCP-servers en welke skill een agent echt gebruikte
+- Maakt AI een team sterker of luier?
+- Kritisch denken en meedenken met de business
+
+### Het gesprek
+
 Jeroen Bastijns is geen onbekende voor de JCast-luisteraars: de software architect bij Sopra Steria is voor de tweede keer te gast en dat merkte je meteen aan het vlotte gesprek dat op gang kwam. Deze keer duiken Oumaima, Maarten en Viktor samen met hem in de wereld van AI-agents, prompt engineering en de vraag hoe je dat allemaal op een gezonde manier integreert in je dagelijkse werk als developer of architect. Want AI is niet meer weg te denken, maar hoe je er goed mee samenwerkt, dat is nog lang niet voor iedereen even duidelijk.
 
 Een groot deel van het gesprek gaat over hoe organisaties worstelen met het implementeren van AI op teamniveau. Individuele enthousiastelingen zijn er genoeg, maar duidelijke richtlijnen, do's en don'ts op organisatieniveau ontbreken vaak nog. Jeroen en Viktor benoemen ook hoe snel alles verandert: wat vorige week nog de standaard was, is vandaag al achterhaald. Dat maakt het moeilijk om een vaste werkwijze te hanteren, en zorgt er ook voor dat je als developer snel verdwaalt in een zee van tools, modellen en aanpakken.
@@ -28,3 +47,24 @@ Viktor en Maarten delen ook hun eigen ervaringen, van het opzetten van een volle
 Een rode draad die door het hele gesprek loopt, is de vraag wat er menselijk blijft in dit werk. Kritisch denken, sparren met collega's, begrijpen wat je agent nu eigenlijk aan het doen is: het zijn skills die belangrijker worden, niet minder. Jeroen benoemt dat de beste skill die je nu kunt hebben misschien wel gewoon lezen is, en durven vragen stellen bij wat er gevraagd wordt door een klant. Viktor geeft eerlijk toe dat hij zelf soms moeite heeft om een oplossing in vraag te stellen als die er op het eerste gezicht goed uitziet. En Maarten sluit mooi af met de gedachte dat AI teams sterker kan maken, maar ook luier, en dat het uiteindelijk jouw eigen verantwoordelijkheid is wat je doet met de tijd die vrijkomt.
 
 Luister zeker mee en laat je inspireren door een gesprek dat zowel praktisch als eerlijk is over waar we nu staan met AI in softwareontwikkeling.
+
+### Tools en bronnen
+
+- [Harness engineering for coding agent users](https://martinfowler.com/articles/harness-engineering.html): het artikel van Birgitta Böckeler (Thoughtworks) over guides en sensors, het kader dat Jeroen uitlegt
+- [martinfowler.com](https://martinfowler.com/): de blog die Jeroen volgt
+- [Thoughtworks Technology Podcast](https://www.thoughtworks.com/insights/podcasts/technology-podcasts): de podcast die Jeroen aanraadt
+- [ArchUnit](https://www.archunit.org/): je Java-architectuur testen als unit test, een sensor die snel feedback geeft
+- [SonarQube](https://www.sonarsource.com/products/sonarqube/): statische analyse die bijvoorbeeld een te lange methode of te veel parameters meldt
+- [Model Context Protocol](https://modelcontextprotocol.io/): de standaard achter de MCP-servers, waarvan elke tooldefinitie tokens kost
+- [Qwen Code](https://github.com/QwenLM/qwen-code): de coding agent die Maarten lokaal draait
+- [Gas Town](https://github.com/gastownhall/gastown): een omgeving waarin een zwerm agents samenwerkt
+- [Zen Browser](https://zen-browser.app/): de rustige, op Firefox gebaseerde browser van Maarten
+
+### Quick fire
+
+Vanaf 43:58 in de aflevering.
+
+- Architectuur bespreek je met mensen of met AI? **Jeroen:** Met mensen
+- Goede prompts aan AI of goede vragen aan mensen? **Viktor:** Goede vragen aan mensen: daar leert hij het meest van
+- Beter programmeren met een mens of met AI? **Viktor:** Met een mens
+- Maakt AI teams sterker of luier? **Viktor:** Sterker

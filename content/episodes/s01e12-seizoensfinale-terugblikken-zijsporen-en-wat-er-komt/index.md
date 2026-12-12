@@ -11,8 +11,27 @@ topics:
 thumbnail: "/images/thumbnails/s01e12.webp"
 social_image: "social.png"
 player: "https://share.transistor.fm/e/3627d54a"
+transistor_id: "3125881"
 section: episodes
 ---
+
+Seizoen één zit erop. Oumaima, Maarten en Viktor blikken terug op een jaar JCast: hoe het begon met één microfoon, wat ze leerden over praten en luisteren, en wat ze willen met seizoen twee.
+
+## Show notes
+
+### Wat komt aan bod?
+
+- Hoe JCast begon: zonder plan, met één microfoon in het oude kantoor
+- Gasten zoeken, en vragen voorbereiden per gast en per onderwerp
+- Praten in een microfoon terwijl je dat eigenlijk eng vindt
+- Wat ieder van ons uit het seizoen leerde
+- Het werk achter de schermen: editen, de website en LinkedIn
+- Afleveringen die bleven hangen, en reacties die een boost gaven
+- T-shirts en merch
+- AI-gegenereerde podcasts: niets voor ons
+- Wat er verandert in seizoen twee
+
+### Het gesprek
 
 Seizoen één. Klaar.  
 En dat vraagt eigenlijk maar om één ding: even stilstaan.
@@ -54,3 +73,8 @@ En misschien is dat net de rode draad van JCast.
 Niet de perfecte antwoorden, maar de gesprekken daarrond.
 
 Op naar seizoen twee.
+
+### Tools en bronnen
+
+- [JCast-merch](/blog/2026-01-25-jcast-merch/): de T-shirts waar we het over hebben
+- [De broncode van jcast.dev](https://github.com/jcast-podcast/jcast.dev): de code van deze website, waar iedereen aan kan bijdragen

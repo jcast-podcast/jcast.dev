@@ -17,6 +17,23 @@ topics:
   - "Architectuur"
 ---
 
+Wat als "het werkt" niet genoeg is, omdat je software mee bepaalt of een medicijn veilig bij een patiënt geraakt? Benjamin Claes, quality and compliance engineer en luisteraar van het eerste uur, toont ons hoe IT in farma en biotech werkt: streng gereguleerd, tot in de audit trail gecontroleerd, en nog volop zoekend naar een plek voor AI.
+
+## Show notes
+
+### Wat komt aan bod?
+
+- Wat GxP is, en hoe de levenscyclus van een medicijn op een software lifecycle lijkt
+- Waarom farma zo streng gereguleerd is, en wat de Softenon-ramp daarmee te maken heeft
+- Computerized system validation: het V-model, IQ, OQ en PQ, en hoe agile daar toch in past
+- Elektronische handtekeningen volgens 21 CFR Part 11
+- Audit trails: waarom ze meer zijn dan een applicatielog, en waarom blockchain hier geen goed idee is
+- Cloud in farma: SaaS, PaaS, de verantwoordelijkheid van de leverancier, en waarom Azure er de voorkeur krijgt
+- Benjamins omweg via imec: de rijpheid van tomaten meten met ultrasound en TensorFlow
+- AI in een gereguleerde wereld: iedereen wil het, niemand weet nog goed hoe
+
+### Het gesprek
+
 De meeste JCast-afleveringen spelen zich af in een wereld die je kent: code, teams, cloud. Deze keer niet. Oumaima, Viktor en Maarten verwelkomen **Benjamin Claes**, quality and compliance engineer bij Sopra Steria, chemicus van opleiding en luisteraar van het eerste uur. Benjamin werkt in de IT van farma en biotech, een sector waar software niet zomaar op een server draait, maar mee bepaalt of een medicijn veilig bij een patiënt terechtkomt. Voorkennis heb je niet nodig: Benjamin begint bij nul.
 
 Zoals jij een software development lifecycle hebt, heeft een medicijn een eigen levenscyclus. Het begint in het **labo** met onderzoek, gaat via dierproeven en simulaties naar **klinische studies** op mensen, en eindigt in **productie** en **distributie**. Benjamin vergelijkt het met dev, acceptatie en productie, "maar dan met mensen". Doorheen die hele keten loopt **farmacovigilantie**: het opvolgen van bijwerkingen, ook lang nadat een medicijn in de apotheek ligt. Het telefoonnummer in je bijsluiter? Daar komen die meldingen binnen, en die worden echt opgevolgd.
@@ -36,3 +53,26 @@ Tussendoor vertelt Benjamin hoe hij in de IT gerold is. Voor zijn thesis kwam hi
 In de **quick fire ronde** kiest Benjamin voor Python boven Excel, voor AI en voor cloud. Daarna de grote vraag: hoe past **AI** in een gereguleerde wereld? Iedereen in farma is het erover eens dat AI komt, maar niemand weet nog goed hoe. De regelgeving zit nog in draft, onder meer omdat ze generatieve AI aanvankelijk uitsloot, terwijl net dat nu het meest gebruikt wordt. In research and development worden simulaties en AI al volop ingezet, maar dat valt buiten de gereguleerde scope. In farmacovigilantie helpen algoritmes al om signalen op te pikken uit meldingen van bijwerkingen, altijd met een mens die nakijkt. Benjamins eigen visie is nuchter: een AI-systeem is een systeem zoals elk ander. Je test of het doet wat het moet doen, en je bouwt guardrails in zodat het niet uit de bocht gaat.
 
 Een farma-achtergrond heb je niet nodig om mee te zijn. Grote kans wel dat je na deze aflevering anders kijkt naar je eigen logs, je deploys en die ene "het werkt toch"-reflex.
+
+### Tools en bronnen
+
+- [FDA](https://www.fda.gov/): de Amerikaanse toezichthouder op geneesmiddelen
+- [EMA](https://www.ema.europa.eu/en): het Europese geneesmiddelenbureau
+- [21 CFR Part 11](https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11): de Amerikaanse regels voor elektronische dossiers en handtekeningen
+- [FDA over data-integriteit en ALCOA](https://www.fda.gov/regulatory-information/search-fda-guidance-documents/data-integrity-and-compliance-drug-cgmp-questions-and-answers): de principes achter een audit trail die niemand kan aanpassen
+- [PAdES (ETSI EN 319 142-1)](https://www.etsi.org/deliver/etsi_en/319100_319199/31914201/01.03.01_60/en_31914201v010301p.pdf): de standaard voor digitale handtekeningen in PDF-bestanden
+- [XAdES (ETSI EN 319 132-1)](https://www.etsi.org/deliver/etsi_en/319100_319199/31913201/01.03.01_60/en_31913201v010301p.pdf): dezelfde aanpak voor XML-bestanden
+- [Microsoft over GxP in de cloud](https://learn.microsoft.com/en-us/compliance/regulatory/offering-gxp): hoe Microsoft farmabedrijven helpt met compliance, een reden waarom farma vooral op Azure draait
+- [Softenon (thalidomide)](https://nl.wikipedia.org/wiki/Thalidomide): de ramp van eind jaren vijftig die de controle op medicijnen strenger maakte
+- [imec](https://www.imec-int.com/): waar Benjamin voor zijn thesis de rijpheid van fruit mat met ultrasound
+- [Een avocadolab in Israël](https://israelagri.com/introducing-in-israel-an-avocado-laboratory-will-test-the-ripeness-of-the-fruit/): de rijpheid van avocado's van binnenuit meten, het Israëlische onderzoek waar Benjamin naar verwijst
+- [TensorFlow](https://www.tensorflow.org/): het framework achter zijn classifier voor rijpe tomaten
+- [Killed by Google](https://killedbygoogle.com/): de "Google graveyard" van diensten die al stopten voor ze goed vertrokken waren
+
+### Quick fire
+
+Vanaf 47:14 in de aflevering.
+
+- Python of Excel? **Benjamin:** Python
+- AI of geen AI? **Benjamin:** AI
+- Cloud of on-prem? **Benjamin:** Cloud

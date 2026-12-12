@@ -11,8 +11,28 @@ topics:
 thumbnail: "/images/thumbnails/s01e09.webp"
 social_image: "social.png"
 player: "https://share.transistor.fm/e/ff88cae3"
+transistor_id: "2927678"
 section: episodes
 ---
+
+Oumaima, Maarten en Viktor blikken terug op 2025 en vooruit naar 2026: wat ze leerden, wat minder goed liep, en welke doelen ze hardop uitspreken zodat ze er niet meer onderuit kunnen.
+
+## Show notes
+
+### Wat komt aan bod?
+
+- Terugblik op 2025: een podcast leren opnemen en editen
+- Wat er van een starter verwacht wordt, en waarom begrijpen belangrijk blijft
+- Wat minder goed liep, en vallen en opstaan
+- Lopen met blessures: de 10 Miles, de 20 km van Brussel en een marathon
+- Coachen van starters en stagiairs
+- Trainingen over craftsmanship en TDD, en de UnitSocializer
+- Side projects met Spring Modulith, Quarkus en een MCP-server
+- De plannen voor JCast: gasten, een podcastfestival en podcastprijzen
+- Goede voornemens, of gewoon doen
+- Kinderen leren programmeren bij CoderDojo
+
+### Het gesprek
 
 In deze nieuwjaarsaflevering van JCast blikken Oumaima, Maarten en Viktor terug op 2025 en kijken ze vooruit naar wat 2026 mag brengen. Opgenomen in de laatste dagen van het jaar, maar bedoeld als frisse start voor januari, voelt deze aflevering als een warme babbel met reflectie, ambities en de nodige zijsporen.
 
@@ -30,10 +50,23 @@ De aflevering sluit af met een snelle, speelse quick fire ronde en een blik op d
 
 Een aflevering die perfect samenvat waar JCast voor staat: eerlijk, herkenbaar, inhoudelijk en met veel goesting.
 
-### Show notes
+### Tools en bronnen
 
-- [BeJUG](https://bejug.github.io/)
-- [BeJUG - Meetup](https://www.meetup.com/belgian-java-user-group/)
-- [UnitSocializer](https://wouter-bauweraerts.github.io/UnitSocializer/)
-- [DS Podcastfestival](https://podcastfestival.standaard.be)
-- [Belgian Podcast Awards](https://belgianpodcastawards.be)
+- [BeJUG](https://bejug.github.io/): de Belgische Java User Group, waar een van ons in 2026 wil spreken
+- [BeJUG op Meetup](https://www.meetup.com/belgian-java-user-group/): waar je de sessies van BeJUG vindt
+- [UnitSocializer](https://wouter-bauweraerts.github.io/UnitSocializer/): de tool van onze vriend Wouter, die we in de trainingen willen inzetten
+- [Spring Modulith](https://spring.io/projects/spring-modulith): wat we gebruiken in een project met Spring Boot 4
+- [DS Podcastfestival](https://podcastfestival.standaard.be): het podcastfestival waar Oumaima JCast wil laten staan
+- [Belgian Podcast Awards](https://belgianpodcastawards.be): de prijsuitreiking waarvoor we ons willen inschrijven
+- [CoderDojo Belgium](https://coderdojobelgium.be/nl/): waar kinderen vrij leren programmeren, met een eerste sessie vorige maand
+
+### Quick fire
+
+Vanaf 38:16 in de aflevering.
+
+- Stack Overflow of AI? **Viktor:** AI
+- 2025 deleten of toch maar mergen? **Viktor:** Mergen, 100 procent
+- Een sprintgoal halen of een bugvrij weekend? **Viktor:** Het sprintgoal halen
+- Een nieuwe laptop of een nieuwe mindset? **Maarten:** Een nieuwe laptop
+- Meer leren of meer rusten? **Maarten:** Meer leren
+- Goede voornemens of gewoon doen? **Maarten:** Gewoon doen

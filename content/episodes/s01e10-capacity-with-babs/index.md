@@ -11,10 +11,30 @@ topics:
 thumbnail: "/images/thumbnails/s01e10.webp"
 social_image: "social.png"
 player: "https://share.transistor.fm/e/776fea02"
+transistor_id: "2992283"
 section: episodes
 guests:
   - id: "barbara-cleeren"
 ---
+
+Wat doet een capacity manager, en waarom merk je daar als developer zo weinig van? Babs, al meer dan twintig jaar bij Sopra Steria, vertelt over mensen die geen resources mogen worden, grenzen bewaken en leidinggeven zonder hiërarchie.
+
+## Show notes
+
+### Wat komt aan bod?
+
+- Wat capacity management is in een consultancybedrijf
+- De juiste persoon bij het juiste project en het juiste team
+- Persoonlijk contact houden nu het bedrijf groter wordt
+- Alles is dringend: grenzen leren trekken
+- Merken dat iemand tegen een grens aanloopt
+- Samenwerken met people managers, en vertrouwen geven
+- Lessen die je op de harde manier leert
+- Advies voor developers, en wat ze vaker mogen uitspreken
+- Netwerken binnen een groot bedrijf
+- Een project dat fout begon en toch goed afliep
+
+### Het gesprek
 
 In deze aflevering van JCast schuiven we aan bij Babs, iemand die al meer dan twintig jaar meedraait bij Sopra Steria en vandaag de rol van Capacity Manager opneemt.
 Een titel die voor veel developers wat vaag klinkt, maar achter de schermen een enorme impact heeft op mensen, teams en projecten.
@@ -52,3 +72,16 @@ Zoals altijd eindigen we met een snelle en eerlijke quick fire, waarin keuzes tu
 Een aflevering over de onzichtbare lijm tussen mensen en projecten.
 Over zien wat anderen nog niet zien. 
 En over hoe belangrijk het is dat iemand het overzicht bewaart, ook wanneer de puzzel even niet klopt.
+
+### Tools en bronnen
+
+- [Insights Discovery](https://www.insights.com/products/insights-discovery/): het kleurenmodel, waarvan Babs na de quick fire beseft dat haar kleur toch blauw is
+
+### Quick fire
+
+Vanaf 20:59 in de aflevering.
+
+- Planning of improvisatie? **Babs:** Planning
+- Stabiliteit of flexibiliteit? **Babs:** Stabiliteit
+- Een Teams-berichtje of face-to-face? **Babs:** Na wat twijfel: een Teams-berichtje
+- Brandjes blussen of brandjes voorkomen? **Babs:** Brandjes voorkomen

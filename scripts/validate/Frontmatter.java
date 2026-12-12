@@ -32,11 +32,11 @@ import java.util.stream.Stream;
  * site. The site renders a page with a typo in a key, a guest id without a profile or a topic without a description
  * without complaint, so these mistakes only show on the live site; this script turns them into a failed check.
  *
- * <p>This is step 4 of UC-007 Publish Content: its rules are UC-007 BR-004, BR-005, BR-006, BR-011 and BR-012, with UC-004
- * BR-004 for the topic list, and an error stops the publication (UC-007 A5). The episode rules also follow what JCast
- * Studio writes (the studio's own UC-004, another project). The reference lists are read from the repository, never
- * kept here: the topics from {@code data/topics.yaml}, the people from {@code data/people/}, the season hosts from
- * {@code data/podcast.yml}.
+ * <p>This is step 4 of UC-007 Publish Content: its rules are UC-007 BR-004, BR-005, BR-006, BR-011, BR-012 and BR-014
+ * (the show notes of UC-002 BR-007), with UC-004 BR-004 for the topic list, and an error stops the publication
+ * (UC-007 A5). The episode rules also follow what JCast Studio writes (the studio's own UC-004, another project). The
+ * reference lists are read from the repository, never kept here: the topics from {@code data/topics.yaml}, the people
+ * from {@code data/people/}, the season hosts from {@code data/podcast.yml}.
  *
  * <p>Errors break a page or a link and fail the run. Warnings are legacy differences that are fixed when the page is
  * touched; they never fail the run, so an old page cannot block a new episode.
@@ -237,10 +237,111 @@ public class Frontmatter {
             }
             checkEpisodeImages(where, page.getParent(), fm);
             checkPodcastHost(where, fm, date);
+            checkEpisodeText(where, Files.readString(page));
         }
     }
 
     /** UC-007 BR-004 (a special has no episode number), BR-006 (folder and unique numbers), BR-011 (special number). */
+    // ------------------------------------------------------------------------------------------- episode text
+
+    /** The parts of the show notes, in their order (UC-002 BR-007); only Quick fire may be left out. */
+    static final List<String> SHOW_NOTES_PARTS = List.of("Wat komt aan bod?", "Het gesprek", "Tools en bronnen",
+            "Quick fire");
+    static final String QUICK_FIRE = "Quick fire";
+    static final int MIN_TOPICS = 3;
+    static final Pattern HEADING = Pattern.compile("(#+)\\s+(.*?)\\s*");
+    static final Pattern TIMESTAMP = Pattern.compile("\\b\\d{1,2}:\\d{2}\\b");
+    static final Pattern RESOURCE = Pattern.compile("- \\[[^\\]]+\\]\\((?:https://|/)[^)\\s]*\\): \\S.*");
+    static final Pattern QUICK_FIRE_START = Pattern.compile("Vanaf \\d{1,2}:\\d{2} in de aflevering\\.");
+    static final Pattern QUICK_FIRE_ITEM = Pattern.compile("- \\S.*\\? \\*\\*[^*]+:\\*\\* \\S.*");
+
+    /**
+     * The episode text as UC-002 BR-007 describes it (UC-007 BR-014): an introduction, then {@code ## Show notes} with
+     * the parts of {@link #SHOW_NOTES_PARTS} as {@code ###} headings in that order, and nothing else. Every part has
+     * its own form; a table is refused anywhere, as it does not fit on a phone.
+     */
+    private void checkEpisodeText(String where, String file) {
+        Matcher frontMatter = FRONT_MATTER.matcher(file);
+        String body = frontMatter.find() ? file.substring(frontMatter.end()) : file;
+        List<String> intro = new ArrayList<>();
+        Map<String, List<String>> parts = new LinkedHashMap<>();
+        List<String> current = intro;
+        boolean showNotes = false;
+        for (String line : body.lines().toList()) {
+            Matcher heading = HEADING.matcher(line);
+            if (line.startsWith("|")) {
+                report.error(where, "a table in the text; use a list, a table does not fit on a phone: " + line);
+            }
+            if (!heading.matches()) {
+                if (!line.isBlank()) {
+                    current.add(line.strip());
+                }
+                continue;
+            }
+            String title = heading.group(2);
+            int level = heading.group(1).length();
+            if (level == 2 && title.equals("Show notes") && !showNotes) {
+                showNotes = true;
+                current = new ArrayList<>();
+                parts.put("", current);
+            } else if (level == 3 && showNotes && SHOW_NOTES_PARTS.contains(title) && !parts.containsKey(title)) {
+                current = new ArrayList<>();
+                parts.put(title, current);
+            } else {
+                report.error(where, "heading '" + line.strip() + "' is not one of the show notes: after an introduction"
+                        + " comes ## Show notes with ### " + String.join(", ### ", SHOW_NOTES_PARTS));
+            }
+        }
+        if (!showNotes) {
+            report.error(where, "no ## Show notes section");
+            return;
+        }
+        if (intro.isEmpty()) {
+            report.error(where, "no introduction before ## Show notes");
+        }
+        if (!parts.get("").isEmpty()) {
+            report.error(where, "text between ## Show notes and ### " + SHOW_NOTES_PARTS.getFirst());
+        }
+        parts.remove("");
+        List<String> order = List.copyOf(parts.keySet());
+        List<String> required = SHOW_NOTES_PARTS.subList(0, SHOW_NOTES_PARTS.size() - 1);
+        if (!order.equals(required) && !order.equals(SHOW_NOTES_PARTS)) {
+            report.error(where, "the show notes have " + order + ", they must have " + required + ", then "
+                    + QUICK_FIRE + " when the episode has one");
+        }
+        List<String> topics = parts.getOrDefault("Wat komt aan bod?", List.of());
+        if (topics.size() < MIN_TOPICS) {
+            report.error(where, "Wat komt aan bod? lists " + topics.size() + " topics, at least " + MIN_TOPICS);
+        }
+        for (String topic : topics) {
+            if (!topic.startsWith("- ")) {
+                report.error(where, "Wat komt aan bod? holds only a list of topics: " + topic);
+            } else if (TIMESTAMP.matcher(topic).find()) {
+                report.error(where, "a topic has no timestamp: " + topic);
+            }
+        }
+        if (parts.containsKey("Het gesprek") && parts.get("Het gesprek").isEmpty()) {
+            report.error(where, "Het gesprek has no text");
+        }
+        List<String> resources = parts.getOrDefault("Tools en bronnen", List.of());
+        if (parts.containsKey("Tools en bronnen") && resources.isEmpty()) {
+            report.error(where, "Tools en bronnen lists no links");
+        }
+        resources.stream().filter(line -> !RESOURCE.matcher(line).matches()).forEach(line -> report.error(where,
+                "a resource is '- [name](https://...): why it came up': " + line));
+        List<String> quickFire = parts.get(QUICK_FIRE);
+        if (quickFire != null) {
+            if (quickFire.isEmpty() || !QUICK_FIRE_START.matcher(quickFire.getFirst()).matches()) {
+                report.error(where, "Quick fire starts with 'Vanaf mm:ss in de aflevering.'");
+            }
+            if (quickFire.size() < 2) {
+                report.error(where, "Quick fire lists no questions");
+            }
+            quickFire.stream().skip(1).filter(line -> !QUICK_FIRE_ITEM.matcher(line).matches()).forEach(line ->
+                    report.error(where, "a quick fire question is '- question? **Name:** answer': " + line));
+        }
+    }
+
     private void checkNumbering(String where, String folder, Map<String, Object> fm, Integer season,
             Map<String, String> numbered, Map<String, String> specials) {
         boolean special = Boolean.TRUE.equals(fm.get("special"));

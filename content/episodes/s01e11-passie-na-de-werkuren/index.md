@@ -11,10 +11,28 @@ topics:
 thumbnail: "/images/thumbnails/s01e11.webp"
 social_image: "social.png"
 player: "https://share.transistor.fm/e/a8cf82bc"
+transistor_id: "3062009"
 section: episodes
 guests:
   - id: "sigriet-van-breusegem"
 ---
+
+Wie ben je als de laptop dichtklapt? Onze collega **Sigriet Van Breusegem** vertelt over reizen, Pokémon GO, naaien en haken, series bingen en nog een lange lijst hobby's, en over het plezier van ergens helemaal in opgaan.
+
+## Show notes
+
+### Wat komt aan bod?
+
+- Sigriets weg naar Java, en talen leren
+- Reizen: van New York tot de Dominicaanse Republiek
+- Een gewoontemens die toch graag nieuwe dingen ziet
+- Pokémon GO: wandelen, kilometers en een community
+- Een lijst hobby's: dansen, yoga, lopen, bordspellen en escape rooms
+- Naaien en haken: iets maken met je handen
+- Series bingen tot 2 uur 's nachts
+- Waarom creatief bezig zijn zo belangrijk is
+
+### Het gesprek
 
 In deze aflevering van JCast schuiven we aan bij Sigriet, een collega met een indrukwekkende lijst hobby’s en vooral een aanstekelijk enthousiasme wanneer ze erover vertelt.
 Wat begon als een gesprek over vrije tijd, groeide uit tot een warme babbel over passie, nieuwsgierigheid en gewoon doen waar je blij van wordt.
@@ -46,3 +64,22 @@ En waarom is het zo belangrijk om die ruimte ook te blijven maken?
 Een aflevering die voelt als een gezellige babbel aan de keukentafel. 
 Over reizen, Pokémon, wol en draad. 
 En vooral over het plezier van ergens helemaal in opgaan.
+
+### Tools en bronnen
+
+- [Pokémon GO](https://pokemongo.com/): de app uit 2016 die Sigriet nog altijd speelt, vooral al wandelend
+- [Duolingo](https://www.duolingo.com/): de taalapp, en de vraag of dat een hobby is
+
+### Quick fire
+
+Vanaf 42:35 in de aflevering.
+
+- Een boek of een podcast? **Sigriet:** Een boek
+- Actief of creatief? **Sigriet:** Creatief
+- Een ochtendmens of een avondmens? **Sigriet:** Een avondmens, eigenlijk vooral 's nachts
+- Buitenlucht of binnen cocoonen? **Viktor:** Binnen
+- Plannen of gewoon beginnen? **Viktor:** Gewoon beginnen
+- Een nieuwe hobby starten of een bestaande verdiepen? **Viktor:** Een bestaande verdiepen
+- Een lange wandeling of een korte sprint? **Maarten:** Een lange wandeling
+- Productief voelen of ontspannen voelen? **Maarten:** Productief
+- Offline of toch een beetje online? **Maarten:** Offline

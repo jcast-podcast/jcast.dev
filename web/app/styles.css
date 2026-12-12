@@ -543,18 +543,10 @@ header .container {
     gap: 0.15rem 1.5rem;
 }
 
+/* Gewone tekstflow: een item met een link plus uitleg of inline code mag niet in flexkolommen uiteenvallen */
 .episode-body h3 + ul li {
-    margin-bottom: 0;
+    margin-bottom: 0.35rem;
     align-self: start;
-    display: flex;
-    align-items: center;
-    gap: 0.15rem 0.5rem;
-    padding-left: 0;
-}
-
-.episode-body h3 + ul li::before {
-    position: static;
-    flex-shrink: 0;
 }
 
 .episode-body ul li::before {
