@@ -199,6 +199,31 @@ class UC007LinkCheckTest {
     }
 
     @Test
+    @DisplayName("BR-015: a live address whose page is a draft again was withdrawn: a warning that names the draft")
+    void withdrawnDraft(@TempDir Path content) throws Exception {
+        page("index.html", "<p>home</p>");
+        write(content.resolve("blog/2026-12-11-bundel/index.md"),
+                "---\nslug: \"2026-12-11-roq\"\ntitle: \"Roq\"\ndraft: true\n---\n\nTekst.\n");
+        write(content.resolve("episodes/S02E01-Gast/index.md"), "---\ntitle: \"Gast\"\ndraft: true\n---\n\nTekst.\n");
+        write(content.resolve("blog/2026-12-12-live/index.md"), "---\ntitle: \"Live\"\ndraft: false\n---\n\nTekst.\n");
+        Path live = build.resolveSibling(build.getFileName() + "-live-sitemap.xml");
+        write(live, "<urlset><url><loc>https://jcast.dev/</loc></url>"
+                + "<url><loc>https://jcast.dev/blog/2026-12-11-roq/</loc></url>"
+                + "<url><loc>https://jcast.dev/episodes/s02e01-gast/</loc></url>"
+                + "<url><loc>https://jcast.dev/blog/2026-12-12-live/</loc></url></urlset>");
+        ScriptRunner.Result result = ScriptRunner.jbang(build, "validate/BuiltSite.java", build.toString(),
+                live.toString(), content.toString());
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out())
+                .contains("warning: /blog/2026-12-11-roq/ is live but withdrawn: "
+                        + content.resolve("blog/2026-12-11-bundel/index.md") + " is a draft")
+                .contains("warning: /episodes/s02e01-gast/ is live but withdrawn: "
+                        + content.resolve("episodes/S02E01-Gast/index.md") + " is a draft")
+                .contains("error: /blog/2026-12-12-live/ is live but not in the build")
+                .contains("1 error(s), 2 warning(s)");
+    }
+
+    @Test
     @DisplayName("A10: when the live sitemap could not be read, the publication goes on and says the check was skipped")
     void liveSitemapNotRead() throws Exception {
         page("index.html", "<p>home</p>");

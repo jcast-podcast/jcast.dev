@@ -43,7 +43,8 @@
 **Trigger:** The content is marked as draft or dated in the future (step 5)  
 **Flow:**
 
-1. System leaves the content out of the build.
+1. System leaves the content out of the build; a page that was live and is marked as draft again is taken offline
+   (BR-015).
 2. Use case continues at step 6; content dated in the future goes live on its date (UC-009).
 
 ### A2: Images Missing
@@ -106,7 +107,8 @@
 
 ### A9: Live Address Lost
 
-**Trigger:** An address of the live sitemap is not in the build, as a page or as a redirect (step 7)  
+**Trigger:** An address of the live sitemap is not in the build, as a page or as a redirect, and is not the address
+of a draft (step 7, BR-015)  
 **Flow:**
 
 1. System stops the publication and names each lost address, to be added to the aliases of the page that replaces
@@ -231,3 +233,9 @@ identities for search engines (JSON-LD), kept apart from them. A guest's identif
 Every episode text follows UC-002 BR-007: an introduction, then `## Show notes` with `Wat komt aan bod?`,
 `Het gesprek`, `Tools en bronnen` and, when the episode has a quick fire round, `Quick fire`, each in its own form. A
 text that breaks it stops the publication, with every difference reported.
+
+### BR-015: Withdrawn Page
+
+An episode or article that is live and is marked as draft again is withdrawn on purpose: it leaves the live site and
+returns at the same address once it is no longer a draft. Its address leaving the live site does not stop the
+publication (A9); the link check reports it as a warning that names the draft.

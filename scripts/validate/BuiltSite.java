@@ -1,11 +1,16 @@
 ///usr/bin/env jbang "$0" "$@" ; exit $?
 //DEPS org.jsoup:jsoup:1.24.1
+//DEPS org.yaml:snakeyaml:2.5
 //JAVA 25+
 
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.parser.Parser;
+import org.yaml.snakeyaml.LoaderOptions;
+import org.yaml.snakeyaml.Yaml;
+import org.yaml.snakeyaml.constructor.SafeConstructor;
+import org.yaml.snakeyaml.error.YAMLException;
 
 import java.io.IOException;
 import java.net.URI;
@@ -15,10 +20,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
@@ -38,11 +46,12 @@ import java.util.stream.Stream;
  * <p>A page that moved keeps its earlier address as an alias (UC-007 BR-012): Roq writes a redirect page there. With
  * the live sitemap, fetched before the deploy, every address the live site has must still be in the build, as the page
  * or as its redirect, so a restructuring never leaves a dead address behind. A link to a redirect page works, but
- * costs the reader a detour: it is a warning, to be replaced by the new address.
+ * costs the reader a detour: it is a warning, to be replaced by the new address. A live address that belongs to a
+ * draft in the content folder was withdrawn on purpose (UC-007 BR-015): a warning too, naming the draft.
  *
  * <p>Usage, from the root of the repository: {@code jbang scripts/validate/BuiltSite.java [output-dir]
- * [live-sitemap]}; the output directory defaults to {@code target/roq}. An empty or missing live sitemap (the live
- * site could not be read) skips that check.
+ * [live-sitemap] [content-dir]}; the output directory defaults to {@code target/roq}, the content directory to
+ * {@code content}. An empty or missing live sitemap (the live site could not be read) skips that check.
  */
 public class BuiltSite {
 
@@ -56,12 +65,16 @@ public class BuiltSite {
     static final String AUTHORED = ".episode-body";
     static final String TEMPLATE_INSIDE_AUTHORED = ".episode-meta";
 
+    static final Pattern FRONT_MATTER = Pattern.compile("\\A---\\R(.*?)\\R---\\R", Pattern.DOTALL);
+
     private final Path output;
     private final Map<String, Set<String>> errors = new TreeMap<>();
     private final Map<String, Set<String>> warnings = new TreeMap<>();
     /** The redirect pages of the build (the aliases), by their address, with the address they lead to. */
     private final Map<String, String> redirects = new TreeMap<>();
     private final Set<String> lost = new TreeSet<>();
+    /** UC-007 BR-015: live addresses that left the build because their page is a draft again, with that draft. */
+    private final Map<String, Path> withdrawn = new TreeMap<>();
     private int checked;
 
     BuiltSite(Path output) {
@@ -77,7 +90,7 @@ public class BuiltSite {
         BuiltSite check = new BuiltSite(output);
         check.run();
         if (args.length > 1) {
-            check.keepsLiveAddresses(Path.of(args[1]));
+            check.keepsLiveAddresses(Path.of(args[1]), Path.of(args.length > 2 ? args[2] : "content"));
         }
         System.exit(check.print());
     }
@@ -137,21 +150,71 @@ public class BuiltSite {
      * UC-007 BR-012, A9 and A10: every address of the live sitemap is still served by the build, as the page or as the
      * redirect of an alias. A page that moved without an alias would leave a dead address behind.
      */
-    void keepsLiveAddresses(Path liveSitemap) throws IOException {
+    void keepsLiveAddresses(Path liveSitemap, Path content) throws IOException {
         if (!Files.isRegularFile(liveSitemap) || Files.size(liveSitemap) == 0) {
             System.out.println("warning: no live sitemap at " + liveSitemap + "; the addresses of the live site are not"
                     + " checked");
             return;
         }
+        Map<String, Path> drafts = drafts(content);
         Document sitemap = Jsoup.parse(Files.readString(liveSitemap), SITE, Parser.xmlParser());
         for (Element loc : sitemap.select("loc")) {
             String path = sitePath(loc.text());
             if (path != null) {
                 checked++;
                 if (!exists(path)) {
-                    lost.add(path);
+                    Path draft = drafts.get(path.endsWith("/") ? path : path + "/");
+                    if (draft != null) {
+                        withdrawn.put(path, draft);
+                    } else {
+                        lost.add(path);
+                    }
                 }
             }
+        }
+    }
+
+    /**
+     * UC-007 BR-015: the address of every episode and article marked as draft, with its file. An episode lives at its
+     * folder name in lower case, an article at its slug, or its folder name without one (as DuePages reads them).
+     */
+    static Map<String, Path> drafts(Path content) throws IOException {
+        Map<String, Path> drafts = new TreeMap<>();
+        for (String section : List.of("episodes", "blog")) {
+            Path folder = content.resolve(section);
+            if (!Files.isDirectory(folder)) {
+                continue;
+            }
+            List<Path> pages;
+            try (Stream<Path> bundles = Files.list(folder)) {
+                pages = bundles.map(b -> b.resolve("index.md")).filter(Files::isRegularFile).sorted().toList();
+            }
+            for (Path page : pages) {
+                Map<?, ?> fm = frontMatter(page);
+                if (fm == null || !Boolean.TRUE.equals(fm.get("draft"))) {
+                    continue;
+                }
+                String name = page.getParent().getFileName().toString();
+                Object slug = fm.get("slug");
+                String address = section.equals("episodes") ? name.toLowerCase(Locale.ROOT)
+                        : slug == null ? name : slug.toString();
+                drafts.put("/" + section + "/" + address + "/", page);
+            }
+        }
+        return drafts;
+    }
+
+    /** The front matter of a page, or null when it has none or cannot be read: Frontmatter.java reports that. */
+    private static Map<?, ?> frontMatter(Path page) throws IOException {
+        Matcher matcher = FRONT_MATTER.matcher(Files.readString(page));
+        if (!matcher.find()) {
+            return null;
+        }
+        try {
+            return new Yaml(new SafeConstructor(new LoaderOptions())).load(matcher.group(1)) instanceof Map<?, ?> map
+                    ? map : null;
+        } catch (YAMLException unreadable) {
+            return null;
         }
     }
 
@@ -241,13 +304,15 @@ public class BuiltSite {
         boolean actions = System.getenv("GITHUB_ACTIONS") != null;
         print(warnings, "warning", actions);
         print(errors, "error", actions);
+        withdrawn.forEach((path, draft) -> System.out.println((actions ? "::warning::" : "warning: ") + path
+                + " is live but withdrawn: " + draft + " is a draft"));
         lost.forEach(path -> System.out.println(actions
                 ? "::error::" + path + " is live but not in the build: add it to the aliases of the page that"
                         + " replaces it"
                 : "error: " + path + " is live but not in the build: add it to the aliases of the page that replaces"
                         + " it"));
         int errorCount = errors.values().stream().mapToInt(Set::size).sum() + lost.size();
-        int warningCount = warnings.values().stream().mapToInt(Set::size).sum();
+        int warningCount = warnings.values().stream().mapToInt(Set::size).sum() + withdrawn.size();
         System.out.println(checked + " link(s) checked: " + errorCount + " error(s), " + warningCount + " warning(s)");
         return errorCount == 0 ? 0 : 1;
     }
