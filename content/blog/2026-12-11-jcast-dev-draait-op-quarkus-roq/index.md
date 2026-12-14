@@ -12,7 +12,7 @@ topics:
   - "Java"
   - "Tooling"
   - "AI"
-draft: false
+draft: true
 ---
 
 In januari schreven we [hoe we jcast.dev bouwden met Hugo, Terraform en AWS](/blog/2026-01-11-ontstaan-van-jcast-dev/). Dat werkte. Snel, goedkoop en eenvoudig te hosten.
