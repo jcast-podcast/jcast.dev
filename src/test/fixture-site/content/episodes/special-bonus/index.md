@@ -2,6 +2,7 @@
 title: "Bonus special"
 date: 2026-03-10
 description: "A special with its own label."
+season: 1
 special: true
 special_label: "Bonus"
 topics:

@@ -87,7 +87,7 @@ A numbered episode is labelled with season and episode number (`S02E05`) on its 
 
 ### BR-004: Season Grouping
 
-An episode without a season belongs to season 1. Specials are grouped apart from the seasons. The grouping keeps the
+Every episode has a season (UC-007 BR-006). Specials are grouped apart from the seasons. The grouping keeps the
 newest-first order of BR-001: a heading starts every run of episodes of the same season, or of specials, so a special
 released between two episodes of a season shows that season's heading twice on its page.
 

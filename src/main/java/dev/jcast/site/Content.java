@@ -153,9 +153,9 @@ public final class Content {
 
     /** Numbered: "S02E05" or, on cards, "Aflevering 5"; a special: its label or "Special" (UC-001 BR-003). */
     public static String badge(Page page, boolean shortForm) {
-        int season = seasonOrFirst(page);
+        Integer season = season(page);
         Integer episode = integer(page.data().getValue("episode"));
-        if (episode != null && season > 0 && episode > 0) {
+        if (season != null && episode != null && season > 0 && episode > 0) {
             return shortForm ? "Aflevering " + episode : "S%02dE%02d".formatted(season, episode);
         }
         if (isSpecial(page)) {
@@ -173,19 +173,19 @@ public final class Content {
         return integer(page.data().getValue("season"));
     }
 
-    /** An episode without a season belongs to season 1; specials form their own group (UC-001 BR-004). */
+    /**
+     * The group of an episode: its season, or the specials (UC-001 BR-004). Every episode has a season (UC-007
+     * BR-006); the front matter check stops one without, so here it is a bug, not something to guess around.
+     */
     public static SeasonGroup.Key seasonKey(Page page) {
         if (isSpecial(page)) {
             return new SeasonGroup.Key("special", "Specials", true);
         }
-        int s = seasonOrFirst(page);
+        Integer s = season(page);
+        if (s == null) {
+            throw new IllegalStateException(page.source().file().relativePath() + " has no season (UC-007 BR-006)");
+        }
         return new SeasonGroup.Key("season-" + s, "Seizoen " + s, false);
-    }
-
-    /** The season, or 1 for an episode without one (UC-001 BR-004). */
-    static int seasonOrFirst(Page page) {
-        Integer season = season(page);
-        return season == null ? 1 : season;
     }
 
     /** Consecutive episodes of the same season (or the specials) under one heading. */

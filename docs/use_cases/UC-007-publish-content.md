@@ -170,7 +170,7 @@ Guests, authors and hosts refer to a person profile by its identifier; a referen
 ### BR-006: Front Matter Rules
 
 An episode or article carries only known keys and the required ones, and lists one to three topics of the topic list.
-An episode's folder starts with its season and episode code, and no two episodes share a number. An article's folder
+Every episode, a special too, has a season: a whole number above zero, never guessed when it is missing. An episode's folder starts with its season and episode code, and no two episodes share a number. An article's folder
 starts with its date and equals its slug. Legacy differences are reported as warnings and never stop the publication.
 
 ### BR-007: Image Widths

@@ -289,6 +289,25 @@ class UC007FrontMatterCheckTest {
     }
 
     @Test
+    @DisplayName("A5, BR-006: an episode without a season stops the publication instead of being given one")
+    void episodeWithoutSeason() throws Exception {
+        episode("s01e02-zonder-seizoen", episodeText("2026-02-05", "episode: 2\n", "  - \"AI\"\n"));
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("error: content/episodes/s01e02-zonder-seizoen/index.md: no season");
+    }
+
+    @Test
+    @DisplayName("A5, BR-006: a special without a season stops the publication too")
+    void specialWithoutSeason() throws Exception {
+        episode("special-zonder-seizoen", episodeText("2026-02-05", "special: true\nspecial_number: 1\n",
+                "  - \"AI\"\n"));
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("error: content/episodes/special-zonder-seizoen/index.md: no season");
+    }
+
+    @Test
     @DisplayName("A5, BR-004: an episode is never given number zero")
     void episodeNumberZero() throws Exception {
         episode("s01e00-nul", episodeText("2026-02-05", "season: 1\nepisode: 0\n", "  - \"AI\"\n"));

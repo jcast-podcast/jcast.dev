@@ -188,7 +188,7 @@ class UC001BrowseEpisodesTest {
             List<String> runs = new java.util.ArrayList<>();
             for (int i = 0; i < cards.size(); i++) {
                 Item item = expected.get(i);
-                String heading = item.special() ? "Specials" : "Seizoen " + (item.season() == null ? 1 : item.season());
+                String heading = item.special() ? "Specials" : "Seizoen " + item.season();
                 assertThat(cards.get(i).heading()).as("heading above %s on page %d", item.folder(), page)
                         .isEqualTo(heading);
                 if (runs.isEmpty() || !runs.getLast().equals(heading)) {
@@ -339,7 +339,7 @@ class UC001BrowseEpisodesTest {
         if (item.special()) {
             return item.specialLabel() == null ? "Special" : item.specialLabel();
         }
-        return "S%02dE%02d".formatted(item.season() == null ? 1 : item.season(), item.episode());
+        return "S%02dE%02d".formatted(item.season(), item.episode());
     }
 
     /** "Aflevering N" for a numbered episode, "Special" (or its own label) for a special. */
