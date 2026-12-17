@@ -1,6 +1,15 @@
 name: "Josh Long"
-id: "https://jcast.dev/#person-josh-long"
+id: "https://joshlong.com/#josh"
+url: "https://joshlong.com/"
 image: "/images/avatars/josh-long-avatar.webp"
 description: "Josh Long werkt al meer dan vijftien jaar als Developer Advocate bij het Spring-team en is een van de meest herkenbare gezichten in de Java-wereld. Hij is Java Champion, Kotlin Google Developer Expert en host van een wekelijkse podcast waarmee hij al meer dan zeven jaar zonder onderbreking op de lucht is. Josh reisde de wereld rond om ontwikkelaars te ontmoeten en zette die ontmoetingen om in content die een hele generatie gevormd heeft. Wat hem drijft, is eenvoudig: hij houdt van leren, van mensen die hem iets nieuws bijbrengen, en van de kracht van een goede live demo boven een saaie PowerPoint."
 socials:
   linkedin: "https://www.linkedin.com/in/joshlong/"
+  github: "https://github.com/joshlong"
+  youtube: "https://www.youtube.com/@coffeesoftware"
+sameAs:
+  - "https://www.linkedin.com/in/joshlong/"
+  - "https://github.com/joshlong"
+  - "https://www.youtube.com/@coffeesoftware"
+  - "https://twitter.com/starbuxman"
+  - "https://bootifulpodcast.fm"
