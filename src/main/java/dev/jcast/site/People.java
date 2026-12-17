@@ -20,7 +20,7 @@ public record People(Map<String, Person> map) {
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Person(
             String name,
-            /* Stable identifier for structured data, e.g. https://jcast.dev/#person-x */
+            /* Stable identifier for structured data, the id on their own website, else https://jcast.dev/#person-x */
             String id,
             String url,
             List<String> sameAs,

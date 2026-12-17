@@ -308,8 +308,9 @@ socials:
 ```
 
    De `socials` zijn de links die de site als icoontjes toont, en dat mag eender wat zijn. `sameAs` is iets anders:
-   de canonieke lijst van de identiteiten van die persoon voor zoekmachines (JSON-LD), die je bewust samenstelt. Een
-   host met een eigen website mag daar ook zijn `id` houden; een gast heeft `https://jcast.dev/#person-<slug>`.
+   de canonieke lijst van de identiteiten van die persoon voor zoekmachines (JSON-LD), die je bewust samenstelt. Heeft
+   iemand op de eigen website een identifier (een `Person` met `@id` in de JSON-LD), dan is dat de `id`; anders is het
+   `https://jcast.dev/#person-<slug>`.
 
 3. Verwijs ernaar vanuit een aflevering (`guests`) of blogpost (`authors`):
 

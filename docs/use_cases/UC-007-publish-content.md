@@ -225,8 +225,8 @@ studio gives the guest, so a profile the studio delivers replaces the one on the
 The portrait is `/images/avatars/<slug>-avatar` with its image extension. A profile carries only the known keys:
 `name`, `id`, `url`, `image`, `thumbnail` (UC-002 BR-004), `bio`, `about_blurb`, `description`, `socials` and
 `sameAs`. The `socials` are the links the site shows, of any kind; `sameAs` is the canonical list of the person's
-identities for search engines (JSON-LD), kept apart from them. A guest's identifier for structured data is
-`https://jcast.dev/#person-<slug>`; a host with a website of their own may keep an identifier on that website.
+identities for search engines (JSON-LD), kept apart from them. A person's identifier for structured data is the
+identifier their own website gives them, if it has one; otherwise it is `https://jcast.dev/#person-<slug>`.
 
 ### BR-014: Show Notes Of An Episode
 
