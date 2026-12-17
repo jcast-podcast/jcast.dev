@@ -37,8 +37,8 @@ import java.util.stream.Stream;
  * Lists the episodes and articles on trunk whose date has come but that the live site does not show yet (UC-009).
  *
  * <p>Roq leaves a page dated in the future out of the build, and the site is only built when trunk moves. A post
- * merged ahead of its date would stay offline until some later, unrelated push. publish-due.yml runs this every
- * morning and starts a deploy when it prints anything.
+ * merged ahead of its date would stay offline until some later, unrelated push. publish-due.yml runs this every half
+ * hour and starts a deploy when it prints anything.
  *
  * <p>A page is due when it is not a draft and its date is now or earlier in Brussels time; a date without a time is
  * the start of that day, as Roq reads it. It is live when the live sitemap lists its address. Comparing with the live
