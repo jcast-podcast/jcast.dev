@@ -2,15 +2,20 @@ name: Publish due posts
 
 # Roq leaves a page dated in the future out of the build, and the site is only
 # built when trunk moves. An episode or article merged ahead of its date would
-# stay offline until some later push. Every morning this compares what is due
+# stay offline until some later push. Every half hour this compares what is due
 # on trunk with the live sitemap and starts deploy.yml when something is missing.
 #
-# 05:30 UTC is 06:30 in Brussels in winter and 07:30 in summer: always after
-# midnight, when a post dated today becomes due. Comparing with the live site,
-# not with a date window, means a missed run is caught up by the next one.
+# GitHub starts scheduled runs late, in this repository by many hours, so one
+# run a day put a post online in the evening instead of the morning. A run that
+# finds nothing due takes seconds and deploys nothing. A post is due from
+# midnight in Brussels on its date. Comparing with the live site, not with a
+# date window, means a missed run is caught up by the next one.
+#
+# Run it by hand from the Actions tab or the GitHub app, or with
+# gh workflow run publish-due.yml, to publish a due post right away.
 on:
   schedule:
-    - cron: "30 5 * * *"
+    - cron: "7,37 * * * *"
   workflow_dispatch: {}
 
 permissions:

@@ -118,7 +118,7 @@ A host, guest or author, kept once and referred to by identifier from episodes, 
 |-------------|-----------------------------------------------------------------|-----------|------------------|------------------|
 | id          | Slug of the name, also the file name `data/people/<id>.yml` (`maarten-casteels`) (UC-007 BR-013) | String | - | Primary Key, Format: lower case letters, digits and hyphens |
 | name        | Full name                                                       | String    | -                | Not Null         |
-| schema_id   | Stable identifier for structured data: `https://jcast.dev/#person-<id>`, or for a host an identifier on their own website | String | - | Optional, Format: URL |
+| schema_id   | Stable identifier for structured data: the identifier on the person's own website, else `https://jcast.dev/#person-<id>` | String | - | Optional, Format: URL |
 | url         | Personal website                                                | String    | -                | Optional, Format: URL |
 | image       | Portrait, `/images/avatars/<id>-avatar` with its image extension | String   | -                | Not Null         |
 | bio         | One-line bio, used for authors                                  | String    | -                | Optional         |
