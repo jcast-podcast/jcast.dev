@@ -514,6 +514,16 @@ class UC007FrontMatterCheckTest {
         assertThat(result.out()).contains("error: " + GUEST).contains("https://jcast.dev/#person-gast");
     }
 
+    @Test
+    @DisplayName("BR-013: a guest keeps the identifier of their own website")
+    void guestKeepsOwnWebsiteIdentifier() throws Exception {
+        Files.writeString(site.resolve(GUEST), Files.readString(site.resolve(GUEST))
+                + "id: \"https://gast.example/#me\"\n");
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).as(result.out()).isZero();
+        assertThat(result.out()).contains("0 error(s)");
+    }
+
     // ---------------------------------------------------------------------------------------- BR-012 aliases
 
     private ScriptRunner.Result checkWithAliases(String file, String... aliases) throws Exception {

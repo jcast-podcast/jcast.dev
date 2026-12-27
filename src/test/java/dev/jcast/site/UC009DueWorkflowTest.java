@@ -21,10 +21,10 @@ class UC009DueWorkflowTest {
     private final JsonNode publish = workflow("publish-due.yml");
 
     @Test
-    @DisplayName("Step 1: the check runs every morning at 05:30 UTC")
-    void everyMorning() {
+    @DisplayName("Step 1: the check runs every half hour, at minutes 7 and 37")
+    void everyHalfHour() {
         assertThat(publish.at("/on/schedule")).hasSize(1);
-        assertThat(publish.at("/on/schedule/0/cron").asText()).isEqualTo("30 5 * * *");
+        assertThat(publish.at("/on/schedule/0/cron").asText()).isEqualTo("7,37 * * * *");
     }
 
     @Test

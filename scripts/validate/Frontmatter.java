@@ -186,7 +186,7 @@ public class Frontmatter {
         Object id = person.get("id");
         String jcastId = "https://jcast.dev/#person-" + slug;
         if (!blank(id) && id.toString().startsWith("https://jcast.dev/") && !id.toString().equals(jcastId)) {
-            report.error(where, "id " + id + " must be " + jcastId + " (or a host's id on their own website)");
+            report.error(where, "id " + id + " must be " + jcastId + " (or their id on their own website)");
         }
     }
 

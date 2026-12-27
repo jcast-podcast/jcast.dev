@@ -6,7 +6,7 @@
 **Use Case Name:** Publish Due Content  
 **Primary Actor:** Release Scheduler  
 **Goal:** Put an episode or article live on its date when it was delivered ahead of that date  
-**Trigger:** Every morning, 05:30 UTC  
+**Trigger:** Every half hour, at minutes 7 and 37  
 **Status:** Tested  
 
 ## Preconditions
@@ -72,7 +72,7 @@ Content is due from the start of its date in Brussels time, or from its date and
 
 ### BR-002: Compare With The Live Site
 
-What is due is compared with the live site, not with a window of dates, so a missed or failed morning is caught up by the next one.
+What is due is compared with the live site, not with a window of dates, so a missed or failed run is caught up by the next one.
 
 ### BR-003: Article Address
 

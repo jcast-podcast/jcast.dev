@@ -154,11 +154,11 @@ Alles loopt via GitHub Actions. Handmatig deployen is niet meer nodig.
 | `check.yml` | pull request naar `trunk` | `build.yml`, daarna een dry run van IndexNow op die build: welke adressen de deploy zou doorgeven, en waarom |
 | `deploy.yml` | push naar `trunk` of handmatig | `build.yml` → **deploy**: `aws s3 sync` van de gecontroleerde site (de enige job met de AWS-sleutels, environment `production`) → **verify**: `scripts/verify-live.sh` wacht tot jcast.dev elke pagina van de build serveert → **notify**: IndexNow, pas als de lezers de wijziging zien |
 | `terraform.yml` | push naar `trunk` die `terraform/**` raakt | `terraform init`, `plan` en `apply` |
-| `publish-due.yml` | elke ochtend om 05:30 UTC, of handmatig | vergelijkt de afleveringen en artikels op `trunk` waarvan de datum gekomen is met de live sitemap, en start `deploy.yml` als er een ontbreekt |
+| `publish-due.yml` | elk half uur, of handmatig (ook vanuit de GitHub-app) | vergelijkt de afleveringen en artikels op `trunk` waarvan de datum gekomen is met de live sitemap, en start `deploy.yml` als er een ontbreekt |
 | `watch-roq-images.yml` | elke maandag, of handmatig | kijkt of Roq zijn eigen beeldverwerking uitbracht (`quarkus-roq-plugin-image`); zo ja, opent het één issue om `Pictures.java` daardoor te vervangen |
 
 **Een aflevering of artikel plannen:** merge het via een pull request met een `date` in de toekomst naar `trunk`, zodra
-het klaar is. Tot die dag laat Roq het weg; de ochtend van die datum ziet `publish-due.yml` dat het ontbreekt op de live
+het klaar is. Tot die dag laat Roq het weg; kort na middernacht op die datum ziet `publish-due.yml` dat het ontbreekt op de live
 site en deployt. IndexNow krijgt het mee, omdat `deploy.yml` de nieuwe sitemap met de live sitemap vergelijkt.
 
 Een pull request naar `trunk` kan pas mergen als `build / Build and check` geslaagd is (ruleset `trunk`).
@@ -308,8 +308,9 @@ socials:
 ```
 
    De `socials` zijn de links die de site als icoontjes toont, en dat mag eender wat zijn. `sameAs` is iets anders:
-   de canonieke lijst van de identiteiten van die persoon voor zoekmachines (JSON-LD), die je bewust samenstelt. Een
-   host met een eigen website mag daar ook zijn `id` houden; een gast heeft `https://jcast.dev/#person-<slug>`.
+   de canonieke lijst van de identiteiten van die persoon voor zoekmachines (JSON-LD), die je bewust samenstelt. Heeft
+   iemand op de eigen website een identifier (een `Person` met `@id` in de JSON-LD), dan is dat de `id`; anders is het
+   `https://jcast.dev/#person-<slug>`.
 
 3. Verwijs ernaar vanuit een aflevering (`guests`) of blogpost (`authors`):
 
@@ -342,7 +343,7 @@ Ze worden per seizoen gerefereerd in `data/podcast.yml` onder `seasons[].hosts`.
 * **Cookie consent**: eigen vanilla JS, Google Analytics laadt pas na toestemming
 * **SEO**: centrale JSON-LD, sitemap, `robots.txt`, RSS en IndexNow
 * **Nederlandse datums** via `Content.dutchDate`
-* **Ingeplande publicatie**: een aflevering of artikel met een datum in de toekomst gaat die ochtend vanzelf live
+* **Ingeplande publicatie**: een aflevering of artikel met een datum in de toekomst gaat kort na middernacht op die dag vanzelf live
 * **Renovate** voor dependency-updates (Maven, Terraform en GitHub Actions)
 * **Use cases en entity model** in `docs/` (AI Unified Process)
 * Handgemaakte, responsive layout in pure CSS, met multi-author support en centrale people data
