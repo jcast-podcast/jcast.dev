@@ -59,6 +59,10 @@ Er is nu één commando: `jcast-studio`. Wie van ons een aflevering afwerkt, hoe
 
 Elke stap is ook een apart commando: `transcribe`, `show-notes`, `artwork`, `avatar`, `publish`, `social-posts`, `reels`, `sync` en nog een hele reeks. Handig in scripts, of als je maar één ding opnieuw wil doen.
 
+Of alles klaarstaat, vertelt `jcast-studio status`: welke programma's gevonden zijn, welke diensten ingesteld zijn en welke afleveringen het laatst gemaakt werden. Keys of andere waarden toont het niet.
+
+{#include partials/picture img=page.picture('status.png') alt="De uitvoer van jcast-studio status: ImageMagick, WebP converter, page renderer, video tools, lokale transcriptie en website tools gevonden; Deepgram, Claude, Ollama, OpenAI, Transistor, Cloudinary en GitHub ingesteld, Auphonic niet; daaronder de vrije schijfruimte en de vijf laatste afleveringen met hun datum" class="" style="max-width: 100%; height: auto; border-radius: 8px;" sizes="(max-width: 768px) 100vw, 640px" /}
+
 Maar ik ben nog altijd rampzalig in command-line parameters onthouden. En ik ben niet de enige die afleveringen afwerkt: Oumaima en Viktor moeten dat ook kunnen, zonder eerst een handleiding te lezen.
 
 Daarom start `jcast-studio` zonder argumenten de guided run: een terminal-UI, gebouwd met TamboUI. Het eerste wat je ziet, is een overzicht van alle afleveringen en hoe ver ze staan.
@@ -81,28 +85,51 @@ En met `m` krijg je het menu met alles wat de studio kan. Dat was een harde rege
 
 {#include partials/picture img=page.picture('guided-run-menu.png') alt="Het menu van de guided run, gegroepeerd in Production, Content, Visuals, Publish, Studio en Blog, met onder meer Produce episode, Transcribe, Show notes, Episode artwork, Guest avatar, Podcast host en Website sync" class="" style="max-width: 100%; height: auto; border-radius: 8px;" sizes="(max-width: 768px) 100vw, 640px" /}
 
-En ja, er is ook een about-scherm, met ons drie in ASCII-art.
+En ja, er is ook een about-scherm, met ons drie in Unicode-art.
 
-{#include partials/picture img=page.picture('guided-run-about.png') alt="Het about-scherm van JCast Studio: de drie hosts en het JCast-logo in ASCII-art, met de versie, jcast.dev en de namen Oumaima Zerouali, Viktor Van Steenweghen en Maarten Casteels" class="" style="max-width: 100%; height: auto; border-radius: 8px;" sizes="(max-width: 768px) 100vw, 640px" /}
+{#include partials/picture img=page.picture('guided-run-about.png') alt="Het about-scherm van JCast Studio: de drie hosts en het JCast-logo in Unicode-art, met de versie, jcast.dev en de namen Oumaima Zerouali, Viktor Van Steenweghen en Maarten Casteels" class="" style="max-width: 100%; height: auto; border-radius: 8px;" sizes="(max-width: 768px) 100vw, 640px" /}
 
 ## Wat eruit komt
 
-Uiteindelijk telt het resultaat. Dit kwam voor onze [special met Josh Long](/episodes/s02-special-josh-long-over-ai-de-jvm-en-vijftien-jaar-spring-developer-advocacy/) uit de studio: de cover voor de podcastapps, de avatar van Josh en de social card voor Bluesky en LinkedIn.
+Uiteindelijk telt het resultaat. Per aflevering houdt de studio één map bij. Zo ziet die eruit voor onze [special met Josh Long](/episodes/s02-special-josh-long-over-ai-de-jvm-en-vijftien-jaar-spring-developer-advocacy/). Een paar mappen met eerdere pogingen heb ik voor de duidelijkheid weggelaten.
+
+{#include partials/picture img=page.picture('afleveringsmap.png') alt="De map van de special met Josh Long: source.mp3 als opname, daarna het transcript als JSON en tekst, de afleveringspagina index.md, de achtergrond, de cover in drie formaten, de social card, het Instagram-beeld, de posts voor Bluesky, LinkedIn en Instagram, een archief om te delen en een map met logs; apart de avatar van Josh in guests/josh-long" class="" style="max-width: 100%; height: auto; border-radius: 8px;" sizes="(max-width: 768px) 100vw, 640px" /}
+
+Eén bestand gaat erin, de rest komt eruit.
+
+Het beeldmodel maakt alleen de achtergrond. Het logo, de titel en de naam van de gast zet de studio er zelf op, zodat de layout klopt, ook bij een lange titel.
 
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin: 2rem 0;">
   <div>
-    {#include partials/picture img=page.picture('voorbeeld-cover.png') alt="De cover van de special met Josh Long: de drie JCast-hosts als illustratie achter microfoons, met het JCast-logo en de titel van de aflevering" class="" style="max-width: 100%; height: auto; border-radius: 8px;" sizes="(max-width: 768px) 100vw, 320px" /}
-    <p style="text-align: center; font-size: 0.9rem; color: #666; margin-top: 0.5rem;">De cover</p>
+    {#include partials/picture img=page.picture('voorbeeld-achtergrond.png') alt="De achtergrond die het beeldmodel maakte: een lichte beige vlakte met een stippenraster, enkele zeshoeken en cirkels" class="" style="max-width: 100%; height: auto; border-radius: 8px;" sizes="(max-width: 768px) 100vw, 320px" /}
+    <p style="text-align: center; font-size: 0.9rem; color: #666; margin-top: 0.5rem;">De achtergrond van het beeldmodel</p>
   </div>
+  <div>
+    {#include partials/picture img=page.picture('voorbeeld-cover.png') alt="De afgewerkte cover van de special met Josh Long: dezelfde achtergrond met de drie JCast-hosts als illustratie, het JCast-logo, de titel van de aflevering en een label met de naam Josh Long" class="" style="max-width: 100%; height: auto; border-radius: 8px;" sizes="(max-width: 768px) 100vw, 320px" /}
+    <p style="text-align: center; font-size: 0.9rem; color: #666; margin-top: 0.5rem;">De cover die de studio ervan maakt</p>
+  </div>
+</div>
+
+Voor de gast maakt de studio een avatar op basis van een referentiefoto, en voor socials een social card en een beeld voor Instagram.
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin: 2rem 0;">
   <div>
     {#include partials/picture img=page.picture('voorbeeld-avatar.png') alt="De gegenereerde avatar van Josh Long: een illustratie met bril en een bordeauxrode trui" class="" style="max-width: 100%; height: auto; border-radius: 8px;" sizes="(max-width: 768px) 100vw, 320px" /}
     <p style="text-align: center; font-size: 0.9rem; color: #666; margin-top: 0.5rem;">De gastavatar</p>
+  </div>
+  <div>
+    {#include partials/picture img=page.picture('voorbeeld-instagram.png') alt="Het Instagram-beeld van de special met Josh Long: het label Special, de titel, de naam van de gast en onderaan Nu op Spotify en @jcast_crew" class="" style="max-width: 100%; height: auto; border-radius: 8px;" sizes="(max-width: 768px) 100vw, 320px" /}
+    <p style="text-align: center; font-size: 0.9rem; color: #666; margin-top: 0.5rem;">Het beeld voor Instagram</p>
   </div>
 </div>
 
 {#include partials/picture img=page.picture('voorbeeld-social-card.png') alt="De social card van de special met Josh Long: het JCast-logo, het label Special, de titel van de aflevering en de naam van de gast" class="" style="max-width: 100%; height: auto; border-radius: 8px;" sizes="(max-width: 768px) 100vw, 640px" /}
 
-Daarnaast schrijft de studio het transcript, de show notes in het Nederlands, de posts voor Bluesky, LinkedIn en Instagram, de reels, en zet ze de aflevering op Transistor en op deze website. Het enige wat we nog zelf doen, is opnemen, nalezen en op "posten" drukken.
+En dit is de post die de studio voor Bluesky schreef, in mijn stem:
+
+> Ik dacht dat AI en de JVM twee aparte verhalen waren. Josh Long, Spring Developer Advocate, zag dat anders. Met Oumaima en Viktor praatten we met hem over hype, abstractie en vijftien jaar Spring. Het gesprek is in het Engels, maar wel de moeite waard. 🎙️
+
+Daarnaast maakt de studio de reels, en zet ze de aflevering op Transistor en op deze website. Het enige wat we nog zelf doen, is opnemen, nalezen en op "posten" drukken.
 
 Zelfs voor deze blogpost: de cover en de social card bovenaan komen uit `jcast-studio blog-assets`.
 
