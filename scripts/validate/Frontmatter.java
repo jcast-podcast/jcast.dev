@@ -59,7 +59,7 @@ public class Frontmatter {
 
     /** Every key a blog article may carry. */
     static final Set<String> BLOG_KEYS = Set.of("slug", "title", "date", "description", "summary", "authors", "image",
-            "image_alt", "social_image", "topics", "draft", "aliases");
+            "image_alt", "social_image", "topics", "draft", "aliases", "cover_kicker", "cover_subtitle");
 
     /** Every key a person profile may carry (UC-007 BR-013). */
     static final Set<String> PERSON_KEYS = Set.of("name", "id", "url", "image", "thumbnail", "bio", "about_blurb", "description",
