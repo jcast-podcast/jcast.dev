@@ -1,12 +1,14 @@
 ---
 slug: "2026-12-28-jcast-studio-opnieuw-in-java"
-title: "JCast Studio is terug in Java (en ditmaal blijft het)"
+title: "JCast Studio is terug in Java"
 date: 2026-12-28
 authors:
   - id: "maarten-casteels"
 image: "thumbnail.webp"
-image_alt: "De drie JCast-hosts als illustratie met de titel: JCast Studio is terug in Java (en ditmaal blijft het)"
+image_alt: "Blogcover met het JCast-logo en de titel: JCast Studio is terug in Java"
 social_image: "social.png"
+cover_kicker: "van Bash, terug naar…"
+cover_subtitle: "Eén commando, een terminal-UI voor de hele crew en 24 use cases."
 summary: "In juni gooiden we onze Java-tooling weg voor Bash. Een half jaar later is JCast Studio opnieuw Java: één commando, een terminal-UI voor de hele crew, 24 use cases en ruim 2200 tests. Waarom we terugkwamen, en hoe het eruitziet."
 topics:
   - "Java"
