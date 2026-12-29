@@ -23,8 +23,14 @@
     <meta property="og:image" content="{=page.socialImage}">
     {#if page.isArticlePage}
     <meta property="article:published_time" content="{=page.date.isoDateTime}">
-    <meta property="article:modified_time" content="{=page.date.isoDateTime}">
+    <meta property="article:modified_time" content="{=page.sitemapLastmod ?: page.date.isoDateTime}">
+    {#if page.isEpisode}
     <meta property="article:author" content="{=settings.author}">
+    {#else}
+    {#for author in page.authors}
+    <meta property="article:author" content="{=author.name}">
+    {/for}
+    {/if}
     {/if}
 
     <!-- Twitter Card Meta Tags -->

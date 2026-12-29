@@ -34,6 +34,10 @@ public final class JCastExtensions {
         return date == null ? "" : date.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
     }
 
+    static String isoDate(ZonedDateTime date) {
+        return date == null ? "" : date.format(DateTimeFormatter.ISO_LOCAL_DATE);
+    }
+
     static String topicKey(String topicName) {
         return Content.topicKey(topicName);
     }

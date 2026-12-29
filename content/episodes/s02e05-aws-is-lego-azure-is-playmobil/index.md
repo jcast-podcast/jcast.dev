@@ -7,6 +7,8 @@ description: "In deze aflevering schuiven we aan met Pieter Vincken, public clou
 thumbnail: "/images/thumbnails/s02e05-aws-is-lego-azure-is-playmobil.webp"
 social_image: "social.png"
 player: "https://share.transistor.fm/e/2a5d4bcf"
+audio: "https://media.transistor.fm/2a5d4bcf/37902e94.mp3"
+duration: 3363
 transistor_id: "3513922"
 section: episodes
 guests:

@@ -7,6 +7,8 @@ description: "In deze jaareindaflevering blikken Oumaima, Viktor en Maarten teru
 thumbnail: "/images/thumbnails/s02e08-terugblikken-eerlijk-zijn-en-toch-al-dromen-van-2027.webp"
 social_image: "social.png"
 player: "https://share.transistor.fm/e/f85f6b53"
+audio: "https://media.transistor.fm/f85f6b53/3e6ecb04.mp3"
+duration: 3328
 transistor_id: "3786365"
 section: episodes
 topics:

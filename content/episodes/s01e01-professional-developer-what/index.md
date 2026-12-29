@@ -11,6 +11,8 @@ topics:
 thumbnail: "/images/thumbnails/s01e01.webp"
 social_image: "social.png"
 player: "https://share.transistor.fm/e/5ccc7d14"
+audio: "https://media.transistor.fm/5ccc7d14/ec97bbb4.mp3"
+duration: 1894
 transistor_id: "2492809"
 section: episodes
 ---

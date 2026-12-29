@@ -7,6 +7,8 @@ description: "We plannen onze dagen alsof we 8 uur beschikbaar zijn, maar waar g
 thumbnail: "/images/thumbnails/s02e06-meetings-context-switches-en-een-vat-dat-af-is.webp"
 social_image: "social.png"
 player: "https://share.transistor.fm/e/42ee2f23"
+audio: "https://media.transistor.fm/42ee2f23/bb7f0495.mp3"
+duration: 3224
 transistor_id: "3611492"
 section: episodes
 topics:

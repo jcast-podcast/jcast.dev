@@ -82,6 +82,22 @@ class SiteTest {
         assertThat(kevin.containsKey("sameAs")).as(kevin.encode()).isFalse();
     }
 
+    @Test
+    void episodeStructuredDataNamesItsRecordingAndLanguage() {
+        JsonObject episode = podcastEpisode(
+                "/episodes/s02-special-josh-long-over-ai-de-jvm-en-vijftien-jaar-spring-developer-advocacy/");
+        assertThat(episode.getString("inLanguage")).isEqualTo("en");
+        assertThat(episode.getString("duration")).isEqualTo("PT49M59S");
+        assertThat(episode.getJsonObject("associatedMedia").getString("contentUrl")).endsWith(".mp3");
+    }
+
+    @Test
+    void llmsTextListsTheEpisodes() {
+        assertThat(get("/llms.txt")).startsWith("# JCast")
+                .contains("/episodes/s01e01-professional-developer-what/)", "Frank Delporte", "taal: en")
+                .doesNotContain("&#39;", "{=");
+    }
+
     /** A person's role on an episode, as the structured data names it. */
     private record Role(String name, String person) {
     }

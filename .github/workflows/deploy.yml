@@ -56,6 +56,12 @@ jobs:
       - name: Sync to S3
         run: aws s3 sync target/roq/ s3://${{ secrets.S3_BUCKET_NAME }}/ --delete
 
+      # S3 sends text/plain without a charset, which garbles accented names.
+      - name: Declare the charset of llms.txt
+        run: >
+          aws s3 cp target/roq/llms.txt s3://${{ secrets.S3_BUCKET_NAME }}/llms.txt
+          --content-type "text/plain; charset=utf-8"
+
   # CloudFront can serve the previous version of a page until its cache lets
   # go. Rather than waiting a guessed time, ask jcast.dev until every page,
   # the sitemap, the feed and the IndexNow key match the build (UC-007 A11).

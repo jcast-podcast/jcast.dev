@@ -4,6 +4,8 @@ import io.quarkiverse.roq.frontmatter.runtime.model.Page;
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
 
+import java.time.Duration;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -90,6 +92,12 @@ public final class JsonLd {
                 .put("url", permalink()).put("name", pageTitle()).put("isPartOf", ref(base + "#website"));
         if (mainEntity != null) {
             webpage.put("mainEntity", ref(mainEntity));
+        }
+        if (isAboutPage()) {
+            JsonArray crew = crew(graph);
+            if (!crew.isEmpty()) {
+                webpage.put("about", crew);
+            }
         }
         graph.add(webpage);
 
@@ -183,6 +191,8 @@ public final class JsonLd {
                 .put("name", page.title()).put("url", permalink()).put("description", description)
                 .put("datePublished", page.date().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME))
                 .put("partOfSeries", ref(seriesId));
+        putLanguage(episode);
+        audio(episode);
         Integer number = Content.integer(page.data().getValue("episode"));
         if (number != null) {
             episode.put("episodeNumber", number);
@@ -215,7 +225,14 @@ public final class JsonLd {
                 .put("headline", page.title()).put("mainEntityOfPage", ref(permalink() + "#webpage"))
                 .put("isPartOf", ref(siteRoot + "/blog/#blog")).put("url", permalink())
                 .put("datePublished", page.date().format(DateTimeFormatter.ISO_LOCAL_DATE))
-                .put("publisher", ref(base + "#org"));
+                .put("publisher", ref(base + "#org"))
+                .put("description", JCastExtensions.metaDescription(page));
+        putLanguage(article);
+        ZonedDateTime modified = LastModified.of(page);
+        if (modified != null) {
+            article.put("dateModified",
+                    modified.withZoneSameInstant(Content.ZONE).format(DateTimeFormatter.ISO_LOCAL_DATE));
+        }
         if (!authors.isEmpty()) {
             article.put("author", authors);
         }
@@ -225,6 +242,54 @@ public final class JsonLd {
         }
         graph.add(article);
         return articleId;
+    }
+
+    /** The page's own {@code language} (an episode in English), else the language of the podcast. */
+    private void putLanguage(JsonObject node) {
+        String language = page.data().getString("language");
+        if (!present(language)) {
+            language = podcast.inLanguage();
+        }
+        if (present(language)) {
+            node.put("inLanguage", language);
+        }
+    }
+
+    /** The recording and its length, when the front matter has them. */
+    private void audio(JsonObject episode) {
+        Integer seconds = Content.integer(page.data().getValue("duration"));
+        String duration = seconds == null ? null : Duration.ofSeconds(seconds).toString();
+        if (duration != null) {
+            episode.put("duration", duration);
+        }
+        String url = page.data().getString("audio");
+        if (present(url)) {
+            JsonObject audio = new JsonObject().put("@type", "AudioObject").put("contentUrl", url)
+                    .put("encodingFormat", "audio/mpeg");
+            if (duration != null) {
+                audio.put("duration", duration);
+            }
+            episode.put("associatedMedia", audio);
+        }
+    }
+
+    /** Adds the hosts the about page lists to the graph, and returns references to them. */
+    private JsonArray crew(JsonArray graph) {
+        JsonArray refs = new JsonArray();
+        JsonArray listed = page.data().getJsonArray("hosts");
+        if (listed == null) {
+            return refs;
+        }
+        for (Object entry : listed) {
+            String key = entry instanceof JsonObject o ? o.getString("id") : String.valueOf(entry);
+            People.Person host = people.get(key);
+            if (host != null && present(host.name())) {
+                JsonObject person = person(host, "person-" + key);
+                graph.add(person);
+                refs.add(ref(person.getString("@id")));
+            }
+        }
+        return refs;
     }
 
     private JsonObject breadcrumb() {
@@ -299,6 +364,10 @@ public final class JsonLd {
 
     private boolean isEpisodeList() {
         return page.url().path().startsWith("/episodes/") && !(page instanceof io.quarkiverse.roq.frontmatter.runtime.model.DocumentPage);
+    }
+
+    private boolean isAboutPage() {
+        return "/about/".equals(page.url().path());
     }
 
     private boolean isBlogList() {

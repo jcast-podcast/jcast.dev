@@ -55,7 +55,7 @@ public class Frontmatter {
     /** Every key an episode page may carry: the keys the layouts read and the ones the studio writes. */
     static final Set<String> EPISODE_KEYS = Set.of("title", "date", "description", "season", "episode", "special",
             "special_number", "special_label", "thumbnail", "thumbnail_alt", "social_image", "player", "transistor_id",
-            "section", "guests", "hosts", "topics", "aliases");
+            "section", "guests", "hosts", "topics", "aliases", "audio", "duration", "language");
 
     /** Every key a blog article may carry. */
     static final Set<String> BLOG_KEYS = Set.of("slug", "title", "date", "description", "summary", "authors", "image",
@@ -392,6 +392,15 @@ public class Frontmatter {
         }
         if (blank(player) && date != null && !date.isAfter(LocalDate.now(BRUSSELS))) {
             report.warning(where, "broadcast on " + date + " but no player");
+        }
+        Object audio = fm.get("audio");
+        if (!blank(audio) && !audio.toString().startsWith("https://")) {
+            report.error(where, "audio is not an https address: " + audio);
+        }
+        positive(where, fm, "duration", false);
+        Object language = fm.get("language");
+        if (language != null && !language.toString().matches("[a-z]{2}(-[A-Z]{2})?")) {
+            report.error(where, "language must be a code such as en or nl-BE, is " + language);
         }
         Object reference = fm.get("transistor_id");
         if (!blank(reference) && !reference.toString().matches("\\d+")) {

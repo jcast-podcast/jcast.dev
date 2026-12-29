@@ -11,6 +11,8 @@ topics:
 thumbnail: "/images/thumbnails/s02e03-wie-is-er-eigenlijk-in-charge-jij-of-je-agent.webp"
 social_image: "social.png"
 player: "https://share.transistor.fm/e/77b9598c"
+audio: "https://media.transistor.fm/77b9598c/745b4011.mp3"
+duration: 3583
 transistor_id: "3325914"
 section: episodes
 guests:
