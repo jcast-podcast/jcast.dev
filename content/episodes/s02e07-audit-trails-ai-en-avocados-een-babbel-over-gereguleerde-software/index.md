@@ -7,6 +7,8 @@ description: "In deze aflevering neemt Benjamin Claes ons mee in een wereld die 
 thumbnail: "/images/thumbnails/s02e07-audit-trails-ai-en-avocados-een-babbel-over-gereguleerde-software.webp"
 social_image: "social.png"
 player: "https://share.transistor.fm/e/f27f94fe"
+audio: "https://media.transistor.fm/f27f94fe/a43ad3c2.mp3"
+duration: 3338
 transistor_id: "3685919"
 section: episodes
 guests:

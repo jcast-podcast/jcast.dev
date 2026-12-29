@@ -450,6 +450,15 @@ class UC007FrontMatterCheckTest {
                 .contains("0 error(s)");
     }
 
+    @Test
+    @DisplayName("A5, BR-011: an audio address, duration or language in the wrong form stops the publication")
+    void recordingValuesInTheWrongForm() throws Exception {
+        edit(EP, "topics:\n", "audio: \"http://a.example/x.mp3\"\nduration: \"long\"\nlanguage: \"English\"\ntopics:\n");
+        ScriptRunner.Result result = check();
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.out()).contains("audio is not an https address", "duration", "language must be a code");
+    }
+
     // ---------------------------------------------------------------------------------------- BR-013 person profile
 
     @Test

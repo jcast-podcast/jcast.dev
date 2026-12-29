@@ -6,6 +6,8 @@ description: "In deze aflevering schuift product designer Tom Van Humbeek aan, n
 thumbnail: "/images/thumbnails/s02e60-van-ai-slop-naar-echt-design.webp"
 social_image: "social.png"
 player: "https://share.transistor.fm/e/8c17198b"
+audio: "https://media.transistor.fm/8c17198b/f588371a.mp3"
+duration: 1796
 transistor_id: "3753703"
 section: episodes
 special: true

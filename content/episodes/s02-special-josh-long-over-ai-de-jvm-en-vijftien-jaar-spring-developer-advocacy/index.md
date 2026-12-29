@@ -6,6 +6,9 @@ description: "In deze bijzondere Engelstalige aflevering van JCast schuiven Ouma
 thumbnail: "/images/thumbnails/s02-special-josh-long-over-ai-de-jvm-en-vijftien-jaar-spring-developer-advocacy.webp"
 social_image: "social.png"
 player: "https://share.transistor.fm/e/68f1d6af"
+audio: "https://media.transistor.fm/68f1d6af/43f58846.mp3"
+duration: 2999
+language: "en"
 transistor_id: "3789219"
 section: episodes
 special: true

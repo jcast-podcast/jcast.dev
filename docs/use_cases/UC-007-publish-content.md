@@ -205,7 +205,8 @@ episode bundle holds its `thumbnail.webp`; the player is an `https` address, and
 is a warning. The topic list gives every topic an id that is its address (UC-004 BR-001), a name and a description,
 each id once; a topic no page uses is a warning. A person profile has a name and an image that exists (BR-013); a
 social profile that is not an `https` address is a warning. Values have their form:
-`special` and `draft` are true or false, a date is `yyyy-mm-dd`, and an episode's `section` is `episodes`.
+`special` and `draft` are true or false, a date is `yyyy-mm-dd`, and an episode's `section` is `episodes`. An episode's
+`audio` is an `https` address, its `duration` a whole number of seconds and its `language` a code such as `en`.
 
 ### BR-012: Moved Page Keeps Its Address
 

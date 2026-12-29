@@ -11,6 +11,8 @@ topics:
 thumbnail: "/images/thumbnails/s01e08.webp"
 social_image: "social.png"
 player: "https://share.transistor.fm/e/798ef0f6"
+audio: "https://media.transistor.fm/798ef0f6/6a8e6430.mp3"
+duration: 2797
 transistor_id: "2870545"
 section: episodes
 guests:

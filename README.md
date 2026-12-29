@@ -344,6 +344,7 @@ Ze worden per seizoen gerefereerd in `data/podcast.yml` onder `seasons[].hosts`.
 * **Giscus comments** (GitHub Discussions) op afleveringen
 * **Cookie consent**: eigen vanilla JS, Google Analytics laadt pas na toestemming
 * **SEO**: centrale JSON-LD, sitemap, `robots.txt`, RSS en IndexNow
+* **AI-agents**: `/llms.txt` als index van de site, en Content-Signal in `robots.txt`. Geef een aflevering `audio` (mp3 uit de podcastfeed) en `duration` (seconden) mee voor de JSON-LD, en `language: "en"` als ze niet in het Nederlands is
 * **Nederlandse datums** via `Content.dutchDate`
 * **Ingeplande publicatie**: een aflevering of artikel met een datum in de toekomst gaat kort na middernacht op die dag vanzelf live
 * **Renovate** voor dependency-updates (Maven, Terraform en GitHub Actions)

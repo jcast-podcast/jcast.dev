@@ -1,0 +1,32 @@
+{! A short index of the site for AI agents (https://llmstxt.org). !}
+{#let settings=cdi:settings podcast=cdi:podcast}
+# {=site.title}
+
+> {=settings.description}
+
+JCast wordt gemaakt door {=settings.author}. De site en de afleveringen zijn in het Nederlands, tenzij anders vermeld.
+
+- [Over ons]({=site.url.absolute}about/)
+- [Podcastfeed met audio]({=podcast.webFeed})
+{#for platform in settings.platforms}
+- [{=platform.label}]({=platform.url})
+{/for}
+
+## Afleveringen
+
+{#for episode in site.episodesNewestFirst}
+- [{=episode.title}]({=episode.url.absolute}) ({=episode.date.isoDate}{#let language=episode.data.getString("language")}{#if language}, taal: {=language}{/if}{/let}{#for guest in episode.guests}{#if guest_isFirst}, met {#else}, {/if}{=guest.name}{/for}): {=episode.data.description}
+{/for}
+
+## Blog
+
+{#for post in site.feedItems('blog')}
+- [{=post.title}]({=post.url.absolute}) ({=post.date.isoDate}): {=post.summary(250)}
+{/for}
+
+## Onderwerpen
+
+{#for entry in site.topicDirectory}
+- [{=entry.page.data.name}]({=entry.page.url.absolute}): {=entry.page.data.description}
+{/for}
+{/let}

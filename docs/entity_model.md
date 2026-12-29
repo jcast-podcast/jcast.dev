@@ -85,6 +85,9 @@ One published recording, either numbered within a season or a special; its show 
 | social_image   | Image used for social media previews                          | String    | -                | Optional         |
 | player         | Address of the embeddable player of the Podcast Host Platform | String    | -                | Not Null, Format: URL |
 | transistor_id  | Identifier of the episode at the Podcast Host Platform        | String    | -                | Optional         |
+| audio          | Address of the recording, for structured data                 | String    | -                | Optional, Format: URL |
+| duration       | Length of the recording in seconds, for structured data       | Integer   | -                | Optional, Min: 1 |
+| language       | Language of the episode when it differs from the podcast's    | String    | -                | Optional, Format: `en` or `nl-BE` |
 | special        | Whether the episode is a special outside the numbering        | Boolean   | -                | Optional         |
 | special_label  | Badge label of a special; defaults to "Special"               | String    | -                | Optional         |
 | special_number | Order number among the specials                               | Integer   | -                | Optional, Min: 1 |

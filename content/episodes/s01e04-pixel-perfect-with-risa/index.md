@@ -11,6 +11,8 @@ topics:
 thumbnail: "/images/thumbnails/s01e04.webp"
 social_image: "social.png"
 player: "https://share.transistor.fm/e/5ec11365"
+audio: "https://media.transistor.fm/5ec11365/074ef3dd.mp3"
+duration: 1978
 transistor_id: "2562633"
 section: episodes
 hosts:

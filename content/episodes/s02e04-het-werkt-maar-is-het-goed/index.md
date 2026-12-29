@@ -11,6 +11,8 @@ topics:
 thumbnail: "/images/thumbnails/s02e04-het-werkt-maar-is-het-goed.webp"
 social_image: "social.png"
 player: "https://share.transistor.fm/e/843970b0"
+audio: "https://media.transistor.fm/843970b0/38220b9a.mp3"
+duration: 3435
 transistor_id: "3432914"
 section: episodes
 ---
