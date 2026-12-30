@@ -2513,3 +2513,66 @@ html:has(.about-page) main {
 .taxonomy-grid-wide .related-summary {
     font-size: 0.95rem;
 }
+
+/* Side note: a short explanation of a tool or term in a blog post, styled after the label on the social cards.
+   The darker orange keeps the label and the links at WCAG AA contrast (4.5:1) on the note's background. */
+.side-note {
+    --side-note-accent: #a63f25;
+    margin: 2rem 0;
+    padding: 1.25rem 1.5rem;
+    background: rgba(200, 201, 181, 0.35);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+}
+
+.side-note-label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+    font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.side-note-label span {
+    background: var(--side-note-accent);
+    color: #fff;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+}
+
+.side-note-label::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid var(--beige);
+}
+
+.episode-body .side-note-title {
+    margin: 0 0 0.5rem;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 1.05rem;
+}
+
+.side-note p {
+    margin: 0.5rem 0 0;
+}
+
+.side-note a {
+    color: var(--side-note-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
+.side-note a:focus-visible {
+    outline-color: var(--side-note-accent);
+}
+
+@media (max-width: 480px) {
+    .side-note {
+        padding: 1rem 1rem 1rem 1.1rem;
+    }
+}

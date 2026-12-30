@@ -243,6 +243,8 @@ authors:
 image: "thumbnail.webp"
 social_image: "social.png"
 summary: "Korte samenvatting voor in de lijst en op social media"
+cover_kicker: "van ... tot ..."            # optioneel: de handgeschreven regel boven de titel op de cover (JCast Studio)
+cover_subtitle: "Korte ondertitel"         # optioneel: de ondertitel onder de titel op de cover (JCast Studio)
 topics:
   - "Java"
   - "Community"
